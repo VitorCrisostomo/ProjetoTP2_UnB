@@ -125,11 +125,17 @@ def atualizar_ocorrencia(
 def excluir_ocorrencia(
     ocorrencia_id: int,
 ) -> tuple[Response, int]:
-    """Exige autenticação para excluir ocorrências."""
+    """Exige autenticação e uma ocorrência existente."""
 
     conta = conta_autenticada()
 
     if conta is None:
         return nao_autenticado()
+
+    try:
+        obter_ocorrencia(get_db(), ocorrencia_id)
+
+    except OcorrenciaNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
 
     return jsonify({"erro": "Exclusão ainda não implementada."}), 501
