@@ -242,3 +242,18 @@ def test_editar_ocorrencia_valida_retorna_200(
 
     assert resposta.get_json() == dados_esperados
     assert usuario.get(url).get_json() == dados_esperados
+
+
+def test_excluir_ocorrencia_sem_login_retorna_401(
+    client: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU06: exige autenticação para excluir ocorrências."""
+
+    resposta = client.delete(
+        f"/ocorrencias/{ocorrencia_criada}",
+        json={"confirmar": True},
+    )
+
+    assert resposta.status_code == 401
+    assert resposta.get_json() == {"erro": "Não autenticado."}
