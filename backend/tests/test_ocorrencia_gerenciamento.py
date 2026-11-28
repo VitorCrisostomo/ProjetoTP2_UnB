@@ -463,3 +463,27 @@ def test_administrador_pode_excluir_ocorrencia_de_outro_usuario(
     assert resposta.get_json() == {"mensagem": "Ocorrência excluída com sucesso."}
 
     assert administrador.get(url).status_code == 404
+
+
+def test_administrador_nao_pode_excluir_sem_confirmacao(
+    administrador: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU13: exige confirmação mesmo para administradores."""
+
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    dados_anteriores = administrador.get(url).get_json()
+
+    resposta = administrador.delete(
+        url,
+        json={},
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Confirmação obrigatória."}
+
+    consulta = administrador.get(url)
+
+    assert consulta.status_code == 200
+    assert consulta.get_json() == dados_anteriores
