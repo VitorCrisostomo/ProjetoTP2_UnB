@@ -27,7 +27,7 @@ def validar_regiao(dados: object) -> tuple[str, float, float, float, float]:
     lon_min = _numero(dados.get("lon_min"))
     lon_max = _numero(dados.get("lon_max"))
 
-    if lat_min >= lat_max:
+    if lat_min >= lat_max or lon_min >= lon_max:
         raise DadosInvalidosError("Região inválida.")
 
     return nome.strip(), lat_min, lat_max, lon_min, lon_max
