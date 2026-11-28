@@ -1,8 +1,11 @@
 """Endpoints de registro e consulta de ocorrências."""
 
-from flask import Blueprint, Response, jsonify
+from flask import Blueprint, Response, jsonify, request
 
 from app.auth import conta_autenticada, nao_autenticado
+from app.conta.conta_model import DadosInvalidosError
+from app.db import get_db
+from app.ocorrencia.ocorrencia_service import registrar_ocorrencia
 
 ocorrencia_bp = Blueprint("ocorrencia", __name__)
 
@@ -15,7 +18,17 @@ def registrar_nova_ocorrencia() -> tuple[Response, int]:
 
     if conta is None:
         return nao_autenticado()
+
     if conta.restrita:
         return jsonify({"erro": "Conta restrita."}), 403
+
+    try:
+        registrar_ocorrencia(
+            get_db(),
+            request.get_json(silent=True),
+        )
+
+    except DadosInvalidosError as erro:
+        return jsonify({"erro": str(erro)}), 400
 
     return jsonify({"erro": "Registro ainda não implementado."}), 501
