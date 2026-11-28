@@ -158,3 +158,19 @@ def test_atualizar_regiao_com_dados_invalidos_retorna_400(
 
     assert response.status_code == 400
     assert response.get_json() == {"erro": "Região inválida."}
+
+
+def test_atualizar_regiao_valida_altera_os_dados(
+    client: FlaskClient,
+    administrador: FlaskClient,
+) -> None:
+    """HU18 C4: os novos dados são gravados e passam a ser listados."""
+    regiao_id = administrador.post("/regioes", json=REGIAO_VALIDA).get_json()["id"]
+    novos_dados = {**REGIAO_VALIDA, "nome": "Asa Sul", "lat_max": -15.5}
+
+    response = administrador.put(f"/regioes/{regiao_id}", json=novos_dados)
+
+    assert response.status_code == 200
+    assert response.get_json() == {"id": regiao_id, **novos_dados}
+    nomes = [regiao["nome"] for regiao in client.get("/regioes").get_json()]
+    assert nomes == ["Asa Sul"]
