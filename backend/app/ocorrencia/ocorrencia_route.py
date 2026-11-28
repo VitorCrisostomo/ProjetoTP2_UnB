@@ -7,7 +7,10 @@ from app.auth import (
     conta_autenticada,
     nao_autenticado,
 )
-from app.conta.conta_model import DadosInvalidosError
+from app.conta.conta_model import (
+    ADMINISTRADOR,
+    DadosInvalidosError,
+)
 from app.db import get_db
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
@@ -125,7 +128,7 @@ def atualizar_ocorrencia(
 def excluir_ocorrencia(
     ocorrencia_id: int,
 ) -> tuple[Response, int]:
-    """Exige autenticação e uma ocorrência existente."""
+    """Valida a permissão para excluir uma ocorrência."""
 
     conta = conta_autenticada()
 
@@ -133,9 +136,15 @@ def excluir_ocorrencia(
         return nao_autenticado()
 
     try:
-        obter_ocorrencia(get_db(), ocorrencia_id)
+        ocorrencia = obter_ocorrencia(
+            get_db(),
+            ocorrencia_id,
+        )
 
     except OcorrenciaNaoEncontradaError as erro:
         return jsonify({"erro": str(erro)}), 404
+
+    if ocorrencia.autor_id != conta.id and conta.papel != ADMINISTRADOR:
+        return acesso_negado()
 
     return jsonify({"erro": "Exclusão ainda não implementada."}), 501
