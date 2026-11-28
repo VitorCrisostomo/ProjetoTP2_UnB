@@ -413,3 +413,32 @@ def test_excluir_ocorrencia_com_confirmacao_retorna_200(
 
     assert consulta.status_code == 404
     assert consulta.get_json() == {"erro": "Ocorrência inexistente."}
+
+
+def test_autor_restrito_pode_excluir_ocorrencia(
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU14: permite que um autor restrito exclua sua ocorrência."""
+
+    autor_id = usuario.get("/conta").get_json()["id"]
+
+    restricao = administrador.put(
+        f"/contas/{autor_id}/restricao",
+        json={"restrita": True},
+    )
+
+    assert restricao.status_code == 200
+
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    resposta = usuario.delete(
+        url,
+        json={"confirmar": True},
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == {"mensagem": "Ocorrência excluída com sucesso."}
+
+    assert usuario.get(url).status_code == 404
