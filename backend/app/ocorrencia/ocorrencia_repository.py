@@ -132,5 +132,18 @@ def alterar_ocorrencia(
     )
 
     assert ocorrencia is not None
-
     return ocorrencia
+
+
+def remover_ocorrencia(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+) -> None:
+    """Remove definitivamente uma ocorrência."""
+
+    conexao.execute(
+        "DELETE FROM ocorrencias WHERE id = ?",
+        (ocorrencia_id,),
+    )
+
+    conexao.commit()

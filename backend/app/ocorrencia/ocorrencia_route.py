@@ -18,6 +18,7 @@ from app.ocorrencia.ocorrencia_model import (
     OcorrenciaNaoEncontradaError,
     SemPermissaoOcorrenciaError,
 )
+from app.ocorrencia.ocorrencia_repository import remover_ocorrencia
 from app.ocorrencia.ocorrencia_service import (
     editar_ocorrencia,
     obter_ocorrencia,
@@ -154,4 +155,9 @@ def excluir_ocorrencia(
     if campos.get("confirmar") is not True:
         return jsonify({"erro": "Confirmação obrigatória."}), 400
 
-    return jsonify({"erro": "Exclusão ainda não implementada."}), 501
+    remover_ocorrencia(
+        get_db(),
+        ocorrencia_id,
+    )
+
+    return jsonify({"mensagem": "Ocorrência excluída com sucesso."}), 200
