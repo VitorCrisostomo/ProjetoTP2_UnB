@@ -19,3 +19,7 @@ class Ocorrencia:
 
 class LocalizacaoNaoPermitidaError(Exception):
     """Indica que a localização não está em uma região permitida."""
+
+
+class OcorrenciaNaoEncontradaError(Exception):
+    """Indica que a ocorrência informada não existe."""

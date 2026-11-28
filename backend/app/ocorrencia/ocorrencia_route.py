@@ -8,6 +8,7 @@ from app.db import get_db
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,
+    OcorrenciaNaoEncontradaError,
 )
 from app.ocorrencia.ocorrencia_service import (
     obter_ocorrencia,
@@ -68,9 +69,13 @@ def consultar_ocorrencia(
 ) -> tuple[Response, int]:
     """Devolve os dados detalhados de uma ocorrência."""
 
-    ocorrencia = obter_ocorrencia(
-        get_db(),
-        ocorrencia_id,
-    )
+    try:
+        ocorrencia = obter_ocorrencia(
+            get_db(),
+            ocorrencia_id,
+        )
+
+    except OcorrenciaNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
 
     return jsonify(_dados_ocorrencia(ocorrencia)), 200

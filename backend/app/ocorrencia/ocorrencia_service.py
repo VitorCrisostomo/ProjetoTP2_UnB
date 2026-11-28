@@ -7,6 +7,7 @@ from app.conta.conta_model import Conta, DadosInvalidosError
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,
+    OcorrenciaNaoEncontradaError,
 )
 from app.ocorrencia.ocorrencia_repository import (
     buscar_ocorrencia_por_id,
@@ -87,6 +88,7 @@ def obter_ocorrencia(
         ocorrencia_id,
     )
 
-    assert ocorrencia is not None
+    if ocorrencia is None:
+        raise OcorrenciaNaoEncontradaError("Ocorrência inexistente.")
 
     return ocorrencia
