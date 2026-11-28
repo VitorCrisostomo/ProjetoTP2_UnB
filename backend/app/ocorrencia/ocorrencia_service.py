@@ -23,3 +23,8 @@ def registrar_ocorrencia(
 
     if tipo is None or not tipo.ativo:
         raise DadosInvalidosError("Tipo inválido.")
+
+    descricao = campos.get("descricao")
+
+    if not isinstance(descricao, str) or not descricao.strip():
+        raise DadosInvalidosError("Descrição inválida.")
