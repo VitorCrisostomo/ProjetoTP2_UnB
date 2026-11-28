@@ -147,4 +147,11 @@ def excluir_ocorrencia(
     if ocorrencia.autor_id != conta.id and conta.papel != ADMINISTRADOR:
         return acesso_negado()
 
+    dados = request.get_json(silent=True)
+
+    campos: dict[str, object] = dados if isinstance(dados, dict) else {}
+
+    if campos.get("confirmar") is not True:
+        return jsonify({"erro": "Confirmação obrigatória."}), 400
+
     return jsonify({"erro": "Exclusão ainda não implementada."}), 501
