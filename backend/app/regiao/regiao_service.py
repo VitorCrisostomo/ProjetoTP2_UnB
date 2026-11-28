@@ -4,7 +4,7 @@ import sqlite3
 
 from app.conta.conta_model import DadosInvalidosError
 from app.regiao.regiao_model import Regiao
-from app.regiao.regiao_repository import inserir_regiao
+from app.regiao.regiao_repository import inserir_regiao, listar_regioes_do_banco
 
 
 def _numero(valor: object) -> float:
@@ -43,3 +43,9 @@ def criar_regiao(conexao: sqlite3.Connection, dados: object) -> Regiao:
     nome, lat_min, lat_max, lon_min, lon_max = validar_regiao(dados)
 
     return inserir_regiao(conexao, nome, lat_min, lat_max, lon_min, lon_max)
+
+
+def listar_regioes(conexao: sqlite3.Connection) -> list[Regiao]:
+    """Lista as regiões em que o registro de ocorrências é permitido."""
+
+    return listar_regioes_do_banco(conexao)

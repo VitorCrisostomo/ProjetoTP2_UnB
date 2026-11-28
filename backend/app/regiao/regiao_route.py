@@ -5,7 +5,7 @@ from flask import Blueprint, Response, jsonify, request
 from app.auth import verificar_acesso
 from app.conta.conta_model import ADMINISTRADOR, DadosInvalidosError
 from app.db import get_db
-from app.regiao.regiao_service import criar_regiao
+from app.regiao.regiao_service import criar_regiao, listar_regioes
 
 regiao_bp = Blueprint("regiao", __name__)
 
@@ -33,3 +33,24 @@ def cadastrar_regiao() -> tuple[Response, int]:
             "lon_max": regiao.lon_max,
         }
     ), 201
+
+
+@regiao_bp.get("/regioes")
+def listar_regioes_permitidas() -> tuple[Response, int]:
+    """Lista as regiões em que o registro de ocorrências é permitido."""
+
+    regioes = listar_regioes(get_db())
+
+    return jsonify(
+        [
+            {
+                "id": regiao.id,
+                "nome": regiao.nome,
+                "lat_min": regiao.lat_min,
+                "lat_max": regiao.lat_max,
+                "lon_min": regiao.lon_min,
+                "lon_max": regiao.lon_max,
+            }
+            for regiao in regioes
+        ]
+    ), 200

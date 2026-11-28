@@ -45,3 +45,23 @@ def inserir_regiao(
     assert cursor.lastrowid is not None
 
     return Regiao(cursor.lastrowid, nome, lat_min, lat_max, lon_min, lon_max)
+
+
+def listar_regioes_do_banco(conexao: sqlite3.Connection) -> list[Regiao]:
+    """Lista todas as regiões permitidas, da mais antiga à mais recente."""
+
+    registros = conexao.execute(
+        "SELECT id, nome, lat_min, lat_max, lon_min, lon_max FROM regioes ORDER BY id"
+    ).fetchall()
+
+    return [
+        Regiao(
+            registro["id"],
+            registro["nome"],
+            registro["lat_min"],
+            registro["lat_max"],
+            registro["lon_min"],
+            registro["lon_max"],
+        )
+        for registro in registros
+    ]
