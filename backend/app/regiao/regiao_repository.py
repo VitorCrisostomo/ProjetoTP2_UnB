@@ -85,3 +85,27 @@ def buscar_regiao_por_id(
         return None
 
     return _para_regiao(registro)
+
+
+def alterar_regiao(
+    conexao: sqlite3.Connection,
+    regiao_id: int,
+    nome: str,
+    lat_min: float,
+    lat_max: float,
+    lon_min: float,
+    lon_max: float,
+) -> Regiao:
+    """Altera o nome e os limites de uma região permitida."""
+
+    conexao.execute(
+        """
+        UPDATE regioes
+        SET nome = ?, lat_min = ?, lat_max = ?, lon_min = ?, lon_max = ?
+        WHERE id = ?
+        """,
+        (nome, lat_min, lat_max, lon_min, lon_max, regiao_id),
+    )
+    conexao.commit()
+
+    return Regiao(regiao_id, nome, lat_min, lat_max, lon_min, lon_max)

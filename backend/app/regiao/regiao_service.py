@@ -5,6 +5,7 @@ import sqlite3
 from app.conta.conta_model import DadosInvalidosError
 from app.regiao.regiao_model import Regiao, RegiaoNaoEncontradaError
 from app.regiao.regiao_repository import (
+    alterar_regiao,
     buscar_regiao_por_id,
     inserir_regiao,
     listar_regioes_do_banco,
@@ -62,10 +63,9 @@ def atualizar_regiao(
 ) -> Regiao:
     """Modifica os dados de uma região permitida existente."""
 
-    regiao = buscar_regiao_por_id(conexao, regiao_id)
-    if regiao is None:
+    if buscar_regiao_por_id(conexao, regiao_id) is None:
         raise RegiaoNaoEncontradaError("Região inexistente.")
 
-    validar_regiao(dados)
+    nome, lat_min, lat_max, lon_min, lon_max = validar_regiao(dados)
 
-    return regiao
+    return alterar_regiao(conexao, regiao_id, nome, lat_min, lat_max, lon_min, lon_max)
