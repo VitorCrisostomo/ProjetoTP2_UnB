@@ -101,3 +101,35 @@ def usuario(logar_como: Callable[[str], FlaskClient]) -> FlaskClient:
 def administrador(logar_como: Callable[[str], FlaskClient]) -> FlaskClient:
     """Cliente autenticado como administrador."""
     return logar_como("administrador")
+
+
+@pytest.fixture
+def tipo_buraco(administrador: FlaskClient) -> int:
+    """Cadastra o tipo de ocorrência Buraco."""
+    resposta = administrador.post(
+        "/tipos",
+        json={"nome": "Buraco"},
+    )
+
+    assert resposta.status_code == 201
+
+    return int(resposta.get_json()["id"])
+
+
+@pytest.fixture
+def regiao_df(administrador: FlaskClient) -> int:
+    """Cadastra uma região permitida no Distrito Federal."""
+    resposta = administrador.post(
+        "/regioes",
+        json={
+            "nome": "Plano Piloto",
+            "lat_min": -16.1,
+            "lat_max": -15.4,
+            "lon_min": -48.3,
+            "lon_max": -47.3,
+        },
+    )
+
+    assert resposta.status_code == 201
+
+    return int(resposta.get_json()["id"])

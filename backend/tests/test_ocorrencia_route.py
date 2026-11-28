@@ -103,3 +103,65 @@ def test_registrar_ocorrencia_com_tipo_desativado_retorna_400(
 
     assert response.status_code == 400
     assert response.get_json() == {"erro": "Tipo inválido."}
+
+
+def test_registrar_ocorrencia_com_descricao_vazia_retorna_400(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+) -> None:
+    """HU05 C4: a descrição é obrigatória."""
+    corpo = _corpo_valido(
+        tipo_buraco,
+        descricao="   ",
+    )
+
+    response = usuario.post("/ocorrencias", json=corpo)
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Descrição inválida."}
+
+
+def test_registrar_ocorrencia_sem_localizacao_retorna_400(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+) -> None:
+    """HU05 C5: sem localização o registro não é concluído."""
+    corpo = _corpo_valido(tipo_buraco)
+    del corpo["latitude"]
+
+    response = usuario.post("/ocorrencias", json=corpo)
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Localização não obtida."}
+
+
+def test_registrar_ocorrencia_sem_regiao_cadastrada_retorna_422(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+) -> None:
+    """HU18 C2: sem região permitida, nada é registrado."""
+    response = usuario.post(
+        "/ocorrencias",
+        json=_corpo_valido(tipo_buraco),
+    )
+
+    assert response.status_code == 422
+    assert response.get_json() == {"erro": "Nenhuma região permitida cadastrada."}
+
+
+def test_registrar_ocorrencia_fora_da_regiao_retorna_422(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU18 C3: fora das regiões permitidas, o registro é recusado."""
+    corpo = _corpo_valido(
+        tipo_buraco,
+        latitude=0.0,
+        longitude=0.0,
+    )
+
+    response = usuario.post("/ocorrencias", json=corpo)
+
+    assert response.status_code == 422
+    assert response.get_json() == {"erro": "Localização não permitida."}
