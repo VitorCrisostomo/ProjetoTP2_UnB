@@ -46,3 +46,10 @@ def registrar_ocorrencia(
 
     if not regioes:
         raise LocalizacaoNaoPermitidaError("Nenhuma região permitida cadastrada.")
+
+    if not any(
+        regiao.lat_min <= latitude <= regiao.lat_max
+        and regiao.lon_min <= longitude <= regiao.lon_max
+        for regiao in regioes
+    ):
+        raise LocalizacaoNaoPermitidaError("Localização não permitida.")
