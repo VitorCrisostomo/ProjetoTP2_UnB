@@ -69,3 +69,21 @@ def test_editar_ocorrencia_com_conta_restrita_retorna_403(
 
     assert resposta.status_code == 403
     assert resposta.get_json() == {"erro": "Conta restrita."}
+
+
+def test_editar_ocorrencia_inexistente_retorna_404(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+) -> None:
+    """HU06: informa quando a ocorrência não existe."""
+
+    resposta = usuario.put(
+        "/ocorrencias/9999",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Nova descrição",
+        },
+    )
+
+    assert resposta.status_code == 404
+    assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
