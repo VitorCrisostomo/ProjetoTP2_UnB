@@ -1,0 +1,107 @@
+"""Operações de persistência das ocorrências."""
+
+import sqlite3
+
+from app.ocorrencia.ocorrencia_model import Ocorrencia
+
+
+def criar_tabela_ocorrencias(
+    conexao: sqlite3.Connection,
+) -> None:
+    """Cria a tabela de ocorrências caso ainda não exista."""
+
+    conexao.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ocorrencias (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            autor_id INTEGER NOT NULL,
+            tipo_id INTEGER NOT NULL,
+            descricao TEXT NOT NULL,
+            latitude REAL NOT NULL,
+            longitude REAL NOT NULL,
+            criada_em TEXT NOT NULL
+        )
+        """
+    )
+
+    conexao.commit()
+
+
+def buscar_ocorrencia_por_id(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+) -> Ocorrencia | None:
+    """Busca uma ocorrência pelo identificador."""
+
+    registro = conexao.execute(
+        """
+        SELECT o.id, o.autor_id, o.tipo_id,
+               t.nome AS tipo, o.descricao,
+               o.latitude, o.longitude, o.criada_em
+        FROM ocorrencias o
+        JOIN tipos_ocorrencia t ON t.id = o.tipo_id
+        WHERE o.id = ?
+        """,
+        (ocorrencia_id,),
+    ).fetchone()
+
+    if registro is None:
+        return None
+
+    return Ocorrencia(
+        id=registro["id"],
+        autor_id=registro["autor_id"],
+        tipo_id=registro["tipo_id"],
+        tipo=registro["tipo"],
+        descricao=registro["descricao"],
+        latitude=registro["latitude"],
+        longitude=registro["longitude"],
+        criada_em=registro["criada_em"],
+    )
+
+
+def inserir_ocorrencia(
+    conexao: sqlite3.Connection,
+    autor_id: int,
+    tipo_id: int,
+    descricao: str,
+    latitude: float,
+    longitude: float,
+    criada_em: str,
+) -> Ocorrencia:
+    """Insere uma ocorrência e devolve o registro completo."""
+
+    cursor = conexao.execute(
+        """
+        INSERT INTO ocorrencias (
+            autor_id,
+            tipo_id,
+            descricao,
+            latitude,
+            longitude,
+            criada_em
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (
+            autor_id,
+            tipo_id,
+            descricao,
+            latitude,
+            longitude,
+            criada_em,
+        ),
+    )
+
+    conexao.commit()
+
+    assert cursor.lastrowid is not None
+
+    ocorrencia = buscar_ocorrencia_por_id(
+        conexao,
+        cursor.lastrowid,
+    )
+
+    assert ocorrencia is not None
+
+    return ocorrencia

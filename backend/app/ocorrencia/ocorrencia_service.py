@@ -1,10 +1,17 @@
 """Regras de negócio das ocorrências."""
 
 import sqlite3
+from datetime import UTC, datetime
 
-from app.conta.conta_model import DadosInvalidosError
+from app.conta.conta_model import Conta, DadosInvalidosError
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
+    Ocorrencia,
+    OcorrenciaNaoEncontradaError,
+)
+from app.ocorrencia.ocorrencia_repository import (
+    buscar_ocorrencia_por_id,
+    inserir_ocorrencia,
 )
 from app.regiao.regiao_service import listar_regioes
 from app.tipo.tipo_repository import buscar_tipo_por_id
@@ -47,14 +54,19 @@ def _coordenada(valor: object) -> float:
 
 def registrar_ocorrencia(
     conexao: sqlite3.Connection,
+    conta: Conta,
     dados: object,
-) -> None:
-    """Valida os dados de uma nova ocorrência."""
+) -> Ocorrencia:
+    """Valida e registra uma ocorrência da conta informada."""
 
     campos: dict[str, object] = dados if isinstance(dados, dict) else {}
 
-    _validar_tipo_ativo(conexao, campos.get("tipo_id"))
-    _validar_descricao(campos.get("descricao"))
+    tipo_id = _validar_tipo_ativo(
+        conexao,
+        campos.get("tipo_id"),
+    )
+
+    descricao = _validar_descricao(campos.get("descricao"))
 
     latitude = _coordenada(campos.get("latitude"))
     longitude = _coordenada(campos.get("longitude"))
@@ -70,3 +82,32 @@ def registrar_ocorrencia(
         for regiao in regioes
     ):
         raise LocalizacaoNaoPermitidaError("Localização não permitida.")
+
+    criada_em = datetime.now(UTC).isoformat(timespec="seconds")
+
+    return inserir_ocorrencia(
+        conexao,
+        conta.id,
+        tipo_id,
+        descricao,
+        latitude,
+        longitude,
+        criada_em,
+    )
+
+
+def obter_ocorrencia(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+) -> Ocorrencia:
+    """Devolve uma ocorrência pelo identificador."""
+
+    ocorrencia = buscar_ocorrencia_por_id(
+        conexao,
+        ocorrencia_id,
+    )
+
+    if ocorrencia is None:
+        raise OcorrenciaNaoEncontradaError("Ocorrência inexistente.")
+
+    return ocorrencia
