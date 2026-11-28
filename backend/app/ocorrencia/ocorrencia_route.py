@@ -159,6 +159,8 @@ def listar_ocorrencias() -> tuple[Response, int]:
     """Lista publicamente as ocorrências registradas."""
 
     tipo_id = request.args.get("tipo_id", type=int)
+    if "tipo_id" in request.args and tipo_id is None:
+        return jsonify({"erro": "Tipo inválido."}), 400
 
     ocorrencias = obter_ocorrencias(
         get_db(),
