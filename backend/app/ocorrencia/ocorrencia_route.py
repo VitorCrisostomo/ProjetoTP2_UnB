@@ -2,7 +2,11 @@
 
 from flask import Blueprint, Response, jsonify, request
 
-from app.auth import conta_autenticada, nao_autenticado
+from app.auth import (
+    acesso_negado,
+    conta_autenticada,
+    nao_autenticado,
+)
 from app.conta.conta_model import DadosInvalidosError
 from app.db import get_db
 from app.ocorrencia.ocorrencia_model import (
@@ -94,9 +98,15 @@ def atualizar_ocorrencia(
     if conta.restrita:
         return jsonify({"erro": "Conta restrita."}), 403
     try:
-        obter_ocorrencia(get_db(), ocorrencia_id)
+        ocorrencia = obter_ocorrencia(
+            get_db(),
+            ocorrencia_id,
+        )
 
     except OcorrenciaNaoEncontradaError as erro:
         return jsonify({"erro": str(erro)}), 404
+
+    if ocorrencia.autor_id != conta.id:
+        return acesso_negado()
 
     return jsonify({"erro": "Edição ainda não implementada."}), 501
