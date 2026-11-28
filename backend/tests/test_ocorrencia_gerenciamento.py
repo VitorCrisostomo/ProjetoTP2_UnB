@@ -389,3 +389,27 @@ def test_excluir_ocorrencia_com_confirmacao_numerica_retorna_400(
 
     assert consulta.status_code == 200
     assert consulta.get_json() == dados_anteriores
+
+
+def test_excluir_ocorrencia_com_confirmacao_retorna_200(
+    usuario: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU06: exclui definitivamente uma ocorrência confirmada."""
+
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    assert usuario.get(url).status_code == 200
+
+    resposta = usuario.delete(
+        url,
+        json={"confirmar": True},
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == {"mensagem": "Ocorrência excluída com sucesso."}
+
+    consulta = usuario.get(url)
+
+    assert consulta.status_code == 404
+    assert consulta.get_json() == {"erro": "Ocorrência inexistente."}
