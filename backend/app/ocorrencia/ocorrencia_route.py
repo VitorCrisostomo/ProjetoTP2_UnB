@@ -119,3 +119,17 @@ def atualizar_ocorrencia(
         return jsonify({"erro": str(erro)}), 400
 
     return jsonify(_dados_ocorrencia(ocorrencia)), 200
+
+
+@ocorrencia_bp.delete("/ocorrencias/<int:ocorrencia_id>")
+def excluir_ocorrencia(
+    ocorrencia_id: int,
+) -> tuple[Response, int]:
+    """Exige autenticação para excluir ocorrências."""
+
+    conta = conta_autenticada()
+
+    if conta is None:
+        return nao_autenticado()
+
+    return jsonify({"erro": "Exclusão ainda não implementada."}), 501
