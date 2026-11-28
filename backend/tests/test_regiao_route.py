@@ -46,3 +46,22 @@ def test_cadastrar_regiao_com_latitudes_invertidas_retorna_400(
 
     assert response.status_code == 400
     assert response.get_json() == {"erro": "Região inválida."}
+
+
+def test_cadastrar_regiao_com_longitudes_invertidas_retorna_400(
+    administrador: FlaskClient,
+) -> None:
+    """HU18 C3: a longitude mínima deve ser menor que a máxima."""
+    response = administrador.post(
+        "/regioes",
+        json={
+            "nome": "Plano Piloto",
+            "lat_min": -16.1,
+            "lat_max": -15.4,
+            "lon_min": -47.3,
+            "lon_max": -48.3,
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Região inválida."}
