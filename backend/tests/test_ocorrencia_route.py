@@ -222,3 +222,32 @@ def test_registrar_ocorrencia_valida_retorna_201(
     data = datetime.fromisoformat(dados["criada_em"])
 
     assert data.tzinfo is not None
+
+
+def test_consultar_ocorrencia_devolve_os_dados_sem_exigir_login(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU07: qualquer pessoa pode consultar uma ocorrência."""
+
+    cadastro = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Buraco grande na via",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert cadastro.status_code == 201
+
+    criada = cadastro.get_json()
+    ocorrencia_id = criada["id"]
+
+    resposta = client.get(f"/ocorrencias/{ocorrencia_id}")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == criada
