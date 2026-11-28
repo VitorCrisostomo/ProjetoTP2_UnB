@@ -79,3 +79,17 @@ def consultar_ocorrencia(
         return jsonify({"erro": str(erro)}), 404
 
     return jsonify(_dados_ocorrencia(ocorrencia)), 200
+
+
+@ocorrencia_bp.put("/ocorrencias/<int:ocorrencia_id>")
+def atualizar_ocorrencia(
+    ocorrencia_id: int,
+) -> tuple[Response, int]:
+    """Exige autenticação para editar ocorrências."""
+
+    conta = conta_autenticada()
+
+    if conta is None:
+        return nao_autenticado()
+
+    return jsonify({"erro": "Edição ainda não implementada."}), 501
