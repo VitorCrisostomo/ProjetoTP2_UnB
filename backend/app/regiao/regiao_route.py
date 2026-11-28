@@ -2,7 +2,7 @@
 
 from flask import Blueprint, Response, jsonify, request
 
-from app.auth import nao_autenticado, verificar_acesso
+from app.auth import verificar_acesso
 from app.conta.conta_model import ADMINISTRADOR, DadosInvalidosError
 from app.db import get_db
 from app.regiao.regiao_model import Regiao
@@ -53,4 +53,8 @@ def listar_regioes_permitidas() -> tuple[Response, int]:
 def atualizar_regiao_permitida(regiao_id: int) -> tuple[Response, int]:
     """Modifica uma região em que o registro de ocorrências é permitido."""
 
-    return nao_autenticado()
+    negado = verificar_acesso(ADMINISTRADOR)
+    if negado is not None:
+        return negado
+
+    return jsonify({}), 200
