@@ -17,6 +17,7 @@ from app.ocorrencia.ocorrencia_model import (
 from app.ocorrencia.ocorrencia_service import (
     obter_ocorrencia,
     registrar_ocorrencia,
+    validar_descricao,
     validar_tipo_ativo,
 )
 
@@ -119,6 +120,8 @@ def atualizar_ocorrencia(
             get_db(),
             campos.get("tipo_id"),
         )
+
+        validar_descricao(campos.get("descricao"))
 
     except DadosInvalidosError as erro:
         return jsonify({"erro": str(erro)}), 400

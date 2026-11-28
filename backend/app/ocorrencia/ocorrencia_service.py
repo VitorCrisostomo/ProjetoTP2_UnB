@@ -34,6 +34,15 @@ def validar_tipo_ativo(
     return tipo.id
 
 
+def validar_descricao(descricao: object) -> str:
+    """Exige uma descrição preenchida."""
+
+    if not isinstance(descricao, str) or not descricao.strip():
+        raise DadosInvalidosError("Descrição inválida.")
+
+    return descricao.strip()
+
+
 def registrar_ocorrencia(
     conexao: sqlite3.Connection,
     conta: Conta,
@@ -48,10 +57,7 @@ def registrar_ocorrencia(
         campos.get("tipo_id"),
     )
 
-    descricao = campos.get("descricao")
-
-    if not isinstance(descricao, str) or not descricao.strip():
-        raise DadosInvalidosError("Descrição inválida.")
+    descricao = validar_descricao(campos.get("descricao"))
 
     latitude = campos.get("latitude")
     longitude = campos.get("longitude")
@@ -82,7 +88,7 @@ def registrar_ocorrencia(
         conexao,
         conta.id,
         tipo_id,
-        descricao.strip(),
+        descricao,
         float(latitude),
         float(longitude),
         criada_em,
