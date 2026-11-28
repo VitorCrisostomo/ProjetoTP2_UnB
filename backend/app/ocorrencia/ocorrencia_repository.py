@@ -151,8 +151,9 @@ def remover_ocorrencia(
 
 def listar_ocorrencias(
     conexao: sqlite3.Connection,
+    tipo_id: int | None = None,
 ) -> list[Ocorrencia]:
-    """Lista todas as ocorrências registradas."""
+    """Lista ocorrências, opcionalmente filtradas por tipo."""
 
     registros = conexao.execute(
         """
@@ -161,8 +162,10 @@ def listar_ocorrencias(
                o.latitude, o.longitude, o.criada_em
         FROM ocorrencias o
         JOIN tipos_ocorrencia t ON t.id = o.tipo_id
+        WHERE (? IS NULL OR o.tipo_id = ?)
         ORDER BY o.id DESC
-        """
+        """,
+        (tipo_id, tipo_id),
     ).fetchall()
 
     return [

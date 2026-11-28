@@ -158,6 +158,11 @@ def excluir_ocorrencia_registrada(
 def listar_ocorrencias() -> tuple[Response, int]:
     """Lista publicamente as ocorrências registradas."""
 
-    ocorrencias = obter_ocorrencias(get_db())
+    tipo_id = request.args.get("tipo_id", type=int)
+
+    ocorrencias = obter_ocorrencias(
+        get_db(),
+        tipo_id,
+    )
 
     return jsonify([_dados_ocorrencia(ocorrencia) for ocorrencia in ocorrencias]), 200
