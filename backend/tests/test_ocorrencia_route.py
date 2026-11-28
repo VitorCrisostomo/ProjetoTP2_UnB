@@ -124,3 +124,22 @@ def test_registrar_ocorrencia_com_descricao_vazia_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Descrição inválida."}
+
+
+def test_registrar_ocorrencia_sem_localizacao_retorna_400(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+) -> None:
+    """HU05: exige a localização da ocorrência."""
+
+    resposta = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Buraco grande na via",
+            "longitude": -47.88,
+        },
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Localização não obtida."}
