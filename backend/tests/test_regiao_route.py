@@ -127,3 +127,13 @@ def test_atualizar_regiao_como_usuario_comum_retorna_403(usuario: FlaskClient) -
 
     assert response.status_code == 403
     assert response.get_json() == {"erro": "Sem permissão."}
+
+
+def test_atualizar_regiao_inexistente_retorna_404(
+    administrador: FlaskClient,
+) -> None:
+    """Não é possível modificar uma região que não existe."""
+    response = administrador.put("/regioes/9999", json={"nome": "Novo nome"})
+
+    assert response.status_code == 404
+    assert response.get_json() == {"erro": "Região inexistente."}
