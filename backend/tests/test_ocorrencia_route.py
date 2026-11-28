@@ -1,5 +1,7 @@
 """Testes dos endpoints de ocorrências (HU05)."""
 
+from datetime import datetime
+
 from flask.testing import FlaskClient
 
 
@@ -165,3 +167,96 @@ def test_registrar_ocorrencia_fora_da_regiao_retorna_422(
 
     assert response.status_code == 422
     assert response.get_json() == {"erro": "Localização não permitida."}
+
+
+def test_registrar_ocorrencia_valida_retorna_201(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU05: registra uma ocorrência válida."""
+    autor_id = usuario.get("/conta").get_json()["id"]
+
+    response = usuario.post(
+        "/ocorrencias",
+        json=_corpo_valido(tipo_buraco),
+    )
+
+    assert response.status_code == 201
+
+    dados = response.get_json()
+
+    assert isinstance(dados["id"], int)
+    assert dados["autor_id"] == autor_id
+    assert dados["tipo_id"] == tipo_buraco
+    assert dados["tipo"] == "Buraco"
+    assert dados["descricao"] == "Buraco grande na via"
+    assert dados["latitude"] == -15.79
+    assert dados["longitude"] == -47.88
+
+    data = datetime.fromisoformat(dados["criada_em"])
+
+    assert data.tzinfo is not None
+
+
+def test_consultar_ocorrencia_devolve_os_dados_sem_exigir_login(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU07: qualquer pessoa pode consultar uma ocorrência."""
+    cadastro = usuario.post(
+        "/ocorrencias",
+        json=_corpo_valido(tipo_buraco),
+    )
+
+    assert cadastro.status_code == 201
+
+    criada = cadastro.get_json()
+    ocorrencia_id = criada["id"]
+
+    response = client.get(f"/ocorrencias/{ocorrencia_id}")
+
+    assert response.status_code == 200
+    assert response.get_json() == criada
+
+
+def test_consultar_ocorrencia_inexistente_retorna_404(
+    client: FlaskClient,
+) -> None:
+    """Informa quando uma ocorrência não existe."""
+    response = client.get("/ocorrencias/9999")
+
+    assert response.status_code == 404
+    assert response.get_json() == {"erro": "Ocorrência inexistente."}
+
+
+def test_excluir_conta_do_autor_mantem_a_ocorrencia(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """Preserva a ocorrência após excluir a conta do autor."""
+    cadastro = usuario.post(
+        "/ocorrencias",
+        json=_corpo_valido(tipo_buraco),
+    )
+
+    assert cadastro.status_code == 201
+
+    criada = cadastro.get_json()
+
+    exclusao = usuario.delete(
+        "/conta",
+        json={"confirmar": True},
+    )
+
+    assert exclusao.status_code in (200, 204)
+    assert usuario.get("/conta").status_code == 401
+
+    response = client.get(f"/ocorrencias/{criada['id']}")
+
+    assert response.status_code == 200
+    assert response.get_json() == criada
