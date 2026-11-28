@@ -257,3 +257,17 @@ def test_excluir_ocorrencia_sem_login_retorna_401(
 
     assert resposta.status_code == 401
     assert resposta.get_json() == {"erro": "Não autenticado."}
+
+
+def test_excluir_ocorrencia_inexistente_retorna_404(
+    usuario: FlaskClient,
+) -> None:
+    """HU06: impede a exclusão de uma ocorrência inexistente."""
+
+    resposta = usuario.delete(
+        "/ocorrencias/9999",
+        json={"confirmar": True},
+    )
+
+    assert resposta.status_code == 404
+    assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
