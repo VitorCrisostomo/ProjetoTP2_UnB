@@ -147,3 +147,34 @@ def remover_ocorrencia(
     )
 
     conexao.commit()
+
+
+def listar_ocorrencias(
+    conexao: sqlite3.Connection,
+) -> list[Ocorrencia]:
+    """Lista todas as ocorrências registradas."""
+
+    registros = conexao.execute(
+        """
+        SELECT o.id, o.autor_id, o.tipo_id,
+               t.nome AS tipo, o.descricao,
+               o.latitude, o.longitude, o.criada_em
+        FROM ocorrencias o
+        JOIN tipos_ocorrencia t ON t.id = o.tipo_id
+        ORDER BY o.id DESC
+        """
+    ).fetchall()
+
+    return [
+        Ocorrencia(
+            id=registro["id"],
+            autor_id=registro["autor_id"],
+            tipo_id=registro["tipo_id"],
+            tipo=registro["tipo"],
+            descricao=registro["descricao"],
+            latitude=registro["latitude"],
+            longitude=registro["longitude"],
+            criada_em=registro["criada_em"],
+        )
+        for registro in registros
+    ]

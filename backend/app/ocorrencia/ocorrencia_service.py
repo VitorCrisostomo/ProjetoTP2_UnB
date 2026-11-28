@@ -18,6 +18,7 @@ from app.ocorrencia.ocorrencia_repository import (
     alterar_ocorrencia,
     buscar_ocorrencia_por_id,
     inserir_ocorrencia,
+    listar_ocorrencias,
     remover_ocorrencia,
 )
 from app.regiao.regiao_service import listar_regioes
@@ -179,3 +180,11 @@ def excluir_ocorrencia(
         conexao,
         ocorrencia_id,
     )
+
+
+def obter_ocorrencias(
+    conexao: sqlite3.Connection,
+) -> list[Ocorrencia]:
+    """Devolve todas as ocorrências registradas."""
+
+    return listar_ocorrencias(conexao)

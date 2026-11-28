@@ -19,6 +19,7 @@ from app.ocorrencia.ocorrencia_service import (
     editar_ocorrencia,
     excluir_ocorrencia,
     obter_ocorrencia,
+    obter_ocorrencias,
     registrar_ocorrencia,
 )
 
@@ -151,3 +152,12 @@ def excluir_ocorrencia_registrada(
         return jsonify({"erro": str(erro)}), 400
 
     return jsonify({"mensagem": "Ocorrência excluída com sucesso."}), 200
+
+
+@ocorrencia_bp.get("/ocorrencias")
+def listar_ocorrencias() -> tuple[Response, int]:
+    """Lista publicamente as ocorrências registradas."""
+
+    ocorrencias = obter_ocorrencias(get_db())
+
+    return jsonify([_dados_ocorrencia(ocorrencia) for ocorrencia in ocorrencias]), 200
