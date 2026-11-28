@@ -105,3 +105,32 @@ def inserir_ocorrencia(
     assert ocorrencia is not None
 
     return ocorrencia
+
+
+def alterar_ocorrencia(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+    tipo_id: int,
+    descricao: str,
+) -> Ocorrencia:
+    """Atualiza o tipo e a descrição de uma ocorrência."""
+
+    conexao.execute(
+        """
+        UPDATE ocorrencias
+        SET tipo_id = ?, descricao = ?
+        WHERE id = ?
+        """,
+        (tipo_id, descricao, ocorrencia_id),
+    )
+
+    conexao.commit()
+
+    ocorrencia = buscar_ocorrencia_por_id(
+        conexao,
+        ocorrencia_id,
+    )
+
+    assert ocorrencia is not None
+
+    return ocorrencia

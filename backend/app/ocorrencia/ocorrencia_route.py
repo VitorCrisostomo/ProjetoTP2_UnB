@@ -14,6 +14,7 @@ from app.ocorrencia.ocorrencia_model import (
     Ocorrencia,
     OcorrenciaNaoEncontradaError,
 )
+from app.ocorrencia.ocorrencia_repository import alterar_ocorrencia
 from app.ocorrencia.ocorrencia_service import (
     obter_ocorrencia,
     registrar_ocorrencia,
@@ -91,14 +92,16 @@ def consultar_ocorrencia(
 def atualizar_ocorrencia(
     ocorrencia_id: int,
 ) -> tuple[Response, int]:
-    """Exige autenticação para editar ocorrências."""
+    """Atualiza uma ocorrência pertencente ao usuário."""
 
     conta = conta_autenticada()
 
     if conta is None:
         return nao_autenticado()
+
     if conta.restrita:
         return jsonify({"erro": "Conta restrita."}), 403
+
     try:
         ocorrencia = obter_ocorrencia(
             get_db(),
@@ -116,14 +119,21 @@ def atualizar_ocorrencia(
     campos: dict[str, object] = dados if isinstance(dados, dict) else {}
 
     try:
-        validar_tipo_ativo(
+        tipo_id = validar_tipo_ativo(
             get_db(),
             campos.get("tipo_id"),
         )
 
-        validar_descricao(campos.get("descricao"))
+        descricao = validar_descricao(campos.get("descricao"))
 
     except DadosInvalidosError as erro:
         return jsonify({"erro": str(erro)}), 400
 
-    return jsonify({"erro": "Edição ainda não implementada."}), 501
+    ocorrencia = alterar_ocorrencia(
+        get_db(),
+        ocorrencia_id,
+        tipo_id,
+        descricao,
+    )
+
+    return jsonify(_dados_ocorrencia(ocorrencia)), 200
