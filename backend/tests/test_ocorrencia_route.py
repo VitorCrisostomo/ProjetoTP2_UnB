@@ -1,5 +1,7 @@
 """Testes de registro e consulta de ocorrências."""
 
+from datetime import datetime
+
 from flask.testing import FlaskClient
 
 
@@ -184,3 +186,39 @@ def test_registrar_ocorrencia_fora_da_regiao_retorna_422(
 
     assert resposta.status_code == 422
     assert resposta.get_json() == {"erro": "Localização não permitida."}
+
+
+def test_registrar_ocorrencia_valida_retorna_201(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU05: registra uma ocorrência válida."""
+
+    autor_id = usuario.get("/conta").get_json()["id"]
+
+    resposta = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Buraco grande na via",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert resposta.status_code == 201
+
+    dados = resposta.get_json()
+
+    assert isinstance(dados["id"], int)
+    assert dados["autor_id"] == autor_id
+    assert dados["tipo_id"] == tipo_buraco
+    assert dados["tipo"] == "Buraco"
+    assert dados["descricao"] == "Buraco grande na via"
+    assert dados["latitude"] == -15.79
+    assert dados["longitude"] == -47.88
+
+    data = datetime.fromisoformat(dados["criada_em"])
+
+    assert data.tzinfo is not None
