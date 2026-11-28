@@ -9,7 +9,10 @@ from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,
 )
-from app.ocorrencia.ocorrencia_service import registrar_ocorrencia
+from app.ocorrencia.ocorrencia_service import (
+    obter_ocorrencia,
+    registrar_ocorrencia,
+)
 
 ocorrencia_bp = Blueprint("ocorrencia", __name__)
 
@@ -57,3 +60,17 @@ def registrar_nova_ocorrencia() -> tuple[Response, int]:
         return jsonify({"erro": str(erro)}), 422
 
     return jsonify(_dados_ocorrencia(ocorrencia)), 201
+
+
+@ocorrencia_bp.get("/ocorrencias/<int:ocorrencia_id>")
+def consultar_ocorrencia(
+    ocorrencia_id: int,
+) -> tuple[Response, int]:
+    """Devolve os dados detalhados de uma ocorrência."""
+
+    ocorrencia = obter_ocorrencia(
+        get_db(),
+        ocorrencia_id,
+    )
+
+    return jsonify(_dados_ocorrencia(ocorrencia)), 200

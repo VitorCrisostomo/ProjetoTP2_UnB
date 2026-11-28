@@ -8,7 +8,10 @@ from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,
 )
-from app.ocorrencia.ocorrencia_repository import inserir_ocorrencia
+from app.ocorrencia.ocorrencia_repository import (
+    buscar_ocorrencia_por_id,
+    inserir_ocorrencia,
+)
 from app.regiao.regiao_service import listar_regioes
 from app.tipo.tipo_repository import buscar_tipo_por_id
 
@@ -71,3 +74,19 @@ def registrar_ocorrencia(
         float(longitude),
         criada_em,
     )
+
+
+def obter_ocorrencia(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+) -> Ocorrencia:
+    """Devolve uma ocorrência pelo identificador."""
+
+    ocorrencia = buscar_ocorrencia_por_id(
+        conexao,
+        ocorrencia_id,
+    )
+
+    assert ocorrencia is not None
+
+    return ocorrencia
