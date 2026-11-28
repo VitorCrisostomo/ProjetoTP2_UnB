@@ -163,3 +163,39 @@ def test_listar_ocorrencias_filtradas_por_tipo(
 
     assert resposta.status_code == 200
     assert resposta.get_json() == [buraco.get_json()]
+
+
+def test_filtrar_tipo_sem_ocorrencias_retorna_lista_vazia(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU09: retorna lista vazia quando o tipo não possui ocorrências."""
+
+    cadastro_tipo = administrador.post(
+        "/tipos",
+        json={"nome": "Alagamento"},
+    )
+
+    assert cadastro_tipo.status_code == 201
+
+    tipo_alagamento = cadastro_tipo.get_json()["id"]
+
+    cadastro = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Buraco na via",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert cadastro.status_code == 201
+
+    resposta = client.get(f"/ocorrencias?tipo_id={tipo_alagamento}")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == []
