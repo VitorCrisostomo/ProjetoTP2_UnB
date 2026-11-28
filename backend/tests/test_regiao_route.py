@@ -119,3 +119,11 @@ def test_atualizar_regiao_sem_login_retorna_401(client: FlaskClient) -> None:
 
     assert response.status_code == 401
     assert response.get_json() == {"erro": "Não autenticado."}
+
+
+def test_atualizar_regiao_como_usuario_comum_retorna_403(usuario: FlaskClient) -> None:
+    """HU18 C2: somente administrador modifica regiões."""
+    response = usuario.put("/regioes/1", json={"nome": "Novo nome"})
+
+    assert response.status_code == 403
+    assert response.get_json() == {"erro": "Sem permissão."}
