@@ -2,15 +2,21 @@
 
 from flask import Blueprint, Response, jsonify, request
 
-from app.auth import conta_autenticada, nao_autenticado
+from app.auth import (
+    acesso_negado,
+    conta_autenticada,
+    nao_autenticado,
+)
 from app.conta.conta_model import DadosInvalidosError
 from app.db import get_db
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,
     OcorrenciaNaoEncontradaError,
+    SemPermissaoOcorrenciaError,
 )
 from app.ocorrencia.ocorrencia_service import (
+    editar_ocorrencia,
     obter_ocorrencia,
     registrar_ocorrencia,
 )
@@ -77,5 +83,39 @@ def consultar_ocorrencia(
 
     except OcorrenciaNaoEncontradaError as erro:
         return jsonify({"erro": str(erro)}), 404
+
+    return jsonify(_dados_ocorrencia(ocorrencia)), 200
+
+
+@ocorrencia_bp.put("/ocorrencias/<int:ocorrencia_id>")
+def atualizar_ocorrencia(
+    ocorrencia_id: int,
+) -> tuple[Response, int]:
+    """Atualiza uma ocorrência pertencente à conta autenticada."""
+
+    conta = conta_autenticada()
+
+    if conta is None:
+        return nao_autenticado()
+
+    if conta.restrita:
+        return jsonify({"erro": "Conta restrita."}), 403
+
+    try:
+        ocorrencia = editar_ocorrencia(
+            get_db(),
+            conta,
+            ocorrencia_id,
+            request.get_json(silent=True),
+        )
+
+    except OcorrenciaNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
+
+    except SemPermissaoOcorrenciaError:
+        return acesso_negado()
+
+    except DadosInvalidosError as erro:
+        return jsonify({"erro": str(erro)}), 400
 
     return jsonify(_dados_ocorrencia(ocorrencia)), 200
