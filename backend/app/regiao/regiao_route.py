@@ -4,7 +4,8 @@ from flask import Blueprint, Response, jsonify, request
 
 from app.auth import verificar_acesso
 from app.conta.conta_model import ADMINISTRADOR, DadosInvalidosError
-from app.regiao.regiao_service import validar_regiao
+from app.db import get_db
+from app.regiao.regiao_service import criar_regiao
 
 regiao_bp = Blueprint("regiao", __name__)
 
@@ -18,8 +19,17 @@ def cadastrar_regiao() -> tuple[Response, int]:
         return negado
 
     try:
-        validar_regiao(request.get_json(silent=True))
+        regiao = criar_regiao(get_db(), request.get_json(silent=True))
     except DadosInvalidosError as erro:
         return jsonify({"erro": str(erro)}), 400
 
-    return jsonify({}), 201
+    return jsonify(
+        {
+            "id": regiao.id,
+            "nome": regiao.nome,
+            "lat_min": regiao.lat_min,
+            "lat_max": regiao.lat_max,
+            "lon_min": regiao.lon_min,
+            "lon_max": regiao.lon_max,
+        }
+    ), 201

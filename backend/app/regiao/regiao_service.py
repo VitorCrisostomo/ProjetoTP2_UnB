@@ -1,6 +1,10 @@
 """Regras de negócio das regiões permitidas."""
 
+import sqlite3
+
 from app.conta.conta_model import DadosInvalidosError
+from app.regiao.regiao_model import Regiao
+from app.regiao.regiao_repository import inserir_regiao
 
 
 def _numero(valor: object) -> float:
@@ -31,3 +35,11 @@ def validar_regiao(dados: object) -> tuple[str, float, float, float, float]:
         raise DadosInvalidosError("Região inválida.")
 
     return nome.strip(), lat_min, lat_max, lon_min, lon_max
+
+
+def criar_regiao(conexao: sqlite3.Connection, dados: object) -> Regiao:
+    """Valida os dados e cadastra uma nova região permitida."""
+
+    nome, lat_min, lat_max, lon_min, lon_max = validar_regiao(dados)
+
+    return inserir_regiao(conexao, nome, lat_min, lat_max, lon_min, lon_max)
