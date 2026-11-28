@@ -3,8 +3,12 @@
 import sqlite3
 
 from app.conta.conta_model import DadosInvalidosError
-from app.regiao.regiao_model import Regiao
-from app.regiao.regiao_repository import inserir_regiao, listar_regioes_do_banco
+from app.regiao.regiao_model import Regiao, RegiaoNaoEncontradaError
+from app.regiao.regiao_repository import (
+    buscar_regiao_por_id,
+    inserir_regiao,
+    listar_regioes_do_banco,
+)
 
 
 def _numero(valor: object) -> float:
@@ -49,3 +53,17 @@ def listar_regioes(conexao: sqlite3.Connection) -> list[Regiao]:
     """Lista as regiões em que o registro de ocorrências é permitido."""
 
     return listar_regioes_do_banco(conexao)
+
+
+def atualizar_regiao(
+    conexao: sqlite3.Connection,
+    regiao_id: int,
+    dados: object,
+) -> Regiao:
+    """Modifica os dados de uma região permitida existente."""
+
+    regiao = buscar_regiao_por_id(conexao, regiao_id)
+    if regiao is None:
+        raise RegiaoNaoEncontradaError("Região inexistente.")
+
+    return regiao

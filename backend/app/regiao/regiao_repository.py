@@ -68,3 +68,20 @@ def listar_regioes_do_banco(conexao: sqlite3.Connection) -> list[Regiao]:
     ).fetchall()
 
     return [_para_regiao(registro) for registro in registros]
+
+
+def buscar_regiao_por_id(
+    conexao: sqlite3.Connection,
+    regiao_id: int,
+) -> Regiao | None:
+    """Busca uma região permitida pelo identificador."""
+
+    registro = conexao.execute(
+        "SELECT id, nome, lat_min, lat_max, lon_min, lon_max FROM regioes WHERE id = ?",
+        (regiao_id,),
+    ).fetchone()
+
+    if registro is None:
+        return None
+
+    return _para_regiao(registro)

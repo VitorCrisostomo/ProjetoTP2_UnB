@@ -13,3 +13,7 @@ class Regiao:
     lat_max: float
     lon_min: float
     lon_max: float
+
+
+class RegiaoNaoEncontradaError(Exception):
+    """Indica que a região informada não existe."""

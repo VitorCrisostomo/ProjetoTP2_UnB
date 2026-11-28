@@ -5,8 +5,12 @@ from flask import Blueprint, Response, jsonify, request
 from app.auth import verificar_acesso
 from app.conta.conta_model import ADMINISTRADOR, DadosInvalidosError
 from app.db import get_db
-from app.regiao.regiao_model import Regiao
-from app.regiao.regiao_service import criar_regiao, listar_regioes
+from app.regiao.regiao_model import Regiao, RegiaoNaoEncontradaError
+from app.regiao.regiao_service import (
+    atualizar_regiao,
+    criar_regiao,
+    listar_regioes,
+)
 
 regiao_bp = Blueprint("regiao", __name__)
 
@@ -57,4 +61,9 @@ def atualizar_regiao_permitida(regiao_id: int) -> tuple[Response, int]:
     if negado is not None:
         return negado
 
-    return jsonify({}), 200
+    try:
+        regiao = atualizar_regiao(get_db(), regiao_id, request.get_json(silent=True))
+    except RegiaoNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
+
+    return jsonify(_dados_regiao(regiao)), 200
