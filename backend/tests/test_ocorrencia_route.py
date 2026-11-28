@@ -143,3 +143,23 @@ def test_registrar_ocorrencia_sem_localizacao_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Localização não obtida."}
+
+
+def test_registrar_ocorrencia_sem_regiao_cadastrada_retorna_422(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+) -> None:
+    """HU18: exige pelo menos uma região permitida."""
+
+    resposta = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Buraco grande na via",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert resposta.status_code == 422
+    assert resposta.get_json() == {"erro": "Nenhuma região permitida cadastrada."}
