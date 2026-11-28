@@ -5,15 +5,35 @@ from flask import Blueprint, Response, jsonify, request
 from app.auth import conta_autenticada, nao_autenticado
 from app.conta.conta_model import DadosInvalidosError
 from app.db import get_db
-from app.ocorrencia.ocorrencia_model import LocalizacaoNaoPermitidaError
+from app.ocorrencia.ocorrencia_model import (
+    LocalizacaoNaoPermitidaError,
+    Ocorrencia,
+)
 from app.ocorrencia.ocorrencia_service import registrar_ocorrencia
 
 ocorrencia_bp = Blueprint("ocorrencia", __name__)
 
 
+def _dados_ocorrencia(
+    ocorrencia: Ocorrencia,
+) -> dict[str, object]:
+    """Converte uma ocorrência nos dados devolvidos pela API."""
+
+    return {
+        "id": ocorrencia.id,
+        "autor_id": ocorrencia.autor_id,
+        "tipo_id": ocorrencia.tipo_id,
+        "tipo": ocorrencia.tipo,
+        "descricao": ocorrencia.descricao,
+        "latitude": ocorrencia.latitude,
+        "longitude": ocorrencia.longitude,
+        "criada_em": ocorrencia.criada_em,
+    }
+
+
 @ocorrencia_bp.post("/ocorrencias")
 def registrar_nova_ocorrencia() -> tuple[Response, int]:
-    """Exige autenticação para registrar ocorrências."""
+    """Registra uma ocorrência para o usuário autenticado."""
 
     conta = conta_autenticada()
 
@@ -24,14 +44,16 @@ def registrar_nova_ocorrencia() -> tuple[Response, int]:
         return jsonify({"erro": "Conta restrita."}), 403
 
     try:
-        registrar_ocorrencia(
+        ocorrencia = registrar_ocorrencia(
             get_db(),
+            conta,
             request.get_json(silent=True),
         )
 
     except DadosInvalidosError as erro:
         return jsonify({"erro": str(erro)}), 400
+
     except LocalizacaoNaoPermitidaError as erro:
         return jsonify({"erro": str(erro)}), 422
 
-    return jsonify({"erro": "Registro ainda não implementado."}), 501
+    return jsonify(_dados_ocorrencia(ocorrencia)), 201

@@ -1,18 +1,24 @@
 """Regras de negócio das ocorrências."""
 
 import sqlite3
+from datetime import UTC, datetime
 
-from app.conta.conta_model import DadosInvalidosError
-from app.ocorrencia.ocorrencia_model import LocalizacaoNaoPermitidaError
+from app.conta.conta_model import Conta, DadosInvalidosError
+from app.ocorrencia.ocorrencia_model import (
+    LocalizacaoNaoPermitidaError,
+    Ocorrencia,
+)
+from app.ocorrencia.ocorrencia_repository import inserir_ocorrencia
 from app.regiao.regiao_service import listar_regioes
 from app.tipo.tipo_repository import buscar_tipo_por_id
 
 
 def registrar_ocorrencia(
     conexao: sqlite3.Connection,
+    conta: Conta,
     dados: object,
-) -> None:
-    """Valida o tipo de ocorrência informado."""
+) -> Ocorrencia:
+    """Valida e registra uma nova ocorrência."""
 
     campos: dict[str, object] = dados if isinstance(dados, dict) else {}
 
@@ -53,3 +59,15 @@ def registrar_ocorrencia(
         for regiao in regioes
     ):
         raise LocalizacaoNaoPermitidaError("Localização não permitida.")
+
+    criada_em = datetime.now(UTC).isoformat(timespec="seconds")
+
+    return inserir_ocorrencia(
+        conexao,
+        conta.id,
+        tipo_id,
+        descricao.strip(),
+        float(latitude),
+        float(longitude),
+        criada_em,
+    )
