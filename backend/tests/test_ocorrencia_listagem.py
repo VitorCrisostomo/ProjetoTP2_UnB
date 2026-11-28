@@ -115,3 +115,51 @@ def test_listagem_fornece_coordenadas_para_mapa(
     assert ocorrencia["latitude"] == -15.79
     assert ocorrencia["longitude"] == -47.88
     assert ocorrencia["id"] == cadastro.get_json()["id"]
+
+
+def test_listar_ocorrencias_filtradas_por_tipo(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU09: lista somente ocorrências do tipo selecionado."""
+
+    cadastro_tipo = administrador.post(
+        "/tipos",
+        json={"nome": "Alagamento"},
+    )
+
+    assert cadastro_tipo.status_code == 201
+
+    tipo_alagamento = cadastro_tipo.get_json()["id"]
+
+    buraco = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Buraco na via",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert buraco.status_code == 201
+
+    alagamento = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_alagamento,
+            "descricao": "Via alagada",
+            "latitude": -15.80,
+            "longitude": -47.89,
+        },
+    )
+
+    assert alagamento.status_code == 201
+
+    resposta = client.get(f"/ocorrencias?tipo_id={tipo_buraco}")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == [buraco.get_json()]
