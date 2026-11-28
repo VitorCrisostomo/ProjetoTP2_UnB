@@ -3,6 +3,8 @@
 import sqlite3
 
 from app.conta.conta_model import DadosInvalidosError
+from app.ocorrencia.ocorrencia_model import LocalizacaoNaoPermitidaError
+from app.regiao.regiao_service import listar_regioes
 from app.tipo.tipo_repository import buscar_tipo_por_id
 
 
@@ -39,3 +41,8 @@ def registrar_ocorrencia(
         or not isinstance(longitude, int | float)
     ):
         raise DadosInvalidosError("Localização não obtida.")
+
+    regioes = listar_regioes(conexao)
+
+    if not regioes:
+        raise LocalizacaoNaoPermitidaError("Nenhuma região permitida cadastrada.")
