@@ -15,3 +15,7 @@ class Ocorrencia:
     latitude: float
     longitude: float
     criada_em: str
+
+
+class LocalizacaoNaoPermitidaError(Exception):
+    """Indica que a localização não está em uma região permitida."""
