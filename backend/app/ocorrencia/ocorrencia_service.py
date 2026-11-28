@@ -17,6 +17,23 @@ from app.regiao.regiao_service import listar_regioes
 from app.tipo.tipo_repository import buscar_tipo_por_id
 
 
+def validar_tipo_ativo(
+    conexao: sqlite3.Connection,
+    tipo_id: object,
+) -> int:
+    """Exige um tipo de ocorrência existente e ativo."""
+
+    if isinstance(tipo_id, bool) or not isinstance(tipo_id, int):
+        raise DadosInvalidosError("Tipo inválido.")
+
+    tipo = buscar_tipo_por_id(conexao, tipo_id)
+
+    if tipo is None or not tipo.ativo:
+        raise DadosInvalidosError("Tipo inválido.")
+
+    return tipo.id
+
+
 def registrar_ocorrencia(
     conexao: sqlite3.Connection,
     conta: Conta,
@@ -26,15 +43,10 @@ def registrar_ocorrencia(
 
     campos: dict[str, object] = dados if isinstance(dados, dict) else {}
 
-    tipo_id = campos.get("tipo_id")
-
-    if isinstance(tipo_id, bool) or not isinstance(tipo_id, int):
-        raise DadosInvalidosError("Tipo inválido.")
-
-    tipo = buscar_tipo_por_id(conexao, tipo_id)
-
-    if tipo is None or not tipo.ativo:
-        raise DadosInvalidosError("Tipo inválido.")
+    tipo_id = validar_tipo_ativo(
+        conexao,
+        campos.get("tipo_id"),
+    )
 
     descricao = campos.get("descricao")
 

@@ -17,6 +17,7 @@ from app.ocorrencia.ocorrencia_model import (
 from app.ocorrencia.ocorrencia_service import (
     obter_ocorrencia,
     registrar_ocorrencia,
+    validar_tipo_ativo,
 )
 
 ocorrencia_bp = Blueprint("ocorrencia", __name__)
@@ -108,5 +109,18 @@ def atualizar_ocorrencia(
 
     if ocorrencia.autor_id != conta.id:
         return acesso_negado()
+
+    dados = request.get_json(silent=True)
+
+    campos: dict[str, object] = dados if isinstance(dados, dict) else {}
+
+    try:
+        validar_tipo_ativo(
+            get_db(),
+            campos.get("tipo_id"),
+        )
+
+    except DadosInvalidosError as erro:
+        return jsonify({"erro": str(erro)}), 400
 
     return jsonify({"erro": "Edição ainda não implementada."}), 501
