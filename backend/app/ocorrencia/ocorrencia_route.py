@@ -17,6 +17,7 @@ from app.ocorrencia.ocorrencia_model import (
 )
 from app.ocorrencia.ocorrencia_service import (
     editar_ocorrencia,
+    excluir_ocorrencia,
     obter_ocorrencia,
     registrar_ocorrencia,
 )
@@ -119,3 +120,34 @@ def atualizar_ocorrencia(
         return jsonify({"erro": str(erro)}), 400
 
     return jsonify(_dados_ocorrencia(ocorrencia)), 200
+
+
+@ocorrencia_bp.delete("/ocorrencias/<int:ocorrencia_id>")
+def deletar_ocorrencia(
+    ocorrencia_id: int,
+) -> tuple[Response, int]:
+    """Exclui uma ocorrência mediante confirmação."""
+
+    conta = conta_autenticada()
+
+    if conta is None:
+        return nao_autenticado()
+
+    try:
+        excluir_ocorrencia(
+            get_db(),
+            conta,
+            ocorrencia_id,
+            request.get_json(silent=True),
+        )
+
+    except OcorrenciaNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
+
+    except SemPermissaoOcorrenciaError:
+        return acesso_negado()
+
+    except DadosInvalidosError as erro:
+        return jsonify({"erro": str(erro)}), 400
+
+    return jsonify({"mensagem": "Ocorrência excluída com sucesso."}), 200
