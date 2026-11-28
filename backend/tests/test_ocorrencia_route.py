@@ -32,3 +32,22 @@ def test_registrar_ocorrencia_com_conta_restrita_retorna_403(
 
     assert resposta.status_code == 403
     assert resposta.get_json() == {"erro": "Conta restrita."}
+
+
+def test_registrar_ocorrencia_com_tipo_inexistente_retorna_400(
+    usuario: FlaskClient,
+) -> None:
+    """HU05: exige um tipo de ocorrência existente."""
+
+    resposta = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": 9999,
+            "descricao": "Buraco grande na via",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Tipo inválido."}
