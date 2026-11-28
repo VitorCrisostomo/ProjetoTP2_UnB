@@ -251,3 +251,14 @@ def test_consultar_ocorrencia_devolve_os_dados_sem_exigir_login(
 
     assert resposta.status_code == 200
     assert resposta.get_json() == criada
+
+
+def test_consultar_ocorrencia_inexistente_retorna_404(
+    client: FlaskClient,
+) -> None:
+    """HU07: informa quando uma ocorrência não existe."""
+
+    resposta = client.get("/ocorrencias/9999")
+
+    assert resposta.status_code == 404
+    assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
