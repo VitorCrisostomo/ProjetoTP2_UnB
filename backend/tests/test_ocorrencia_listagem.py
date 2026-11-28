@@ -12,3 +12,29 @@ def test_listar_ocorrencias_sem_registros_retorna_lista_vazia(
 
     assert resposta.status_code == 200
     assert resposta.get_json() == []
+
+
+def test_listar_ocorrencias_com_registros_retorna_dados(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU07: lista ocorrências cadastradas sem exigir login."""
+
+    cadastro = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Buraco grande na via",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert cadastro.status_code == 201
+
+    resposta = client.get("/ocorrencias")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == [cadastro.get_json()]
