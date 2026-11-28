@@ -442,3 +442,24 @@ def test_autor_restrito_pode_excluir_ocorrencia(
     assert resposta.get_json() == {"mensagem": "Ocorrência excluída com sucesso."}
 
     assert usuario.get(url).status_code == 404
+
+
+def test_administrador_pode_excluir_ocorrencia_de_outro_usuario(
+    administrador: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU13: permite ao administrador excluir ocorrências de terceiros."""
+
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    assert administrador.get(url).status_code == 200
+
+    resposta = administrador.delete(
+        url,
+        json={"confirmar": True},
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == {"mensagem": "Ocorrência excluída com sucesso."}
+
+    assert administrador.get(url).status_code == 404
