@@ -40,3 +40,32 @@ def test_editar_ocorrencia_sem_login_retorna_401(
 
     assert resposta.status_code == 401
     assert resposta.get_json() == {"erro": "Não autenticado."}
+
+
+def test_editar_ocorrencia_com_conta_restrita_retorna_403(
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    ocorrencia_criada: int,
+    tipo_buraco: int,
+) -> None:
+    """HU14: contas restritas não podem editar ocorrências."""
+
+    autor_id = usuario.get("/conta").get_json()["id"]
+
+    restricao = administrador.put(
+        f"/contas/{autor_id}/restricao",
+        json={"restrita": True},
+    )
+
+    assert restricao.status_code == 200
+
+    resposta = usuario.put(
+        f"/ocorrencias/{ocorrencia_criada}",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Nova descrição",
+        },
+    )
+
+    assert resposta.status_code == 403
+    assert resposta.get_json() == {"erro": "Conta restrita."}
