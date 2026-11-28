@@ -3,7 +3,11 @@
 import sqlite3
 from datetime import UTC, datetime
 
-from app.conta.conta_model import Conta, DadosInvalidosError
+from app.conta.conta_model import (
+    ADMINISTRADOR,
+    Conta,
+    DadosInvalidosError,
+)
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,
@@ -14,6 +18,7 @@ from app.ocorrencia.ocorrencia_repository import (
     alterar_ocorrencia,
     buscar_ocorrencia_por_id,
     inserir_ocorrencia,
+    remover_ocorrencia,
 )
 from app.regiao.regiao_service import listar_regioes
 from app.tipo.tipo_repository import buscar_tipo_por_id
@@ -146,4 +151,31 @@ def editar_ocorrencia(
         ocorrencia_id,
         tipo_id,
         descricao,
+    )
+
+
+def excluir_ocorrencia(
+    conexao: sqlite3.Connection,
+    conta: Conta,
+    ocorrencia_id: int,
+    dados: object,
+) -> None:
+    """Valida a permissão e exclui uma ocorrência."""
+
+    ocorrencia = obter_ocorrencia(
+        conexao,
+        ocorrencia_id,
+    )
+
+    if ocorrencia.autor_id != conta.id and conta.papel != ADMINISTRADOR:
+        raise SemPermissaoOcorrenciaError("Sem permissão.")
+
+    campos: dict[str, object] = dados if isinstance(dados, dict) else {}
+
+    if campos.get("confirmar") is not True:
+        raise DadosInvalidosError("Confirmação obrigatória.")
+
+    remover_ocorrencia(
+        conexao,
+        ocorrencia_id,
     )

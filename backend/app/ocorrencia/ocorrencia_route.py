@@ -7,10 +7,7 @@ from app.auth import (
     conta_autenticada,
     nao_autenticado,
 )
-from app.conta.conta_model import (
-    ADMINISTRADOR,
-    DadosInvalidosError,
-)
+from app.conta.conta_model import DadosInvalidosError
 from app.db import get_db
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
@@ -18,9 +15,9 @@ from app.ocorrencia.ocorrencia_model import (
     OcorrenciaNaoEncontradaError,
     SemPermissaoOcorrenciaError,
 )
-from app.ocorrencia.ocorrencia_repository import remover_ocorrencia
 from app.ocorrencia.ocorrencia_service import (
     editar_ocorrencia,
+    excluir_ocorrencia,
     obter_ocorrencia,
     registrar_ocorrencia,
 )
@@ -126,10 +123,10 @@ def atualizar_ocorrencia(
 
 
 @ocorrencia_bp.delete("/ocorrencias/<int:ocorrencia_id>")
-def excluir_ocorrencia(
+def excluir_ocorrencia_registrada(
     ocorrencia_id: int,
 ) -> tuple[Response, int]:
-    """Valida a permissão para excluir uma ocorrência."""
+    """Exclui uma ocorrência mediante autorização e confirmação."""
 
     conta = conta_autenticada()
 
@@ -137,27 +134,20 @@ def excluir_ocorrencia(
         return nao_autenticado()
 
     try:
-        ocorrencia = obter_ocorrencia(
+        excluir_ocorrencia(
             get_db(),
+            conta,
             ocorrencia_id,
+            request.get_json(silent=True),
         )
 
     except OcorrenciaNaoEncontradaError as erro:
         return jsonify({"erro": str(erro)}), 404
 
-    if ocorrencia.autor_id != conta.id and conta.papel != ADMINISTRADOR:
+    except SemPermissaoOcorrenciaError:
         return acesso_negado()
 
-    dados = request.get_json(silent=True)
-
-    campos: dict[str, object] = dados if isinstance(dados, dict) else {}
-
-    if campos.get("confirmar") is not True:
-        return jsonify({"erro": "Confirmação obrigatória."}), 400
-
-    remover_ocorrencia(
-        get_db(),
-        ocorrencia_id,
-    )
+    except DadosInvalidosError as erro:
+        return jsonify({"erro": str(erro)}), 400
 
     return jsonify({"mensagem": "Ocorrência excluída com sucesso."}), 200
