@@ -162,3 +162,42 @@ def test_editar_ocorrencia_com_descricao_invalida_retorna_400(
     assert resposta.get_json() == {"erro": "Descrição inválida."}
 
     assert usuario.get(url).get_json() == dados_anteriores
+
+
+def test_editar_ocorrencia_com_tipo_desativado(
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU06: não permite selecionar um tipo desativado."""
+
+    cadastro = administrador.post(
+        "/tipos",
+        json={"nome": "Obsoleto"},
+    )
+
+    assert cadastro.status_code == 201
+
+    tipo_id = cadastro.get_json()["id"]
+
+    desativacao = administrador.post(
+        f"/tipos/{tipo_id}/desativar",
+    )
+
+    assert desativacao.status_code == 200
+
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    dados_anteriores = usuario.get(url).get_json()
+
+    resposta = usuario.put(
+        url,
+        json={
+            "tipo_id": tipo_id,
+            "descricao": "Nova descrição",
+        },
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Tipo inválido."}
+    assert usuario.get(url).get_json() == dados_anteriores
