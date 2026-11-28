@@ -19,5 +19,7 @@ def registrar_ocorrencia(
     if isinstance(tipo_id, bool) or not isinstance(tipo_id, int):
         raise DadosInvalidosError("Tipo inválido.")
 
-    if buscar_tipo_por_id(conexao, tipo_id) is None:
+    tipo = buscar_tipo_por_id(conexao, tipo_id)
+
+    if tipo is None or not tipo.ativo:
         raise DadosInvalidosError("Tipo inválido.")
