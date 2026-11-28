@@ -93,5 +93,10 @@ def atualizar_ocorrencia(
         return nao_autenticado()
     if conta.restrita:
         return jsonify({"erro": "Conta restrita."}), 403
+    try:
+        obter_ocorrencia(get_db(), ocorrencia_id)
+
+    except OcorrenciaNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
 
     return jsonify({"erro": "Edição ainda não implementada."}), 501
