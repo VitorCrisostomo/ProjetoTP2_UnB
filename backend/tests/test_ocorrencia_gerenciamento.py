@@ -271,3 +271,28 @@ def test_excluir_ocorrencia_inexistente_retorna_404(
 
     assert resposta.status_code == 404
     assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
+
+
+def test_excluir_ocorrencia_de_outro_usuario_retorna_403(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    ocorrencia_criada: int,
+) -> None:
+    """HU06: impede a exclusão por outro usuário comum."""
+
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    dados_anteriores = client.get(url).get_json()
+
+    resposta = client.delete(
+        url,
+        json={"confirmar": True},
+    )
+
+    assert resposta.status_code == 403
+    assert resposta.get_json() == {"erro": "Sem permissão."}
+
+    consulta = client.get(url)
+
+    assert consulta.status_code == 200
+    assert consulta.get_json() == dados_anteriores
