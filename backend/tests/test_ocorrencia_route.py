@@ -262,3 +262,39 @@ def test_consultar_ocorrencia_inexistente_retorna_404(
 
     assert resposta.status_code == 404
     assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
+
+
+def test_excluir_conta_do_autor_mantem_a_ocorrencia(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """Preserva a ocorrência após excluir a conta do autor."""
+
+    cadastro = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Buraco grande na via",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert cadastro.status_code == 201
+
+    criada = cadastro.get_json()
+
+    exclusao = usuario.delete(
+        "/conta",
+        json={"confirmar": True},
+    )
+
+    assert exclusao.status_code in (200, 204)
+    assert usuario.get("/conta").status_code == 401
+
+    resposta = client.get(f"/ocorrencias/{criada['id']}")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == criada
