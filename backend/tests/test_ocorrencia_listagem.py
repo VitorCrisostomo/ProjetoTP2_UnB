@@ -199,3 +199,14 @@ def test_filtrar_tipo_sem_ocorrencias_retorna_lista_vazia(
 
     assert resposta.status_code == 200
     assert resposta.get_json() == []
+
+
+def test_filtrar_ocorrencias_com_tipo_invalido_retorna_400(
+    client: FlaskClient,
+) -> None:
+    """HU09: rejeita um identificador de tipo inválido."""
+
+    resposta = client.get("/ocorrencias?tipo_id=abc")
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Tipo inválido."}
