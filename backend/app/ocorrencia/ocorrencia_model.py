@@ -23,3 +23,7 @@ class LocalizacaoNaoPermitidaError(Exception):
 
 class OcorrenciaNaoEncontradaError(Exception):
     """Indica que a ocorrência informada não existe."""
+
+
+class SemPermissaoOcorrenciaError(Exception):
+    """Indica que a conta não pode gerenciar a ocorrência."""

@@ -8,8 +8,10 @@ from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,
     OcorrenciaNaoEncontradaError,
+    SemPermissaoOcorrenciaError,
 )
 from app.ocorrencia.ocorrencia_repository import (
+    alterar_ocorrencia,
     buscar_ocorrencia_por_id,
     inserir_ocorrencia,
 )
@@ -110,3 +112,38 @@ def obter_ocorrencia(
         raise OcorrenciaNaoEncontradaError("Ocorrência inexistente.")
 
     return ocorrencia
+
+
+def editar_ocorrencia(
+    conexao: sqlite3.Connection,
+    conta: Conta,
+    ocorrencia_id: int,
+    dados: object,
+) -> Ocorrencia:
+    """Valida e atualiza uma ocorrência do próprio autor."""
+
+    ocorrencia = obter_ocorrencia(
+        conexao,
+        ocorrencia_id,
+    )
+
+    if ocorrencia.autor_id != conta.id:
+        raise SemPermissaoOcorrenciaError("Sem permissão.")
+
+    campos: dict[str, object] = dados if isinstance(dados, dict) else {}
+
+    tipo_id = validar_tipo_ativo(
+        conexao,
+        campos.get("tipo_id"),
+    )
+
+    descricao = validar_descricao(
+        campos.get("descricao"),
+    )
+
+    return alterar_ocorrencia(
+        conexao,
+        ocorrencia_id,
+        tipo_id,
+        descricao,
+    )

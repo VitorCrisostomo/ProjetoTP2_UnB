@@ -13,13 +13,12 @@ from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,
     OcorrenciaNaoEncontradaError,
+    SemPermissaoOcorrenciaError,
 )
-from app.ocorrencia.ocorrencia_repository import alterar_ocorrencia
 from app.ocorrencia.ocorrencia_service import (
+    editar_ocorrencia,
     obter_ocorrencia,
     registrar_ocorrencia,
-    validar_descricao,
-    validar_tipo_ativo,
 )
 
 ocorrencia_bp = Blueprint("ocorrencia", __name__)
@@ -103,37 +102,20 @@ def atualizar_ocorrencia(
         return jsonify({"erro": "Conta restrita."}), 403
 
     try:
-        ocorrencia = obter_ocorrencia(
+        ocorrencia = editar_ocorrencia(
             get_db(),
+            conta,
             ocorrencia_id,
+            request.get_json(silent=True),
         )
 
     except OcorrenciaNaoEncontradaError as erro:
         return jsonify({"erro": str(erro)}), 404
 
-    if ocorrencia.autor_id != conta.id:
+    except SemPermissaoOcorrenciaError:
         return acesso_negado()
-
-    dados = request.get_json(silent=True)
-
-    campos: dict[str, object] = dados if isinstance(dados, dict) else {}
-
-    try:
-        tipo_id = validar_tipo_ativo(
-            get_db(),
-            campos.get("tipo_id"),
-        )
-
-        descricao = validar_descricao(campos.get("descricao"))
 
     except DadosInvalidosError as erro:
         return jsonify({"erro": str(erro)}), 400
-
-    ocorrencia = alterar_ocorrencia(
-        get_db(),
-        ocorrencia_id,
-        tipo_id,
-        descricao,
-    )
 
     return jsonify(_dados_ocorrencia(ocorrencia)), 200
