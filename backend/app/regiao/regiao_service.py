@@ -66,4 +66,6 @@ def atualizar_regiao(
     if regiao is None:
         raise RegiaoNaoEncontradaError("Região inexistente.")
 
+    validar_regiao(dados)
+
     return regiao

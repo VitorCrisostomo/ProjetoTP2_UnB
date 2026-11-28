@@ -65,5 +65,7 @@ def atualizar_regiao_permitida(regiao_id: int) -> tuple[Response, int]:
         regiao = atualizar_regiao(get_db(), regiao_id, request.get_json(silent=True))
     except RegiaoNaoEncontradaError as erro:
         return jsonify({"erro": str(erro)}), 404
+    except DadosInvalidosError as erro:
+        return jsonify({"erro": str(erro)}), 400
 
     return jsonify(_dados_regiao(regiao)), 200
