@@ -111,3 +111,11 @@ def test_listar_regioes_devolve_as_regioes_sem_exigir_login(
     assert response.status_code == 200
     nomes = [regiao["nome"] for regiao in response.get_json()]
     assert nomes == ["Plano Piloto"]
+
+
+def test_atualizar_regiao_sem_login_retorna_401(client: FlaskClient) -> None:
+    """HU18 C1: usuário não autenticado não modifica regiões."""
+    response = client.put("/regioes/1", json={"nome": "Novo nome"})
+
+    assert response.status_code == 401
+    assert response.get_json() == {"erro": "Não autenticado."}
