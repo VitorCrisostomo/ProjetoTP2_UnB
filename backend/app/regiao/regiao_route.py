@@ -5,9 +5,23 @@ from flask import Blueprint, Response, jsonify, request
 from app.auth import verificar_acesso
 from app.conta.conta_model import ADMINISTRADOR, DadosInvalidosError
 from app.db import get_db
+from app.regiao.regiao_model import Regiao
 from app.regiao.regiao_service import criar_regiao, listar_regioes
 
 regiao_bp = Blueprint("regiao", __name__)
+
+
+def _dados_regiao(regiao: Regiao) -> dict[str, object]:
+    """Dados de uma região permitida como devolvidos pela API."""
+
+    return {
+        "id": regiao.id,
+        "nome": regiao.nome,
+        "lat_min": regiao.lat_min,
+        "lat_max": regiao.lat_max,
+        "lon_min": regiao.lon_min,
+        "lon_max": regiao.lon_max,
+    }
 
 
 @regiao_bp.post("/regioes")
@@ -23,16 +37,7 @@ def cadastrar_regiao() -> tuple[Response, int]:
     except DadosInvalidosError as erro:
         return jsonify({"erro": str(erro)}), 400
 
-    return jsonify(
-        {
-            "id": regiao.id,
-            "nome": regiao.nome,
-            "lat_min": regiao.lat_min,
-            "lat_max": regiao.lat_max,
-            "lon_min": regiao.lon_min,
-            "lon_max": regiao.lon_max,
-        }
-    ), 201
+    return jsonify(_dados_regiao(regiao)), 201
 
 
 @regiao_bp.get("/regioes")
@@ -41,16 +46,4 @@ def listar_regioes_permitidas() -> tuple[Response, int]:
 
     regioes = listar_regioes(get_db())
 
-    return jsonify(
-        [
-            {
-                "id": regiao.id,
-                "nome": regiao.nome,
-                "lat_min": regiao.lat_min,
-                "lat_max": regiao.lat_max,
-                "lon_min": regiao.lon_min,
-                "lon_max": regiao.lon_max,
-            }
-            for regiao in regioes
-        ]
-    ), 200
+    return jsonify([_dados_regiao(regiao) for regiao in regioes]), 200

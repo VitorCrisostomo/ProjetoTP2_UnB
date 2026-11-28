@@ -23,6 +23,19 @@ def criar_tabela_regioes(conexao: sqlite3.Connection) -> None:
     conexao.commit()
 
 
+def _para_regiao(registro: sqlite3.Row) -> Regiao:
+    """Converte uma linha da tabela de regiões em um objeto Regiao."""
+
+    return Regiao(
+        registro["id"],
+        registro["nome"],
+        registro["lat_min"],
+        registro["lat_max"],
+        registro["lon_min"],
+        registro["lon_max"],
+    )
+
+
 def inserir_regiao(
     conexao: sqlite3.Connection,
     nome: str,
@@ -54,14 +67,4 @@ def listar_regioes_do_banco(conexao: sqlite3.Connection) -> list[Regiao]:
         "SELECT id, nome, lat_min, lat_max, lon_min, lon_max FROM regioes ORDER BY id"
     ).fetchall()
 
-    return [
-        Regiao(
-            registro["id"],
-            registro["nome"],
-            registro["lat_min"],
-            registro["lat_max"],
-            registro["lon_min"],
-            registro["lon_max"],
-        )
-        for registro in registros
-    ]
+    return [_para_regiao(registro) for registro in registros]
