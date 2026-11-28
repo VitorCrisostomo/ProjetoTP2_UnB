@@ -174,3 +174,26 @@ def test_atualizar_regiao_valida_altera_os_dados(
     assert response.get_json() == {"id": regiao_id, **novos_dados}
     nomes = [regiao["nome"] for regiao in client.get("/regioes").get_json()]
     assert nomes == ["Asa Sul"]
+
+
+def test_cadastrar_regiao_sem_corpo_json_retorna_400(
+    administrador: FlaskClient,
+) -> None:
+    """HU18 C3: requisição sem JSON válido é recusada."""
+    response = administrador.post("/regioes", data="texto puro")
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Região inválida."}
+
+
+def test_cadastrar_regiao_com_nome_vazio_retorna_400(
+    administrador: FlaskClient,
+) -> None:
+    """HU18 C3: a região precisa de um nome."""
+    response = administrador.post(
+        "/regioes",
+        json={**REGIAO_VALIDA, "nome": " "},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Região inválida."}
