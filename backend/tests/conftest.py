@@ -101,3 +101,17 @@ def usuario(logar_como: Callable[[str], FlaskClient]) -> FlaskClient:
 def administrador(logar_como: Callable[[str], FlaskClient]) -> FlaskClient:
     """Cliente autenticado como administrador."""
     return logar_como("administrador")
+
+
+@pytest.fixture
+def tipo_buraco(administrador: FlaskClient) -> int:
+    """Cadastra um tipo de ocorrência válido."""
+
+    resposta = administrador.post(
+        "/tipos",
+        json={"nome": "Buraco"},
+    )
+
+    assert resposta.status_code == 201
+
+    return int(resposta.get_json()["id"])

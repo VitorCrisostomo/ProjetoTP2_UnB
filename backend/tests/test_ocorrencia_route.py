@@ -104,3 +104,23 @@ def test_registrar_ocorrencia_com_tipo_desativado_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Tipo inválido."}
+
+
+def test_registrar_ocorrencia_com_descricao_vazia_retorna_400(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+) -> None:
+    """HU05: a descrição da ocorrência é obrigatória."""
+
+    resposta = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "   ",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Descrição inválida."}
