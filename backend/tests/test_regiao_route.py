@@ -88,3 +88,26 @@ def test_cadastrar_regiao_valida_retorna_201(administrador: FlaskClient) -> None
     assert dados["lon_min"] == -48.3
     assert dados["lon_max"] == -47.3
     assert isinstance(dados["id"], int)
+
+
+def test_listar_regioes_devolve_as_regioes_sem_exigir_login(
+    client: FlaskClient,
+    administrador: FlaskClient,
+) -> None:
+    """A lista de regiões permitidas é pública."""
+    administrador.post(
+        "/regioes",
+        json={
+            "nome": "Plano Piloto",
+            "lat_min": -16.1,
+            "lat_max": -15.4,
+            "lon_min": -48.3,
+            "lon_max": -47.3,
+        },
+    )
+
+    response = client.get("/regioes")
+
+    assert response.status_code == 200
+    nomes = [regiao["nome"] for regiao in response.get_json()]
+    assert nomes == ["Plano Piloto"]
