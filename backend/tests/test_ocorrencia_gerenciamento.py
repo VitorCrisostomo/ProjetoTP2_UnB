@@ -201,3 +201,44 @@ def test_editar_ocorrencia_com_tipo_desativado(
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Tipo inválido."}
     assert usuario.get(url).get_json() == dados_anteriores
+
+
+def test_editar_ocorrencia_valida_retorna_200(
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU06: modifica e persiste o tipo e a descrição."""
+
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    dados_anteriores = usuario.get(url).get_json()
+
+    cadastro = administrador.post(
+        "/tipos",
+        json={"nome": "Alagamento"},
+    )
+
+    assert cadastro.status_code == 201
+
+    novo_tipo = cadastro.get_json()["id"]
+
+    resposta = usuario.put(
+        url,
+        json={
+            "tipo_id": novo_tipo,
+            "descricao": "Via completamente alagada",
+        },
+    )
+
+    assert resposta.status_code == 200
+
+    dados_esperados = {
+        **dados_anteriores,
+        "tipo_id": novo_tipo,
+        "tipo": "Alagamento",
+        "descricao": "Via completamente alagada",
+    }
+
+    assert resposta.get_json() == dados_esperados
+    assert usuario.get(url).get_json() == dados_esperados
