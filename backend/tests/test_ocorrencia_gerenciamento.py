@@ -87,3 +87,29 @@ def test_editar_ocorrencia_inexistente_retorna_404(
 
     assert resposta.status_code == 404
     assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
+
+
+def test_editar_ocorrencia_de_outro_usuario_retorna_403(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    ocorrencia_criada: int,
+    tipo_buraco: int,
+) -> None:
+    """HU06: somente o autor pode editar sua ocorrência."""
+
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    dados_anteriores = client.get(url).get_json()
+
+    resposta = client.put(
+        url,
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Alteração indevida",
+        },
+    )
+
+    assert resposta.status_code == 403
+    assert resposta.get_json() == {"erro": "Sem permissão."}
+
+    assert client.get(url).get_json() == dados_anteriores
