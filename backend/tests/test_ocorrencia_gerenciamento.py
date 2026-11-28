@@ -365,3 +365,27 @@ def test_excluir_ocorrencia_com_confirmacao_textual_retorna_400(
 
     assert consulta.status_code == 200
     assert consulta.get_json() == dados_anteriores
+
+
+def test_excluir_ocorrencia_com_confirmacao_numerica_retorna_400(
+    usuario: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU06: rejeita confirmação enviada como número."""
+
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    dados_anteriores = usuario.get(url).get_json()
+
+    resposta = usuario.delete(
+        url,
+        json={"confirmar": 1},
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Confirmação obrigatória."}
+
+    consulta = usuario.get(url)
+
+    assert consulta.status_code == 200
+    assert consulta.get_json() == dados_anteriores
