@@ -113,3 +113,27 @@ def test_editar_ocorrencia_de_outro_usuario_retorna_403(
     assert resposta.get_json() == {"erro": "Sem permissão."}
 
     assert client.get(url).get_json() == dados_anteriores
+
+
+def test_editar_ocorrencia_com_tipo_inexistente_retorna_400(
+    usuario: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU06: exige um tipo existente durante a edição."""
+
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    dados_anteriores = usuario.get(url).get_json()
+
+    resposta = usuario.put(
+        url,
+        json={
+            "tipo_id": 9999,
+            "descricao": "Nova descrição",
+        },
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Tipo inválido."}
+
+    assert usuario.get(url).get_json() == dados_anteriores
