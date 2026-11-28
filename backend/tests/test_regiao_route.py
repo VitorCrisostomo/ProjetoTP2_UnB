@@ -137,3 +137,24 @@ def test_atualizar_regiao_inexistente_retorna_404(
 
     assert response.status_code == 404
     assert response.get_json() == {"erro": "Região inexistente."}
+
+
+REGIAO_VALIDA = {
+    "nome": "Plano Piloto",
+    "lat_min": -16.1,
+    "lat_max": -15.4,
+    "lon_min": -48.3,
+    "lon_max": -47.3,
+}
+
+
+def test_atualizar_regiao_com_dados_invalidos_retorna_400(
+    administrador: FlaskClient,
+) -> None:
+    """HU18 C3: dados inválidos são recusados."""
+    regiao_id = administrador.post("/regioes", json=REGIAO_VALIDA).get_json()["id"]
+
+    response = administrador.put(f"/regioes/{regiao_id}", json={"nome": "Novo nome"})
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Região inválida."}
