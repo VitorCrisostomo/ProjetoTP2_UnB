@@ -69,3 +69,38 @@ def test_registrar_ocorrencia_sem_tipo_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Tipo inválido."}
+
+
+def test_registrar_ocorrencia_com_tipo_desativado_retorna_400(
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+) -> None:
+    """HU05: não permite registrar ocorrências de tipos desativados."""
+
+    cadastro = administrador.post(
+        "/tipos",
+        json={"nome": "Buraco"},
+    )
+
+    assert cadastro.status_code == 201
+
+    tipo_id = cadastro.get_json()["id"]
+
+    desativacao = administrador.post(
+        f"/tipos/{tipo_id}/desativar",
+    )
+
+    assert desativacao.status_code == 200
+
+    resposta = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_id,
+            "descricao": "Buraco grande na via",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Tipo inválido."}
