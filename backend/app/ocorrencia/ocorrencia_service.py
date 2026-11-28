@@ -28,3 +28,14 @@ def registrar_ocorrencia(
 
     if not isinstance(descricao, str) or not descricao.strip():
         raise DadosInvalidosError("Descrição inválida.")
+
+    latitude = campos.get("latitude")
+    longitude = campos.get("longitude")
+
+    if (
+        isinstance(latitude, bool)
+        or isinstance(longitude, bool)
+        or not isinstance(latitude, int | float)
+        or not isinstance(longitude, int | float)
+    ):
+        raise DadosInvalidosError("Localização não obtida.")
