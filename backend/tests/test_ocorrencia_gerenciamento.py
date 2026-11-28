@@ -208,3 +208,147 @@ def test_editar_ocorrencia_valida_retorna_200(
 
     assert resposta.get_json() == dados_esperados
     assert usuario.get(url).get_json() == dados_esperados
+
+
+def test_excluir_ocorrencia_sem_login_retorna_401(
+    client: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU06: somente contas autenticadas excluem ocorrências."""
+    resposta = client.delete(
+        f"/ocorrencias/{ocorrencia_criada}",
+        json={"confirmar": True},
+    )
+
+    assert resposta.status_code == 401
+    assert resposta.get_json() == {"erro": "Não autenticado."}
+
+
+def test_excluir_ocorrencia_de_outro_usuario_retorna_403(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    ocorrencia_criada: int,
+) -> None:
+    """HU06: usuário comum não exclui ocorrência alheia."""
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    resposta = client.delete(
+        url,
+        json={"confirmar": True},
+    )
+
+    assert resposta.status_code == 403
+    assert resposta.get_json() == {"erro": "Sem permissão."}
+    assert client.get(url).status_code == 200
+
+
+def test_excluir_ocorrencia_inexistente_retorna_404(
+    usuario: FlaskClient,
+) -> None:
+    """Informa quando a ocorrência não existe."""
+    resposta = usuario.delete(
+        "/ocorrencias/9999",
+        json={"confirmar": True},
+    )
+
+    assert resposta.status_code == 404
+    assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
+
+
+@pytest.mark.parametrize(
+    "dados",
+    [
+        {},
+        {"confirmar": False},
+        {"confirmar": "true"},
+        {"confirmar": 1},
+    ],
+)
+def test_excluir_ocorrencia_sem_confirmacao_valida(
+    usuario: FlaskClient,
+    ocorrencia_criada: int,
+    dados: dict[str, object],
+) -> None:
+    """HU06: exige confirmação explícita da exclusão."""
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    resposta = usuario.delete(url, json=dados)
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Confirmação obrigatória."}
+    assert usuario.get(url).status_code == 200
+
+
+def test_excluir_propria_ocorrencia_retorna_200(
+    usuario: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU06: o autor pode excluir sua ocorrência."""
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    resposta = usuario.delete(
+        url,
+        json={"confirmar": True},
+    )
+
+    assert resposta.status_code == 200
+    assert usuario.get(url).status_code == 404
+
+
+def test_conta_restrita_pode_excluir_propria_ocorrencia(
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU14: a restrição não impede excluir ocorrência própria."""
+    autor_id = usuario.get("/conta").get_json()["id"]
+
+    restricao = administrador.put(
+        f"/contas/{autor_id}/restricao",
+        json={"restrita": True},
+    )
+
+    assert restricao.status_code == 200
+
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    resposta = usuario.delete(
+        url,
+        json={"confirmar": True},
+    )
+
+    assert resposta.status_code == 200
+    assert usuario.get(url).status_code == 404
+
+
+def test_administrador_pode_excluir_ocorrencia_alheia(
+    administrador: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU13: administrador pode excluir qualquer ocorrência."""
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    resposta = administrador.delete(
+        url,
+        json={"confirmar": True},
+    )
+
+    assert resposta.status_code == 200
+    assert administrador.get(url).status_code == 404
+
+
+def test_administrador_precisa_confirmar_exclusao(
+    administrador: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    """HU13: administrador também precisa confirmar a exclusão."""
+    url = f"/ocorrencias/{ocorrencia_criada}"
+
+    resposta = administrador.delete(
+        url,
+        json={"confirmar": False},
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Confirmação obrigatória."}
+    assert administrador.get(url).status_code == 200
