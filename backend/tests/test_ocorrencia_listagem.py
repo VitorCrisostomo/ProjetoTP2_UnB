@@ -80,3 +80,38 @@ def test_listar_ocorrencias_ordena_da_mais_recente_para_antiga(
         segunda.get_json(),
         primeira.get_json(),
     ]
+
+
+def test_listagem_fornece_coordenadas_para_mapa(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU08: disponibiliza a localização das ocorrências no mapa."""
+
+    cadastro = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Buraco na via",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert cadastro.status_code == 201
+
+    resposta = client.get("/ocorrencias")
+
+    assert resposta.status_code == 200
+
+    ocorrencias = resposta.get_json()
+
+    assert len(ocorrencias) == 1
+
+    ocorrencia = ocorrencias[0]
+
+    assert ocorrencia["latitude"] == -15.79
+    assert ocorrencia["longitude"] == -47.88
+    assert ocorrencia["id"] == cadastro.get_json()["id"]
