@@ -15,5 +15,7 @@ def registrar_nova_ocorrencia() -> tuple[Response, int]:
 
     if conta is None:
         return nao_autenticado()
+    if conta.restrita:
+        return jsonify({"erro": "Conta restrita."}), 403
 
     return jsonify({"erro": "Registro ainda não implementado."}), 501
