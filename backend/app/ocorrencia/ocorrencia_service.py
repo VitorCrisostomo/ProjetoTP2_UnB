@@ -8,11 +8,16 @@ from app.tipo.tipo_repository import buscar_tipo_por_id
 
 def registrar_ocorrencia(
     conexao: sqlite3.Connection,
-    dados: dict[str, object],
+    dados: object,
 ) -> None:
     """Valida o tipo de ocorrência informado."""
 
-    tipo_id = dados.get("tipo_id")
+    campos: dict[str, object] = dados if isinstance(dados, dict) else {}
+
+    tipo_id = campos.get("tipo_id")
+
+    if isinstance(tipo_id, bool) or not isinstance(tipo_id, int):
+        raise DadosInvalidosError("Tipo inválido.")
 
     if buscar_tipo_por_id(conexao, tipo_id) is None:
         raise DadosInvalidosError("Tipo inválido.")
