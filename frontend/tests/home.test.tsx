@@ -72,12 +72,10 @@ describe("listagem de ocorrências", () => {
   it("informa resposta inesperada da API", async () => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue({
-          ok: true,
-          json: () => Promise.resolve({ erro: "inválido" }),
-        }),
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ erro: "inválido" }),
+      }),
     );
     render(await Home());
     expect(screen.getByRole("alert")).toHaveTextContent(
