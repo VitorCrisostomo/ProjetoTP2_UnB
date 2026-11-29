@@ -230,8 +230,18 @@ def obter_estatisticas(
         for (tipo_id, tipo), total in sorted(contagem_por_tipo.items())
     ]
 
+    contagem_por_mes = Counter(ocorrencia.criada_em[:7] for ocorrencia in ocorrencias)
+
+    evolucao = [
+        {
+            "mes": mes,
+            "total": total,
+        }
+        for mes, total in sorted(contagem_por_mes.items())
+    ]
+
     return {
         "total": len(ocorrencias),
         "por_tipo": por_tipo,
-        "evolucao": [],
+        "evolucao": evolucao,
     }
