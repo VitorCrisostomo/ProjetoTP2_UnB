@@ -264,3 +264,16 @@ def registrar_utilizacao(resposta: Response) -> Response:
             )
 
     return resposta
+
+
+@ocorrencia_bp.post("/ocorrencias/<int:ocorrencia_id>/votos")
+def votar_ocorrencia(
+    ocorrencia_id: int,
+) -> tuple[Response, int]:
+    """Registra o voto de uma conta em uma ocorrência."""
+    conta = conta_autenticada()
+
+    if conta is None:
+        return nao_autenticado()
+
+    return jsonify({"erro": "Não implementado."}), 501
