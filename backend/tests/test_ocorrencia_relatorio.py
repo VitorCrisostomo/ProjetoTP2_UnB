@@ -1,5 +1,7 @@
 """Testes de relatórios administrativos."""
 
+from datetime import UTC, datetime
+
 from flask import Flask
 from flask.testing import FlaskClient
 
@@ -284,3 +286,33 @@ def test_relatorio_apresenta_distribuicao_por_regiao(
             "total": 1,
         },
     ]
+
+
+def test_relatorio_contabiliza_pesquisas_realizadas(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+) -> None:
+    """HU17: contabiliza pesquisas realizadas no período."""
+
+    inicio = datetime.now(UTC).date().isoformat()
+
+    assert client.get("/ocorrencias").status_code == 200
+
+    assert usuario.get("/ocorrencias?tipo_id=1").status_code == 200
+
+    assert client.get("/ocorrencias?tipo_id=abc").status_code == 400
+
+    fim = datetime.now(UTC).date().isoformat()
+
+    resposta = administrador.get(f"/ocorrencias/relatorio?inicio={inicio}&fim={fim}")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json()["total_pesquisas"] == 2
+
+    antigo = administrador.get(
+        "/ocorrencias/relatorio?inicio=2000-01-01&fim=2000-12-31"
+    )
+
+    assert antigo.status_code == 200
+    assert antigo.get_json()["total_pesquisas"] == 0
