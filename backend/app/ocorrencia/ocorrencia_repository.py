@@ -1,0 +1,329 @@
+"""Operações de persistência das ocorrências."""
+
+import sqlite3
+
+from app.ocorrencia.ocorrencia_model import Ocorrencia
+
+
+def criar_tabela_ocorrencias(
+    conexao: sqlite3.Connection,
+) -> None:
+    """Cria a tabela de ocorrências caso ainda não exista."""
+
+    conexao.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ocorrencias (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            autor_id INTEGER NOT NULL,
+            tipo_id INTEGER NOT NULL,
+            descricao TEXT NOT NULL,
+            latitude REAL NOT NULL,
+            longitude REAL NOT NULL,
+            criada_em TEXT NOT NULL
+        )
+        """
+    )
+
+    conexao.commit()
+
+
+def buscar_ocorrencia_por_id(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+) -> Ocorrencia | None:
+    """Busca uma ocorrência pelo identificador."""
+
+    registro = conexao.execute(
+        """
+        SELECT o.id, o.autor_id, o.tipo_id,
+               t.nome AS tipo, o.descricao,
+               o.latitude, o.longitude, o.criada_em,
+                (
+                    SELECT COUNT(*)
+                    FROM votos v
+                    WHERE v.ocorrencia_id = o.id) AS total_votos
+        FROM ocorrencias o
+        JOIN tipos_ocorrencia t ON t.id = o.tipo_id
+        WHERE o.id = ?
+        """,
+        (ocorrencia_id,),
+    ).fetchone()
+
+    if registro is None:
+        return None
+
+    return Ocorrencia(
+        id=registro["id"],
+        autor_id=registro["autor_id"],
+        tipo_id=registro["tipo_id"],
+        tipo=registro["tipo"],
+        descricao=registro["descricao"],
+        latitude=registro["latitude"],
+        longitude=registro["longitude"],
+        criada_em=registro["criada_em"],
+        total_votos=registro["total_votos"],
+    )
+
+
+def inserir_ocorrencia(
+    conexao: sqlite3.Connection,
+    autor_id: int,
+    tipo_id: int,
+    descricao: str,
+    latitude: float,
+    longitude: float,
+    criada_em: str,
+) -> Ocorrencia:
+    """Insere uma ocorrência e devolve o registro completo."""
+
+    cursor = conexao.execute(
+        """
+        INSERT INTO ocorrencias (
+            autor_id,
+            tipo_id,
+            descricao,
+            latitude,
+            longitude,
+            criada_em
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (
+            autor_id,
+            tipo_id,
+            descricao,
+            latitude,
+            longitude,
+            criada_em,
+        ),
+    )
+
+    conexao.commit()
+
+    assert cursor.lastrowid is not None
+
+    ocorrencia = buscar_ocorrencia_por_id(
+        conexao,
+        cursor.lastrowid,
+    )
+
+    assert ocorrencia is not None
+
+    return ocorrencia
+
+
+def alterar_ocorrencia(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+    tipo_id: int,
+    descricao: str,
+) -> Ocorrencia:
+    """Atualiza o tipo e a descrição de uma ocorrência."""
+
+    conexao.execute(
+        """
+        UPDATE ocorrencias
+        SET tipo_id = ?, descricao = ?
+        WHERE id = ?
+        """,
+        (tipo_id, descricao, ocorrencia_id),
+    )
+
+    conexao.commit()
+
+    ocorrencia = buscar_ocorrencia_por_id(
+        conexao,
+        ocorrencia_id,
+    )
+
+    assert ocorrencia is not None
+    return ocorrencia
+
+
+def remover_ocorrencia(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+) -> None:
+    """Remove definitivamente uma ocorrência."""
+
+    conexao.execute(
+        "DELETE FROM ocorrencias WHERE id = ?",
+        (ocorrencia_id,),
+    )
+
+    conexao.commit()
+
+
+def listar_ocorrencias(
+    conexao: sqlite3.Connection,
+    tipo_id: int | None = None,
+) -> list[Ocorrencia]:
+    """Lista ocorrências, opcionalmente filtradas por tipo."""
+
+    registros = conexao.execute(
+        """
+        SELECT o.id, o.autor_id, o.tipo_id,
+               t.nome AS tipo, o.descricao,
+               o.latitude, o.longitude, o.criada_em,
+                (
+                    SELECT COUNT(*)
+                    FROM votos v
+                    WHERE v.ocorrencia_id = o.id
+                ) AS total_votos
+        FROM ocorrencias o
+        JOIN tipos_ocorrencia t ON t.id = o.tipo_id
+        WHERE (? IS NULL OR o.tipo_id = ?)
+        ORDER BY o.id DESC
+        """,
+        (tipo_id, tipo_id),
+    ).fetchall()
+
+    return [
+        Ocorrencia(
+            id=registro["id"],
+            autor_id=registro["autor_id"],
+            tipo_id=registro["tipo_id"],
+            tipo=registro["tipo"],
+            descricao=registro["descricao"],
+            latitude=registro["latitude"],
+            longitude=registro["longitude"],
+            criada_em=registro["criada_em"],
+            total_votos=registro["total_votos"],
+        )
+        for registro in registros
+    ]
+
+
+def criar_tabela_atividades(
+    conexao: sqlite3.Connection,
+) -> None:
+    """Cria a tabela de atividades realizadas no sistema."""
+
+    conexao.execute(
+        """
+        CREATE TABLE IF NOT EXISTS atividades (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            conta_id INTEGER,
+            tipo TEXT NOT NULL,
+            criada_em TEXT NOT NULL
+        )
+        """
+    )
+
+    conexao.commit()
+
+
+def inserir_atividade(
+    conexao: sqlite3.Connection,
+    conta_id: int | None,
+    tipo: str,
+    criada_em: str,
+) -> None:
+    """Registra uma atividade realizada no sistema."""
+
+    conexao.execute(
+        """
+        INSERT INTO atividades (
+            conta_id,
+            tipo,
+            criada_em
+        )
+        VALUES (?, ?, ?)
+        """,
+        (conta_id, tipo, criada_em),
+    )
+
+    conexao.commit()
+
+
+def contar_pesquisas(
+    conexao: sqlite3.Connection,
+    inicio: str,
+    fim: str,
+) -> int:
+    """Contabiliza pesquisas realizadas no período."""
+
+    registro = conexao.execute(
+        """
+        SELECT COUNT(*)
+        FROM atividades
+        WHERE tipo = ?
+        AND substr(criada_em, 1, 10) BETWEEN ? AND ?
+        """,
+        ("pesquisa", inicio, fim),
+    ).fetchone()
+
+    return int(registro[0])
+
+
+def contar_usuarios_ativos(
+    conexao: sqlite3.Connection,
+    inicio: str,
+    fim: str,
+) -> int:
+    """Contabiliza usuários distintos que utilizaram o sistema."""
+
+    registro = conexao.execute(
+        """
+        SELECT COUNT(DISTINCT conta_id)
+        FROM atividades
+        WHERE substr(criada_em, 1, 10) BETWEEN ? AND ?
+        """,
+        (inicio, fim),
+    ).fetchone()
+
+    return int(registro[0])
+
+
+def criar_tabela_votos(conexao: sqlite3.Connection) -> None:
+    """Cria a tabela de votos em ocorrências."""
+    conexao.execute(
+        """
+        CREATE TABLE IF NOT EXISTS votos (
+            ocorrencia_id INTEGER NOT NULL,
+            conta_id INTEGER NOT NULL,
+            PRIMARY KEY (ocorrencia_id, conta_id),
+            FOREIGN KEY (ocorrencia_id)
+                REFERENCES ocorrencias(id) ON DELETE CASCADE,
+            FOREIGN KEY (conta_id)
+                REFERENCES contas(id) ON DELETE CASCADE
+        )
+        """
+    )
+    conexao.commit()
+
+
+def inserir_voto(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+    conta_id: int,
+) -> bool:
+    """Persiste o voto e informa se foi inserido."""
+    cursor = conexao.execute(
+        """
+        INSERT INTO votos (ocorrencia_id, conta_id)
+        VALUES (?, ?)
+        ON CONFLICT (ocorrencia_id, conta_id)
+        DO NOTHING
+        """,
+        (ocorrencia_id, conta_id),
+    )
+    conexao.commit()
+    return cursor.rowcount == 1
+
+
+def remover_voto(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+    conta_id: int,
+) -> bool:
+    """Remove o voto de uma conta em uma ocorrência."""
+    cursor = conexao.execute(
+        """
+        DELETE FROM votos
+        WHERE ocorrencia_id = ? AND conta_id = ?
+        """,
+        (ocorrencia_id, conta_id),
+    )
+    conexao.commit()
+    return cursor.rowcount == 1

@@ -2,6 +2,10 @@
 
 from dataclasses import dataclass
 
+USUARIO = "usuario"
+ADMINISTRADOR = "administrador"
+PAPEIS = (USUARIO, ADMINISTRADOR)
+
 
 @dataclass(frozen=True)
 class Conta:
@@ -11,6 +15,16 @@ class Conta:
     nome: str
     email: str
     senha_hash: str
+    papel: str = USUARIO
+    restrita: bool = False
+
+
+class ContaNaoEncontradaError(Exception):
+    """Indica que a conta procurada não existe."""
+
+
+class SemRestricaoError(Exception):
+    """Indica que a conta não possui restrição a ser removida."""
 
 
 class EmailJaCadastradoError(Exception):

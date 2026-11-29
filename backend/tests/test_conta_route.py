@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from flask.testing import FlaskClient
 from werkzeug.security import check_password_hash
 
 from app import create_app
@@ -220,3 +221,121 @@ def test_login_credenciais_validas(tmp_path: Path) -> None:
 
     with client.session_transaction() as sessao:
         assert sessao["conta_id"] == cadastro.get_json()["id"]
+
+
+def test_login_sem_senha_informa_campos_obrigatorios(client: FlaskClient) -> None:
+    """HU01 C1: campo ausente no login retorna erro de campos obrigatórios."""
+    response = client.post("/login", json={"email": "usuario@teste.com"})
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Campos obrigatórios."}
+
+
+def test_login_sem_email_informa_campos_obrigatorios(client: FlaskClient) -> None:
+    """HU01 C1: e-mail ausente no login retorna erro de campos obrigatórios."""
+    response = client.post("/login", json={"senha": "Senha123"})
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Campos obrigatórios."}
+
+
+def test_login_com_senha_errada_retorna_credenciais_invalidas(
+    client: FlaskClient,
+    conta_cadastrada: dict[str, str],
+) -> None:
+    """HU01: senha incorreta não autentica nem cria sessão."""
+    response = client.post(
+        "/login",
+        json={"email": conta_cadastrada["email"], "senha": "SenhaErrada1"},
+    )
+
+    assert response.status_code == 401
+    assert response.get_json() == {"erro": "Credenciais inválidas."}
+    with client.session_transaction() as sessao:
+        assert "conta_id" not in sessao
+
+
+def test_login_com_email_nao_cadastrado_retorna_credenciais_invalidas(
+    client: FlaskClient,
+) -> None:
+    """HU01: e-mail inexistente retorna a mesma mensagem de senha errada."""
+    response = client.post(
+        "/login",
+        json={"email": "naoexiste@teste.com", "senha": "Senha123"},
+    )
+
+    assert response.status_code == 401
+    assert response.get_json() == {"erro": "Credenciais inválidas."}
+
+
+def test_login_com_email_mal_formatado_retorna_credenciais_invalidas(
+    client: FlaskClient,
+) -> None:
+    """HU01: e-mail sem formato válido não está cadastrado, logo é 401."""
+    response = client.post(
+        "/login",
+        json={"email": "emailinvalido", "senha": "Senha123"},
+    )
+
+    assert response.status_code == 401
+    assert response.get_json() == {"erro": "Credenciais inválidas."}
+
+
+def test_login_sem_corpo_json_retorna_400(client: FlaskClient) -> None:
+    """HU01: requisição sem JSON válido é recusada."""
+    response = client.post("/login", data="texto puro")
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Dados inválidos."}
+
+
+def test_cadastro_sem_senha_informa_campos_obrigatorios(client: FlaskClient) -> None:
+    """HU02 C1: campo ausente retorna erro de campos obrigatórios."""
+    response = client.post(
+        "/contas",
+        json={"nome": "Usuario", "email": "usuario@teste.com"},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Campos obrigatórios."}
+
+
+def test_cadastro_com_senha_curta_e_rejeitado(client: FlaskClient) -> None:
+    """HU02 C3: senha com menos de 8 caracteres é inválida."""
+    response = client.post(
+        "/contas",
+        json={"nome": "Usuario", "email": "usuario@teste.com", "senha": "Ab1"},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Senha inválida."}
+
+
+def test_cadastro_senha_sem_numero_e_rejeitada(client: FlaskClient) -> None:
+    """HU02 C3: senha sem nenhum número é inválida."""
+    response = client.post(
+        "/contas",
+        json={
+            "nome": "Usuario",
+            "email": "usuario@teste.com",
+            "senha": "SomenteLetras",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Senha inválida."}
+
+
+def test_cadastro_senha_sem_letra_e_rejeitada(client: FlaskClient) -> None:
+    """HU02 C3: senha sem nenhuma letra é inválida."""
+    response = client.post(
+        "/contas",
+        json={
+            "nome": "Usuario",
+            "email": "usuario@teste.com",
+            "senha": "12345678",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Senha inválida."}
