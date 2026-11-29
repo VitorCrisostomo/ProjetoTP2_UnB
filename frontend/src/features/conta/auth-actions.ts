@@ -31,6 +31,11 @@ async function authenticate(
 ): Promise<State> {
   try {
     const response = await sendAccountRequest("/login", credentials);
+    if (response.status >= 500) {
+      return {
+        error: "O servidor de autenticação encontrou um erro. Tente novamente.",
+      };
+    }
     if (!response.ok) {
       return { error: await responseError(response, "Não foi possível entrar.") };
     }
