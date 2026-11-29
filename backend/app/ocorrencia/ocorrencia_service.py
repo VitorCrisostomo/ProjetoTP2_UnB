@@ -194,6 +194,25 @@ def obter_ocorrencias(
     return listar_ocorrencias(conexao, tipo_id)
 
 
+def _distribuicao_por_tipo(
+    ocorrencias: list[Ocorrencia],
+) -> list[dict[str, object]]:
+    """Agrupa as ocorrências por tipo."""
+
+    contagem = Counter(
+        (ocorrencia.tipo_id, ocorrencia.tipo) for ocorrencia in ocorrencias
+    )
+
+    return [
+        {
+            "tipo_id": tipo_id,
+            "tipo": tipo,
+            "total": total,
+        }
+        for (tipo_id, tipo), total in sorted(contagem.items())
+    ]
+
+
 def obter_estatisticas(
     conexao: sqlite3.Connection,
     regiao_id: int,
@@ -217,18 +236,7 @@ def obter_estatisticas(
         )
     ]
 
-    contagem_por_tipo = Counter(
-        (ocorrencia.tipo_id, ocorrencia.tipo) for ocorrencia in ocorrencias
-    )
-
-    por_tipo = [
-        {
-            "tipo_id": tipo_id,
-            "tipo": tipo,
-            "total": total,
-        }
-        for (tipo_id, tipo), total in sorted(contagem_por_tipo.items())
-    ]
+    por_tipo = _distribuicao_por_tipo(ocorrencias)
 
     contagem_por_mes = Counter(ocorrencia.criada_em[:7] for ocorrencia in ocorrencias)
 
@@ -266,6 +274,6 @@ def obter_relatorio(
         "total_ocorrencias": len(ocorrencias),
         "total_usuarios": 0,
         "total_pesquisas": 0,
-        "por_tipo": [],
+        "por_tipo": _distribuicao_por_tipo(ocorrencias),
         "por_regiao": [],
     }
