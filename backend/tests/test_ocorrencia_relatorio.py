@@ -208,3 +208,79 @@ def test_relatorio_apresenta_distribuicao_por_tipo(
             "total": 1,
         },
     ]
+
+
+def test_relatorio_apresenta_distribuicao_por_regiao(
+    app: Flask,
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU17: apresenta a distribuição geográfica no período."""
+
+    outra_regiao = administrador.post(
+        "/regioes",
+        json={
+            "nome": "Outra região",
+            "lat_min": -14.9,
+            "lat_max": -14.4,
+            "lon_min": -47.2,
+            "lon_max": -46.7,
+        },
+    )
+
+    assert outra_regiao.status_code == 201
+
+    outra_regiao_id = outra_regiao.get_json()["id"]
+
+    registros: list[tuple[str, int]] = []
+
+    for latitude, longitude, data in (
+        (-15.79, -47.88, "2026-01-10T10:00:00+00:00"),
+        (-15.80, -47.89, "2026-02-10T10:00:00+00:00"),
+        (-14.70, -47.00, "2026-03-10T10:00:00+00:00"),
+        (-14.70, -47.00, "2025-03-10T10:00:00+00:00"),
+    ):
+        cadastro = usuario.post(
+            "/ocorrencias",
+            json={
+                "tipo_id": tipo_buraco,
+                "descricao": "Ocorrência registrada",
+                "latitude": latitude,
+                "longitude": longitude,
+            },
+        )
+
+        assert cadastro.status_code == 201
+
+        registros.append((data, int(cadastro.get_json()["id"])))
+
+    with app.app_context():
+        conexao = get_db()
+
+        conexao.executemany(
+            "UPDATE ocorrencias SET criada_em = ? WHERE id = ?",
+            registros,
+        )
+
+        conexao.commit()
+
+    resposta = administrador.get(
+        "/ocorrencias/relatorio?inicio=2026-01-01&fim=2026-12-31"
+    )
+
+    assert resposta.status_code == 200
+
+    assert resposta.get_json()["por_regiao"] == [
+        {
+            "regiao_id": regiao_df,
+            "regiao": "Plano Piloto",
+            "total": 2,
+        },
+        {
+            "regiao_id": outra_regiao_id,
+            "regiao": "Outra região",
+            "total": 1,
+        },
+    ]
