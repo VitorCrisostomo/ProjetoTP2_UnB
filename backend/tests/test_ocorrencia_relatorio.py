@@ -6,6 +6,7 @@ from flask import Flask
 from flask.testing import FlaskClient
 
 from app.db import get_db
+from app.ocorrencia.ocorrencia_repository import inserir_atividade
 
 
 def test_relatorio_sem_autenticacao_retorna_401(
@@ -349,3 +350,39 @@ def test_relatorio_contabiliza_usuarios_ativos_sem_duplicacao(
 
     assert resposta.status_code == 200
     assert resposta.get_json()["total_usuarios"] == 2
+
+
+def test_relatorio_considera_usuarios_ativos_apenas_no_periodo(
+    app: Flask,
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+) -> None:
+    """HU17: contabiliza usuários ativos somente no período."""
+
+    usuario_id = usuario.get("/conta").get_json()["id"]
+
+    administrador_id = administrador.get("/conta").get_json()["id"]
+
+    with app.app_context():
+        conexao = get_db()
+
+        inserir_atividade(
+            conexao,
+            usuario_id,
+            "acesso",
+            "2020-06-10T10:00:00+00:00",
+        )
+
+        inserir_atividade(
+            conexao,
+            administrador_id,
+            "acesso",
+            "2019-06-10T10:00:00+00:00",
+        )
+
+    resposta = administrador.get(
+        "/ocorrencias/relatorio?inicio=2020-01-01&fim=2020-12-31"
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.get_json()["total_usuarios"] == 1
