@@ -9,6 +9,7 @@ from app.conta.conta_model import (
     Conta,
     DadosInvalidosError,
 )
+from app.notificacao.notificacao_service import notificar_alteracao
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,
@@ -157,12 +158,16 @@ def editar_ocorrencia(
         campos.get("descricao"),
     )
 
-    return alterar_ocorrencia(
+    alterada = alterar_ocorrencia(
         conexao,
         ocorrencia_id,
         tipo_id,
         descricao,
     )
+
+    notificar_alteracao(conexao, alterada)
+
+    return alterada
 
 
 def excluir_ocorrencia(

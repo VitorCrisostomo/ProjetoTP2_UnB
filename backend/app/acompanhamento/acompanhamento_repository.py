@@ -76,3 +76,17 @@ def listar_ids_acompanhados(
     ).fetchall()
 
     return [int(registro["ocorrencia_id"]) for registro in registros]
+
+
+def listar_acompanhantes(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+) -> list[int]:
+    """Lista as contas que acompanham a ocorrência."""
+
+    registros = conexao.execute(
+        "SELECT conta_id FROM acompanhamentos WHERE ocorrencia_id = ?",
+        (ocorrencia_id,),
+    ).fetchall()
+
+    return [int(registro["conta_id"]) for registro in registros]

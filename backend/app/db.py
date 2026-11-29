@@ -11,6 +11,7 @@ from app.acompanhamento.acompanhamento_repository import (
     criar_tabela_acompanhamentos,
 )
 from app.conta.conta_repository import criar_tabela_contas
+from app.notificacao.notificacao_repository import criar_tabela_notificacoes
 from app.ocorrencia.ocorrencia_repository import (
     criar_tabela_atividades,
     criar_tabela_ocorrencias,
@@ -47,6 +48,7 @@ def init_db() -> None:
     criar_tabela_regioes(conexao)
     criar_tabela_tipos(conexao)
     criar_tabela_acompanhamentos(conexao)
+    criar_tabela_notificacoes(conexao)
     conexao.commit()
 
 
