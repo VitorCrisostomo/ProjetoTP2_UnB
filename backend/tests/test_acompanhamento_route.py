@@ -181,3 +181,31 @@ def test_consultar_acompanhamentos_sem_acompanhar_nada_retorna_lista_vazia(
 
     assert resposta.status_code == 200
     assert resposta.get_json() == []
+
+
+def test_consultar_acompanhamentos_ordena_da_mais_recente_para_antiga(
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU16 C14: mesma ordem da lista pública da HU07."""
+    ids = []
+    for descricao in ("Primeiro buraco", "Segundo buraco"):
+        criada = usuario.post(
+            "/ocorrencias",
+            json={
+                "tipo_id": tipo_buraco,
+                "descricao": descricao,
+                "latitude": -15.79,
+                "longitude": -47.88,
+            },
+        )
+        assert criada.status_code == 201
+        ids.append(criada.get_json()["id"])
+        caminho = f"/ocorrencias/{ids[-1]}/acompanhamento"
+        assert outro_usuario.post(caminho).status_code == 201
+
+    resposta = outro_usuario.get("/acompanhamentos")
+
+    assert [item["id"] for item in resposta.get_json()] == [ids[1], ids[0]]
