@@ -58,6 +58,7 @@ def listar_notificacoes(
         SELECT id, conta_id, tipo, ocorrencia_id, mensagem, criada_em
         FROM notificacoes
         WHERE conta_id = ?
+        ORDER BY id DESC
         """,
         (conta_id,),
     ).fetchall()
