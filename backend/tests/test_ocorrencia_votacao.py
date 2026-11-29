@@ -30,3 +30,24 @@ def test_votar_sem_login_retorna_401(
 
     assert resposta.status_code == 401
     assert resposta.get_json() == {"erro": "Não autenticado."}
+
+
+def test_conta_restrita_nao_pode_votar(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    administrador: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    conta_id = client.get("/conta").get_json()["id"]
+
+    restricao = administrador.put(
+        f"/contas/{conta_id}/restricao",
+        json={"restrita": True},
+    )
+
+    assert restricao.status_code == 200
+
+    resposta = client.post(f"/ocorrencias/{ocorrencia_criada}/votos")
+
+    assert resposta.status_code == 403
+    assert resposta.get_json() == {"erro": "Conta restrita."}
