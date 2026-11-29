@@ -18,10 +18,12 @@ from app.ocorrencia.ocorrencia_model import (
 from app.ocorrencia.ocorrencia_service import (
     editar_ocorrencia,
     excluir_ocorrencia,
+    obter_estatisticas,
     obter_ocorrencia,
     obter_ocorrencias,
     registrar_ocorrencia,
 )
+from app.regiao.regiao_model import RegiaoNaoEncontradaError
 
 ocorrencia_bp = Blueprint("ocorrencia", __name__)
 
@@ -182,10 +184,13 @@ def consultar_estatisticas() -> tuple[Response, int]:
     if regiao_id is None:
         return jsonify({"erro": "Região inválida."}), 400
 
-    return jsonify(
-        {
-            "total": 0,
-            "por_tipo": [],
-            "evolucao": [],
-        }
-    ), 200
+    try:
+        estatisticas = obter_estatisticas(
+            get_db(),
+            regiao_id,
+        )
+
+    except RegiaoNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
+
+    return jsonify(estatisticas), 200

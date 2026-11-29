@@ -21,6 +21,8 @@ from app.ocorrencia.ocorrencia_repository import (
     listar_ocorrencias,
     remover_ocorrencia,
 )
+from app.regiao.regiao_model import RegiaoNaoEncontradaError
+from app.regiao.regiao_repository import buscar_regiao_por_id
 from app.regiao.regiao_service import listar_regioes
 from app.tipo.tipo_repository import buscar_tipo_por_id
 
@@ -189,3 +191,24 @@ def obter_ocorrencias(
     """Devolve ocorrências, opcionalmente filtradas por tipo."""
 
     return listar_ocorrencias(conexao, tipo_id)
+
+
+def obter_estatisticas(
+    conexao: sqlite3.Connection,
+    regiao_id: int,
+) -> dict[str, object]:
+    """Calcula estatísticas de uma região geográfica."""
+
+    regiao = buscar_regiao_por_id(
+        conexao,
+        regiao_id,
+    )
+
+    if regiao is None:
+        raise RegiaoNaoEncontradaError("Região inexistente.")
+
+    return {
+        "total": 0,
+        "por_tipo": [],
+        "evolucao": [],
+    }
