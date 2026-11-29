@@ -42,9 +42,33 @@ p {
   color: var(--muted);
   margin: 0 0 0.75rem;
 }
+.occurrences-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 34rem;
+  padding-block: clamp(1rem, 4vh, 3rem);
+}
+
+.occurrences-page .page-heading {
+  margin-bottom: 1.25rem;
+}
+
+.occurrence-results {
+  flex: 1 1 16rem;
+  min-height: 8rem;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  padding: 0.65rem;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
 .occurrence-list {
   display: grid;
-  gap: 1rem;
+  gap: 0.6rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -70,13 +94,51 @@ p {
 }
 .occurrence-filters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 0.75rem 1.25rem;
-  margin-bottom: 1.5rem;
-  padding: 1rem;
+  margin-bottom: 0.75rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0.75rem;
+}
+
+.occurrence-period,
+.occurrence-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.65rem;
+}
+
+.occurrence-period {
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.occurrence-period strong {
+  padding-inline: 0.35rem;
+  text-transform: capitalize;
+}
+
+.occurrence-filter-bar input[type="search"] {
+  flex: 1 1 12rem;
+  min-width: min(100%, 12rem);
+  padding: 0.5rem 0.75rem;
+  color: var(--text);
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
+
+.occurrence-filter-bar details {
+  position: relative;
+}
+
+.occurrence-filter-bar summary {
+  padding: 0.5rem 0.75rem;
+  background: var(--control);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  cursor: pointer;
 }
 
 .occurrence-filters fieldset {
@@ -85,7 +147,9 @@ p {
   gap: 0.5rem 1rem;
   min-width: 0;
   margin: 0;
-  padding: 0.5rem 0 0;
+  max-height: 13rem;
+  overflow-y: auto;
+  padding: 0.5rem;
   border: 0;
 }
 
@@ -144,7 +208,9 @@ p {
 
 :where(
   .occurrence-view-link,
+  .occurrence-results,
   .occurrence-filters input,
+  .occurrence-filters summary,
   .occurrence-filters button
 ):focus-visible {
   outline: 2px solid var(--accent);
