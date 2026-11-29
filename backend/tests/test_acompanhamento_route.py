@@ -147,3 +147,11 @@ def test_cancelar_acompanhamento_retorna_200_e_remove_o_registro(
     with app.app_context():
         total = get_db().execute("SELECT COUNT(*) FROM acompanhamentos").fetchone()[0]
     assert total == 0
+
+
+def test_consultar_acompanhamentos_sem_login_retorna_401(client: FlaskClient) -> None:
+    """HU16 C11: usuário não autenticado não consulta acompanhamentos."""
+    resposta = client.get("/acompanhamentos")
+
+    assert resposta.status_code == 401
+    assert resposta.get_json() == {"erro": "Não autenticado."}
