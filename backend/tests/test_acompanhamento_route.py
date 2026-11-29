@@ -106,3 +106,13 @@ def test_cancelar_acompanhamento_sem_login_retorna_401(client: FlaskClient) -> N
 
     assert resposta.status_code == 401
     assert resposta.get_json() == {"erro": "Não autenticado."}
+
+
+def test_cancelar_acompanhamento_de_ocorrencia_inexistente_retorna_404(
+    usuario: FlaskClient,
+) -> None:
+    """HU16 C8: a ocorrência precisa existir."""
+    resposta = usuario.delete("/ocorrencias/999/acompanhamento")
+
+    assert resposta.status_code == 404
+    assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
