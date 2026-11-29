@@ -1,6 +1,9 @@
 """Testes da caixa de notificações (HU10 e HU16)."""
 
+from flask import Flask
 from flask.testing import FlaskClient
+
+from app.db import get_db
 
 
 def test_consultar_notificacoes_sem_login_retorna_401(client: FlaskClient) -> None:
@@ -140,3 +143,25 @@ def test_excluir_ocorrencia_notifica_quem_a_acompanha(
         f"A ocorrência {ocorrencia_do_usuario} que você acompanha foi excluída."
     ]
     assert notificacoes[0]["ocorrencia_id"] == ocorrencia_do_usuario
+
+
+def test_excluir_ocorrencia_remove_os_acompanhamentos_dela(
+    app: Flask,
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU16 C20: sem ocorrência, não há o que acompanhar."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    exclusao = usuario.delete(
+        f"/ocorrencias/{ocorrencia_do_usuario}",
+        json={"confirmar": True},
+    )
+    assert exclusao.status_code == 200
+
+    assert outro_usuario.get("/acompanhamentos").get_json() == []
+    with app.app_context():
+        total = get_db().execute("SELECT COUNT(*) FROM acompanhamentos").fetchone()[0]
+    assert total == 0
