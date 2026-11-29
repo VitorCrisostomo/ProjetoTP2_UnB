@@ -37,7 +37,11 @@ def buscar_ocorrencia_por_id(
         """
         SELECT o.id, o.autor_id, o.tipo_id,
                t.nome AS tipo, o.descricao,
-               o.latitude, o.longitude, o.criada_em
+               o.latitude, o.longitude, o.criada_em,
+                (
+                    SELECT COUNT(*)
+                    FROM votos v
+                    WHERE v.ocorrencia_id = o.id) AS total_votos
         FROM ocorrencias o
         JOIN tipos_ocorrencia t ON t.id = o.tipo_id
         WHERE o.id = ?
@@ -57,6 +61,7 @@ def buscar_ocorrencia_por_id(
         latitude=registro["latitude"],
         longitude=registro["longitude"],
         criada_em=registro["criada_em"],
+        total_votos=registro["total_votos"],
     )
 
 
@@ -159,7 +164,12 @@ def listar_ocorrencias(
         """
         SELECT o.id, o.autor_id, o.tipo_id,
                t.nome AS tipo, o.descricao,
-               o.latitude, o.longitude, o.criada_em
+               o.latitude, o.longitude, o.criada_em,
+                (
+                    SELECT COUNT(*)
+                    FROM votos v
+                    WHERE v.ocorrencia_id = o.id
+                ) AS total_votos
         FROM ocorrencias o
         JOIN tipos_ocorrencia t ON t.id = o.tipo_id
         WHERE (? IS NULL OR o.tipo_id = ?)
@@ -178,6 +188,7 @@ def listar_ocorrencias(
             latitude=registro["latitude"],
             longitude=registro["longitude"],
             criada_em=registro["criada_em"],
+            total_votos=registro["total_votos"],
         )
         for registro in registros
     ]

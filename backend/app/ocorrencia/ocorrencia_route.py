@@ -52,6 +52,7 @@ def _dados_ocorrencia(
         "latitude": ocorrencia.latitude,
         "longitude": ocorrencia.longitude,
         "criada_em": ocorrencia.criada_em,
+        "total_votos": ocorrencia.total_votos,
     }
 
 
