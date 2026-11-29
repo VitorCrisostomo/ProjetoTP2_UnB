@@ -91,8 +91,10 @@ npm run dev -- --port 3001
 A página inicial lista ocorrências públicas consultando `GET /ocorrencias` no
 Flask. Inicie o backend antes de abrir o frontend. O endereço padrão é
 `http://127.0.0.1:5000`. Defina `BACKEND_URL` no ambiente do processo Next.js
-para utilizar outro endereço. Cadastro, login, detalhes, filtros, mapa,
-estatísticas e notificações ainda serão implementados.
+para utilizar outro endereço. Na lista, selecione um ou mais tipos e informe
+uma data inicial, final ou ambas. O período inclui os dias informados no
+horário de Brasília. Os filtros atuam sobre os registros carregados na página.
+Cadastro, login, detalhes, mapa, estatísticas e notificações ainda serão implementados.
 
 ## Comandos de verificação
 
