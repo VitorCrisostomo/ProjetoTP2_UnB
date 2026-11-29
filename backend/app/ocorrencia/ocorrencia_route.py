@@ -30,6 +30,7 @@ from app.ocorrencia.ocorrencia_service import (
     registrar_acesso,
     registrar_ocorrencia,
     registrar_pesquisa,
+    registrar_voto,
 )
 from app.regiao.regiao_model import RegiaoNaoEncontradaError
 
@@ -280,11 +281,10 @@ def votar_ocorrencia(
         return jsonify({"erro": "Conta restrita."}), 403
 
     try:
-        ocorrencia = obter_ocorrencia(get_db(), ocorrencia_id)
+        registrar_voto(get_db(), conta, ocorrencia_id)
     except OcorrenciaNaoEncontradaError as erro:
         return jsonify({"erro": str(erro)}), 404
+    except SemPermissaoOcorrenciaError as erro:
+        return jsonify({"erro": str(erro)}), 403
 
-    if ocorrencia.autor_id == conta.id:
-        return jsonify({"erro": "Não é permitido votar na própria ocorrência."}), 403
-
-    return jsonify({"erro": "Não implementado."}), 501
+    return jsonify({"mensagem": "Voto registrado com sucesso."}), 201

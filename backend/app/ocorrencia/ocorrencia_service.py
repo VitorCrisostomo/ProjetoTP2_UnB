@@ -22,6 +22,7 @@ from app.ocorrencia.ocorrencia_repository import (
     contar_usuarios_ativos,
     inserir_atividade,
     inserir_ocorrencia,
+    inserir_voto,
     listar_ocorrencias,
     remover_ocorrencia,
 )
@@ -360,3 +361,19 @@ def registrar_acesso(
         "acesso",
         criada_em,
     )
+
+
+def registrar_voto(
+    conexao: sqlite3.Connection,
+    conta: Conta,
+    ocorrencia_id: int,
+) -> None:
+    """Valida e registra um voto em uma ocorrência."""
+    ocorrencia = obter_ocorrencia(conexao, ocorrencia_id)
+
+    if ocorrencia.autor_id == conta.id:
+        raise SemPermissaoOcorrenciaError(
+            "Não é permitido votar na própria ocorrência."
+        )
+
+    inserir_voto(conexao, ocorrencia_id, conta.id)

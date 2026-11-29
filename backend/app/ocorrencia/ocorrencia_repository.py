@@ -262,3 +262,37 @@ def contar_usuarios_ativos(
     ).fetchone()
 
     return int(registro[0])
+
+
+def criar_tabela_votos(conexao: sqlite3.Connection) -> None:
+    """Cria a tabela de votos em ocorrências."""
+    conexao.execute(
+        """
+        CREATE TABLE IF NOT EXISTS votos (
+            ocorrencia_id INTEGER NOT NULL,
+            conta_id INTEGER NOT NULL,
+            PRIMARY KEY (ocorrencia_id, conta_id),
+            FOREIGN KEY (ocorrencia_id)
+                REFERENCES ocorrencias(id) ON DELETE CASCADE,
+            FOREIGN KEY (conta_id)
+                REFERENCES contas(id) ON DELETE CASCADE
+        )
+        """
+    )
+    conexao.commit()
+
+
+def inserir_voto(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+    conta_id: int,
+) -> None:
+    """Persiste o voto de uma conta em uma ocorrência."""
+    conexao.execute(
+        """
+        INSERT INTO votos (ocorrencia_id, conta_id)
+        VALUES (?, ?)
+        """,
+        (ocorrencia_id, conta_id),
+    )
+    conexao.commit()
