@@ -121,3 +121,25 @@ def test_usuario_nao_pode_votar_duas_vezes(
 
     assert segunda_resposta.status_code == 409
     assert segunda_resposta.get_json() == {"erro": "Voto já registrado."}
+
+
+def test_ocorrencia_exibe_total_de_votos(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    ocorrencia_criada: int,
+) -> None:
+    caminho = f"/ocorrencias/{ocorrencia_criada}"
+
+    antes = client.get(caminho)
+
+    assert antes.status_code == 200
+    assert antes.get_json()["total_votos"] == 0
+
+    voto = client.post(f"{caminho}/votos")
+
+    assert voto.status_code == 201
+
+    depois = client.get(caminho)
+
+    assert depois.status_code == 200
+    assert depois.get_json()["total_votos"] == 1
