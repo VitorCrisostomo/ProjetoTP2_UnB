@@ -34,8 +34,8 @@ describe("listagem de ocorrências", () => {
       screen.getByRole("heading", { level: 1, name: "Ocorrências" }),
     ).toBeVisible();
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.getByText("Buraco na calçada")).toBeVisible();
-    expect(screen.getByText("Iluminação")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Buraco na calçada" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Iluminação" })).toBeVisible();
     expect(screen.getByText(/-15,7942.*-47,8822/)).toBeVisible();
     expect(screen.getByText(/29\/11\/2026/)).toBeVisible();
     expect(fetch).toHaveBeenCalledWith(
