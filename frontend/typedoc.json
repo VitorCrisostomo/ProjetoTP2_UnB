@@ -1,7 +1,7 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "name": "ProjetoTP2 - Frontend",
-  "entryPoints": ["src/components"],
+  "entryPoints": ["src/features/home/components"],
   "entryPointStrategy": "expand",
   "tsconfig": "tsconfig.json",
   "out": "docs/api",

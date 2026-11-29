@@ -164,7 +164,16 @@ frontend/
       layout.tsx
       page.tsx
     components/
-      project-intro.tsx
+      common/
+    features/
+      home/components/project-intro.tsx
+      ocorrencias/components/
+      mapa/components/
+      conta/components/
+      estatisticas/components/
+      administracao/components/
+    lib/api/
+    types/
   tests/
     home.test.tsx
     layout.test.tsx
@@ -181,8 +190,14 @@ frontend/
 Use `@/` para importar arquivos de `src/`. Escreva código tipado; evite `any` e
 documente APIs públicas com comentários TSDoc (`/** ... */`).
 
+`src/app/` contém as rotas do Next.js; páginas futuras ficam nos respectivos
+segmentos dessa pasta. `src/features/` agrupa componentes e lógica de cada
+funcionalidade. Componentes compartilhados ficam em `src/components/common/`,
+o cliente HTTP em `src/lib/api/` e tipos comuns em `src/types/`. As pastas vazias
+estão versionadas por arquivos `.gitkeep`.
+
 `npm run docs` gera `docs/api/index.html`. O TypeDoc documenta os componentes
-exportados de `src/components`. Ao criar módulos públicos em outras pastas,
+exportados de `src/features/home/components`. Ao criar módulos públicos em outras pastas,
 adicione suas entradas em `typedoc.json`. A referência de código não substitui
 este guia nem documenta automaticamente todas as telas e decisões da aplicação.
 
