@@ -78,3 +78,23 @@ def test_acompanhar_duas_vezes_retorna_409(
 
     assert resposta.status_code == 409
     assert resposta.get_json() == {"erro": "Ocorrência já acompanhada."}
+
+
+def test_conta_restrita_pode_acompanhar_ocorrencia(
+    outro_usuario: FlaskClient,
+    administrador: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU16 C6: a restrição da HU14 não impede o acompanhamento."""
+    conta_id = outro_usuario.get("/conta").get_json()["id"]
+    restricao = administrador.put(
+        f"/contas/{conta_id}/restricao",
+        json={"restrita": True},
+    )
+    assert restricao.status_code == 200
+
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+
+    resposta = outro_usuario.post(caminho)
+
+    assert resposta.status_code == 201
