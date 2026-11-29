@@ -39,3 +39,21 @@ def inserir_acompanhamento(
     )
     conexao.commit()
     return cursor.rowcount == 1
+
+
+def remover_acompanhamento(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+    conta_id: int,
+) -> bool:
+    """Remove o acompanhamento e informa se ele existia."""
+
+    cursor = conexao.execute(
+        """
+        DELETE FROM acompanhamentos
+        WHERE ocorrencia_id = ? AND conta_id = ?
+        """,
+        (ocorrencia_id, conta_id),
+    )
+    conexao.commit()
+    return cursor.rowcount == 1

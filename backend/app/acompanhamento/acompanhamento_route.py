@@ -2,7 +2,10 @@
 
 from flask import Blueprint, Response, jsonify
 
-from app.acompanhamento.acompanhamento_model import AcompanhamentoDuplicadoError
+from app.acompanhamento.acompanhamento_model import (
+    AcompanhamentoDuplicadoError,
+    AcompanhamentoNaoEncontradoError,
+)
 from app.acompanhamento.acompanhamento_service import (
     acompanhar_ocorrencia,
     deixar_de_acompanhar,
@@ -50,6 +53,8 @@ def cancelar_acompanhamento(ocorrencia_id: int) -> tuple[Response, int]:
     try:
         deixar_de_acompanhar(get_db(), conta, ocorrencia_id)
     except OcorrenciaNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
+    except AcompanhamentoNaoEncontradoError as erro:
         return jsonify({"erro": str(erro)}), 404
 
     return jsonify({}), 200

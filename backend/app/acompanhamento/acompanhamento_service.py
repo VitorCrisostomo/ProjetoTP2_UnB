@@ -2,8 +2,14 @@
 
 import sqlite3
 
-from app.acompanhamento.acompanhamento_model import AcompanhamentoDuplicadoError
-from app.acompanhamento.acompanhamento_repository import inserir_acompanhamento
+from app.acompanhamento.acompanhamento_model import (
+    AcompanhamentoDuplicadoError,
+    AcompanhamentoNaoEncontradoError,
+)
+from app.acompanhamento.acompanhamento_repository import (
+    inserir_acompanhamento,
+    remover_acompanhamento,
+)
 from app.conta.conta_model import Conta
 from app.ocorrencia.ocorrencia_model import SemPermissaoOcorrenciaError
 from app.ocorrencia.ocorrencia_service import obter_ocorrencia
@@ -37,3 +43,8 @@ def deixar_de_acompanhar(
     """Valida e remove o acompanhamento de uma ocorrência."""
 
     obter_ocorrencia(conexao, ocorrencia_id)
+
+    removido = remover_acompanhamento(conexao, ocorrencia_id, conta.id)
+
+    if not removido:
+        raise AcompanhamentoNaoEncontradoError("Acompanhamento não encontrado.")
