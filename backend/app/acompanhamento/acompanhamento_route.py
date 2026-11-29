@@ -57,4 +57,4 @@ def cancelar_acompanhamento(ocorrencia_id: int) -> tuple[Response, int]:
     except AcompanhamentoNaoEncontradoError as erro:
         return jsonify({"erro": str(erro)}), 404
 
-    return jsonify({}), 200
+    return jsonify({"mensagem": "Acompanhamento removido com sucesso."}), 200
