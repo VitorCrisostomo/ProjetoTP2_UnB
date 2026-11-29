@@ -129,3 +129,21 @@ def test_cancelar_acompanhamento_inexistente_retorna_404(
 
     assert resposta.status_code == 404
     assert resposta.get_json() == {"erro": "Acompanhamento não encontrado."}
+
+
+def test_cancelar_acompanhamento_retorna_200_e_remove_o_registro(
+    app: Flask,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU16 C10: a conta deixa de acompanhar a ocorrência."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    resposta = outro_usuario.delete(caminho)
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == {"mensagem": "Acompanhamento removido com sucesso."}
+    with app.app_context():
+        total = get_db().execute("SELECT COUNT(*) FROM acompanhamentos").fetchone()[0]
+    assert total == 0
