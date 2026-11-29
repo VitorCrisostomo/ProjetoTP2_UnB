@@ -47,10 +47,12 @@ Após executar ``init-db``, rode o comando no diretório ``backend``.
 
 .. code-block:: powershell
 
-   python -m flask --app app criar-moderador --nome "Nome do moderador" --email moderador@example.com
+   .\criar-moderador.ps1
 
-O comando solicita a senha duas vezes com a digitação oculta. A conta recebe
-o papel ``administrador``, usado pelo backend para moderação. Se o e-mail
+O comando solicita nome, e-mail, senha e confirmação da senha. A digitação da
+senha fica oculta. Em outros sistemas, use
+``python -m flask --app app criar-moderador``. A conta recebe o papel
+``administrador``, usado pelo backend para moderação. Se o e-mail
 já estiver cadastrado, o comando recusa a criação. Para promover uma conta
 existente, use ``definir-papel EMAIL administrador``.
 
