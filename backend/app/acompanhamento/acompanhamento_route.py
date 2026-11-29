@@ -33,3 +33,10 @@ def registrar_acompanhamento(ocorrencia_id: int) -> tuple[Response, int]:
         return jsonify({"erro": str(erro)}), 409
 
     return jsonify({"mensagem": "Ocorrência acompanhada com sucesso."}), 201
+
+
+@acompanhamento_bp.delete("/ocorrencias/<int:ocorrencia_id>/acompanhamento")
+def cancelar_acompanhamento(ocorrencia_id: int) -> tuple[Response, int]:
+    """Deixa de acompanhar uma ocorrência."""
+
+    return nao_autenticado()
