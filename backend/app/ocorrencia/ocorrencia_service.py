@@ -255,6 +255,41 @@ def obter_estatisticas(
     }
 
 
+def _distribuicao_por_regiao(
+    conexao: sqlite3.Connection,
+    ocorrencias: list[Ocorrencia],
+) -> list[dict[str, object]]:
+    """Agrupa as ocorrências pelas regiões geográficas."""
+
+    distribuicao: list[dict[str, object]] = []
+
+    regioes = sorted(
+        listar_regioes(conexao),
+        key=lambda regiao: regiao.id,
+    )
+
+    for regiao in regioes:
+        total = sum(
+            1
+            for ocorrencia in ocorrencias
+            if (
+                regiao.lat_min <= ocorrencia.latitude <= regiao.lat_max
+                and regiao.lon_min <= ocorrencia.longitude <= regiao.lon_max
+            )
+        )
+
+        if total > 0:
+            distribuicao.append(
+                {
+                    "regiao_id": regiao.id,
+                    "regiao": regiao.nome,
+                    "total": total,
+                }
+            )
+
+    return distribuicao
+
+
 def obter_relatorio(
     conexao: sqlite3.Connection,
     inicio: date,
@@ -275,5 +310,8 @@ def obter_relatorio(
         "total_usuarios": 0,
         "total_pesquisas": 0,
         "por_tipo": _distribuicao_por_tipo(ocorrencias),
-        "por_regiao": [],
+        "por_regiao": _distribuicao_por_regiao(
+            conexao,
+            ocorrencias,
+        ),
     }
