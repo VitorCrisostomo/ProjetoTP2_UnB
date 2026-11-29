@@ -17,3 +17,18 @@ def test_acompanhar_ocorrencia_inexistente_retorna_404(usuario: FlaskClient) -> 
 
     assert resposta.status_code == 404
     assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
+
+
+def test_acompanhar_a_propria_ocorrencia_retorna_403(
+    usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU16 C3: o autor não acompanha a própria ocorrência."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+
+    resposta = usuario.post(caminho)
+
+    assert resposta.status_code == 403
+    assert resposta.get_json() == {
+        "erro": "Não é permitido acompanhar a própria ocorrência."
+    }
