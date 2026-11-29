@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
-  color: #172554;
-  background: #f8fafc;
+  color: #173047;
+  background: #f4f7f8;
   font-family: Arial, Helvetica, sans-serif;
 }
 * {
@@ -11,13 +11,14 @@ body {
   margin: 0;
 }
 main {
-  max-width: 48rem;
-  margin: 12vh auto;
-  padding: 2rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 4rem);
 }
 h1 {
-  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-size: clamp(2rem, 6vw, 3.25rem);
   line-height: 1.1;
+  margin: 0;
 }
 p {
   line-height: 1.6;
@@ -25,4 +26,37 @@ p {
 .eyebrow {
   font-size: 0.875rem;
   font-weight: 700;
+}
+.page-heading {
+  margin-bottom: 2rem;
+}
+.page-heading .eyebrow {
+  color: #456274;
+  margin: 0 0 0.75rem;
+}
+.occurrence-list {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.occurrence-card,
+.state-message {
+  background: #fff;
+  border: 1px solid #d9e4e8;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+}
+.occurrence-card h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}
+.occurrence-card p {
+  color: #456274;
+  margin: 0 0 0.5rem;
+}
+.occurrence-card time {
+  color: #456274;
+  font-size: 0.875rem;
 }
