@@ -107,3 +107,18 @@ p {
   border-radius: 0.4rem;
   cursor: pointer;
 }
+.occurrence-view-link {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: #175d74;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.occurrence-map {
+  height: clamp(22rem, 65vh, 42rem);
+  overflow: hidden;
+  background: #e4ecef;
+  border: 1px solid #d9e4e8;
+  border-radius: 0.75rem;
+}
