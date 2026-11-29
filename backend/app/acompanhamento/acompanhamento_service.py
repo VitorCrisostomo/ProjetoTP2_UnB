@@ -2,6 +2,7 @@
 
 import sqlite3
 
+from app.acompanhamento.acompanhamento_repository import inserir_acompanhamento
 from app.conta.conta_model import Conta
 from app.ocorrencia.ocorrencia_model import SemPermissaoOcorrenciaError
 from app.ocorrencia.ocorrencia_service import obter_ocorrencia
@@ -20,3 +21,5 @@ def acompanhar_ocorrencia(
         raise SemPermissaoOcorrenciaError(
             "Não é permitido acompanhar a própria ocorrência."
         )
+
+    inserir_acompanhamento(conexao, ocorrencia_id, conta.id)

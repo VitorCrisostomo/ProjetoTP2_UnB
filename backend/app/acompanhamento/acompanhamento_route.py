@@ -29,4 +29,4 @@ def registrar_acompanhamento(ocorrencia_id: int) -> tuple[Response, int]:
     except SemPermissaoOcorrenciaError as erro:
         return jsonify({"erro": str(erro)}), 403
 
-    return jsonify({}), 201
+    return jsonify({"mensagem": "Ocorrência acompanhada com sucesso."}), 201
