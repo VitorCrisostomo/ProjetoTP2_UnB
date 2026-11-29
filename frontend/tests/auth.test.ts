@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { login, register } from "@/features/conta/auth-actions";
 import { readSession } from "@/features/conta/session";
 
@@ -35,6 +35,8 @@ beforeEach(() => {
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
 });
+
+afterEach(() => vi.unstubAllGlobals());
 
 it("mantém o cookie da sessão e redireciona para o mapa após o login", async () => {
   fetchMock.mockResolvedValueOnce(loginResponse());
@@ -112,4 +114,29 @@ it("restaura a sessão pelo Flask e trata um cookie expirado", async () => {
 it("não consulta a conta quando não há cookie", async () => {
   await expect(readSession()).resolves.toBeNull();
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it("apresenta falha quando o login não retorna cookie", async () => {
+  fetchMock.mockResolvedValueOnce(Response.json(account));
+  await expect(login({}, credentials())).resolves.toEqual({
+    error: "O servidor não retornou uma sessão válida.",
+  });
+});
+
+it("trata uma falha de conexão para cadastro, login e restauração", async () => {
+  fetchMock.mockRejectedValue(new Error("conexão indisponível"));
+  getCookie.mockReturnValue({ value: "assinada" });
+  await expect(register({}, credentials())).resolves.toHaveProperty("error");
+  await expect(login({}, credentials())).resolves.toHaveProperty("error");
+  await expect(readSession()).resolves.toBeNull();
+});
+
+it("apresenta um conflito de cadastro sem enviar o login", async () => {
+  fetchMock.mockResolvedValueOnce(
+    Response.json({ erro: "E-mail já cadastrado." }, { status: 409 }),
+  );
+  await expect(register({}, credentials())).resolves.toEqual({
+    error: "E-mail já cadastrado.",
+  });
+  expect(fetchMock).toHaveBeenCalledOnce();
 });
