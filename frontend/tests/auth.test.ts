@@ -116,6 +116,18 @@ it("não consulta a conta quando não há cookie", async () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
+it("distingue falha interna do Flask de credenciais inválidas", async () => {
+  fetchMock.mockResolvedValueOnce(
+    new Response("<h1>Internal Server Error</h1>", {
+      status: 500,
+    }),
+  );
+  await expect(login({}, credentials())).resolves.toEqual({
+    error: "O servidor de autenticação encontrou um erro. Tente novamente.",
+  });
+  expect(setCookie).not.toHaveBeenCalled();
+});
+
 it("apresenta falha quando o login não retorna cookie", async () => {
   fetchMock.mockResolvedValueOnce(Response.json(account));
   await expect(login({}, credentials())).resolves.toEqual({
