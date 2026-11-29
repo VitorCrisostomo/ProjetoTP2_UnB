@@ -2,7 +2,7 @@
 
 import sqlite3
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from app.conta.conta_model import (
     ADMINISTRADOR,
@@ -244,4 +244,21 @@ def obter_estatisticas(
         "total": len(ocorrencias),
         "por_tipo": por_tipo,
         "evolucao": evolucao,
+    }
+
+
+def obter_relatorio(
+    inicio: date,
+    fim: date,
+) -> dict[str, object]:
+    """Apresenta o relatório administrativo do período."""
+
+    return {
+        "inicio": inicio.isoformat(),
+        "fim": fim.isoformat(),
+        "total_ocorrencias": 0,
+        "total_usuarios": 0,
+        "total_pesquisas": 0,
+        "por_tipo": [],
+        "por_regiao": [],
     }

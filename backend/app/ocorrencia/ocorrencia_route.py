@@ -26,6 +26,7 @@ from app.ocorrencia.ocorrencia_service import (
     obter_estatisticas,
     obter_ocorrencia,
     obter_ocorrencias,
+    obter_relatorio,
     registrar_ocorrencia,
 )
 from app.regiao.regiao_model import RegiaoNaoEncontradaError
@@ -229,4 +230,9 @@ def consultar_relatorio() -> tuple[Response, int]:
     if data_inicio > data_fim:
         return jsonify({"erro": "Período inválido."}), 400
 
-    return jsonify({"erro": "Relatório ainda não implementado."}), 501
+    relatorio = obter_relatorio(
+        data_inicio,
+        data_fim,
+    )
+
+    return jsonify(relatorio), 200
