@@ -1,5 +1,7 @@
 """Endpoints de registro e consulta de ocorrências."""
 
+from datetime import date
+
 from flask import Blueprint, Response, jsonify, request
 
 from app.auth import (
@@ -216,5 +218,12 @@ def consultar_relatorio() -> tuple[Response, int]:
 
     if not inicio or not fim:
         return jsonify({"erro": "Período obrigatório."}), 400
+
+    try:
+        date.fromisoformat(inicio)
+        date.fromisoformat(fim)
+
+    except ValueError:
+        return jsonify({"erro": "Data inválida."}), 400
 
     return jsonify({"erro": "Relatório ainda não implementado."}), 501
