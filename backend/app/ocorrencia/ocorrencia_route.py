@@ -177,6 +177,11 @@ def consultar_estatisticas() -> tuple[Response, int]:
     if "regiao_id" not in request.args:
         return jsonify({"erro": "Região obrigatória."}), 400
 
+    regiao_id = request.args.get("regiao_id", type=int)
+
+    if regiao_id is None:
+        return jsonify({"erro": "Região inválida."}), 400
+
     return jsonify(
         {
             "total": 0,
