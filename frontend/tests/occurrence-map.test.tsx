@@ -140,12 +140,12 @@ it("informa falhas de autenticação do Google e de consulta ao backend", async 
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
   const previous = vi.fn();
   vi.stubGlobal("gm_authFailure", previous);
-  const host = window as Window & { gm_authFailure: () => void };
+  const host = window as Window & { gm_authFailure?: () => void };
   const { unmount } = render(await MapPage());
   expect(screen.getByRole("alert")).toHaveTextContent(
     "Não foi possível carregar as ocorrências do mapa.",
   );
-  act(() => host.gm_authFailure());
+  act(() => host.gm_authFailure?.());
   expect(previous).toHaveBeenCalledOnce();
   expect(screen.getByText("Não foi possível carregar o Google Maps.")).toBeVisible();
   unmount();
