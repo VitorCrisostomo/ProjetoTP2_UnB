@@ -206,3 +206,34 @@ def test_listagem_exibe_total_de_votos(
     assert len(ocorrencias) == 1
     assert ocorrencias[0]["id"] == ocorrencia_criada
     assert ocorrencias[0]["total_votos"] == 1
+
+
+def test_conta_restrita_pode_retirar_voto(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    administrador: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    caminho = f"/ocorrencias/{ocorrencia_criada}"
+
+    voto = client.post(f"{caminho}/votos")
+
+    assert voto.status_code == 201
+
+    conta_id = client.get("/conta").get_json()["id"]
+
+    restricao = administrador.put(
+        f"/contas/{conta_id}/restricao",
+        json={"restrita": True},
+    )
+
+    assert restricao.status_code == 200
+
+    resposta = client.delete(f"{caminho}/votos")
+
+    assert resposta.status_code == 200
+
+    ocorrencia = client.get(caminho)
+
+    assert ocorrencia.status_code == 200
+    assert ocorrencia.get_json()["total_votos"] == 0
