@@ -117,3 +117,26 @@ def test_edicao_invalida_nao_notifica_quem_acompanha(
     assert edicao.status_code == 400
 
     assert outro_usuario.get("/notificacoes").get_json() == []
+
+
+def test_excluir_ocorrencia_notifica_quem_a_acompanha(
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU16 C19: o aviso de exclusão sobrevive à ocorrência."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    exclusao = usuario.delete(
+        f"/ocorrencias/{ocorrencia_do_usuario}",
+        json={"confirmar": True},
+    )
+    assert exclusao.status_code == 200
+
+    notificacoes = outro_usuario.get("/notificacoes").get_json()
+
+    assert [item["mensagem"] for item in notificacoes] == [
+        f"A ocorrência {ocorrencia_do_usuario} que você acompanha foi excluída."
+    ]
+    assert notificacoes[0]["ocorrencia_id"] == ocorrencia_do_usuario
