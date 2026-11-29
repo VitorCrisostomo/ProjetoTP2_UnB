@@ -66,7 +66,12 @@ def listar_ids_acompanhados(
     """Lista os identificadores das ocorrências acompanhadas pela conta."""
 
     registros = conexao.execute(
-        "SELECT ocorrencia_id FROM acompanhamentos WHERE conta_id = ?",
+        """
+        SELECT ocorrencia_id
+        FROM acompanhamentos
+        WHERE conta_id = ?
+        ORDER BY ocorrencia_id DESC
+        """,
         (conta_id,),
     ).fetchall()
 
