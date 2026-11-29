@@ -51,3 +51,13 @@ def test_conta_restrita_nao_pode_votar(
 
     assert resposta.status_code == 403
     assert resposta.get_json() == {"erro": "Conta restrita."}
+
+
+def test_votar_em_ocorrencia_inexistente(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+) -> None:
+    resposta = client.post("/ocorrencias/999/votos")
+
+    assert resposta.status_code == 404
+    assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
