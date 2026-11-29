@@ -171,3 +171,13 @@ def test_consultar_acompanhamentos_lista_as_ocorrencias_acompanhadas(
     detalhe = usuario.get(f"/ocorrencias/{ocorrencia_do_usuario}").get_json()
     assert resposta.status_code == 200
     assert resposta.get_json() == [detalhe]
+
+
+def test_consultar_acompanhamentos_sem_acompanhar_nada_retorna_lista_vazia(
+    outro_usuario: FlaskClient,
+) -> None:
+    """HU16 C13: quem não acompanha nada recebe uma lista vazia."""
+    resposta = outro_usuario.get("/acompanhamentos")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == []
