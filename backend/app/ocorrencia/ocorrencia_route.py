@@ -194,3 +194,15 @@ def consultar_estatisticas() -> tuple[Response, int]:
         return jsonify({"erro": str(erro)}), 404
 
     return jsonify(estatisticas), 200
+
+
+@ocorrencia_bp.get("/ocorrencias/relatorio")
+def consultar_relatorio() -> tuple[Response, int]:
+    """Apresenta um relatório administrativo."""
+
+    conta = conta_autenticada()
+
+    if conta is None:
+        return nao_autenticado()
+
+    return jsonify({"erro": "Relatório ainda não implementado."}), 501
