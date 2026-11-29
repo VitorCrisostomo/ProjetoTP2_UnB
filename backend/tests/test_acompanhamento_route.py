@@ -209,3 +209,19 @@ def test_consultar_acompanhamentos_ordena_da_mais_recente_para_antiga(
     resposta = outro_usuario.get("/acompanhamentos")
 
     assert [item["id"] for item in resposta.get_json()] == [ids[1], ids[0]]
+
+
+def test_consultar_acompanhamentos_nao_mostra_os_de_outras_contas(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU16 C15: a lista pertence a cada conta."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    resposta = client.get("/acompanhamentos")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == []
