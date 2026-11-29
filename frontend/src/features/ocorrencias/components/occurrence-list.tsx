@@ -112,6 +112,7 @@ export function OccurrenceList({ occurrences }: { occurrences: Occurrence[] | nu
             <li className="occurrence-card" key={occurrence.id}>
               <h2>{occurrence.tipo}</h2>
               <p>
+                Localização:{" "}
                 {occurrence.latitude.toLocaleString("pt-BR", {
                   maximumFractionDigits: 4,
                 })}{" "}
@@ -120,12 +121,15 @@ export function OccurrenceList({ occurrences }: { occurrences: Occurrence[] | nu
                   maximumFractionDigits: 4,
                 })}
               </p>
-              <time dateTime={occurrence.criada_em}>
-                {new Intl.DateTimeFormat("pt-BR", {
-                  dateStyle: "short",
-                  timeZone: "America/Sao_Paulo",
-                }).format(new Date(occurrence.criada_em))}
-              </time>
+              <p>
+                Criada em:{" "}
+                <time dateTime={occurrence.criada_em}>
+                  {new Intl.DateTimeFormat("pt-BR", {
+                    dateStyle: "short",
+                    timeZone: "America/Sao_Paulo",
+                  }).format(new Date(occurrence.criada_em))}
+                </time>
+              </p>
             </li>
           ))}
         </ul>
