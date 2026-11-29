@@ -84,7 +84,9 @@ it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", asy
                   return { open, setContent, close: vi.fn() };
                 },
               }
-            : { AdvancedMarkerElement },
+            : name === "core"
+              ? { ColorScheme: { DARK: "DARK" } }
+              : { AdvancedMarkerElement },
         ),
     },
   });
@@ -97,7 +99,7 @@ it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", asy
   await waitFor(() =>
     expect(Map).toHaveBeenCalledWith(
       expect.any(HTMLElement),
-      expect.objectContaining({ mapId: "DEMO_MAP_ID" }),
+      expect.objectContaining({ mapId: "DEMO_MAP_ID", colorScheme: "DARK" }),
     ),
   );
   expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/ocorrencias$/), {
