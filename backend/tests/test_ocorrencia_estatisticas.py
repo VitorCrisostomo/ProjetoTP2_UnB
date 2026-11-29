@@ -130,3 +130,56 @@ def test_estatisticas_consideram_apenas_regiao_selecionada(
 
     assert resposta.status_code == 200
     assert resposta.get_json()["total"] == 1
+
+
+def test_estatisticas_apresentam_distribuicao_por_tipo(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU11: apresenta a quantidade de ocorrências por tipo."""
+
+    cadastro_tipo = administrador.post(
+        "/tipos",
+        json={"nome": "Alagamento"},
+    )
+
+    assert cadastro_tipo.status_code == 201
+
+    tipo_alagamento = cadastro_tipo.get_json()["id"]
+
+    for tipo_id in (
+        tipo_buraco,
+        tipo_buraco,
+        tipo_alagamento,
+    ):
+        cadastro = usuario.post(
+            "/ocorrencias",
+            json={
+                "tipo_id": tipo_id,
+                "descricao": "Ocorrência registrada",
+                "latitude": -15.79,
+                "longitude": -47.88,
+            },
+        )
+
+        assert cadastro.status_code == 201
+
+    resposta = client.get(f"/ocorrencias/estatisticas?regiao_id={regiao_df}")
+
+    assert resposta.status_code == 200
+
+    assert resposta.get_json()["por_tipo"] == [
+        {
+            "tipo_id": tipo_buraco,
+            "tipo": "Buraco",
+            "total": 2,
+        },
+        {
+            "tipo_id": tipo_alagamento,
+            "tipo": "Alagamento",
+            "total": 1,
+        },
+    ]
