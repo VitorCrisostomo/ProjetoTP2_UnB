@@ -11,10 +11,11 @@ type MarkerInstance = {
   addEventListener(event: "gmp-click", listener: () => void): void;
 };
 type MapsSdk = {
+  importLibrary(name: "core"): Promise<{ ColorScheme: { DARK: "DARK" } }>;
   importLibrary(name: "maps"): Promise<{
     Map: new (
       element: HTMLElement,
-      options: { center: Position; zoom: number; mapId: string },
+      options: { center: Position; zoom: number; mapId: string; colorScheme: "DARK" },
     ) => MapInstance;
     InfoWindow: new () => {
       setContent(content: HTMLElement): void;
@@ -75,10 +76,12 @@ export function OccurrenceMap({
     async function initialize(node: HTMLDivElement) {
       const sdk = mapsWindow().google?.maps;
       if (!sdk) throw new Error("SDK indisponível");
-      const [{ Map, InfoWindow }, { AdvancedMarkerElement }] = await Promise.all([
-        sdk.importLibrary("maps"),
-        sdk.importLibrary("marker"),
-      ]);
+      const [{ Map, InfoWindow }, { AdvancedMarkerElement }, { ColorScheme }] =
+        await Promise.all([
+          sdk.importLibrary("maps"),
+          sdk.importLibrary("marker"),
+          sdk.importLibrary("core"),
+        ]);
       if (!active) return;
 
       const positions = occurrences.map(({ latitude, longitude }) => ({
@@ -89,6 +92,7 @@ export function OccurrenceMap({
         center: positions[0] ?? { lat: -15.7942, lng: -47.8822 },
         zoom: 12,
         mapId: "DEMO_MAP_ID",
+        colorScheme: ColorScheme.DARK,
       });
       const details = new InfoWindow();
       const markers: MarkerInstance[] = [];
