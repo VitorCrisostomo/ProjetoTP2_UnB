@@ -165,7 +165,7 @@ def editar_ocorrencia(
         descricao,
     )
 
-    notificar_alteracao(conexao, alterada)
+    notificar_alteracao(conexao, alterada, "alterada")
 
     return alterada
 
@@ -190,6 +190,8 @@ def excluir_ocorrencia(
 
     if campos.get("confirmar") is not True:
         raise DadosInvalidosError("Confirmação obrigatória.")
+
+    notificar_alteracao(conexao, ocorrencia, "excluída")
 
     remover_ocorrencia(
         conexao,
