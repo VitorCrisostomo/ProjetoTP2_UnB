@@ -76,3 +76,25 @@ def test_editar_ocorrencia_nao_notifica_quem_nao_a_acompanha(
 
     assert usuario.get("/notificacoes").get_json() == []
     assert client.get("/notificacoes").get_json() == []
+
+
+def test_consultar_notificacoes_ordena_da_mais_recente_para_antiga(
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+    tipo_buraco: int,
+) -> None:
+    """Caixa C3: a notificação mais nova aparece primeiro."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    for descricao in ("Primeira edição", "Segunda edição"):
+        edicao = usuario.put(
+            f"/ocorrencias/{ocorrencia_do_usuario}",
+            json={"tipo_id": tipo_buraco, "descricao": descricao},
+        )
+        assert edicao.status_code == 200
+
+    notificacoes = outro_usuario.get("/notificacoes").get_json()
+
+    assert [item["id"] for item in notificacoes] == [2, 1]
