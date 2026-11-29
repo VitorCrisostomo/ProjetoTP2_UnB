@@ -19,6 +19,7 @@ from app.ocorrencia.ocorrencia_repository import (
     alterar_ocorrencia,
     buscar_ocorrencia_por_id,
     contar_pesquisas,
+    contar_usuarios_ativos,
     inserir_atividade,
     inserir_ocorrencia,
     listar_ocorrencias,
@@ -309,7 +310,11 @@ def obter_relatorio(
         "inicio": inicio.isoformat(),
         "fim": fim.isoformat(),
         "total_ocorrencias": len(ocorrencias),
-        "total_usuarios": 0,
+        "total_usuarios": contar_usuarios_ativos(
+            conexao,
+            inicio.isoformat(),
+            fim.isoformat(),
+        ),
         "total_pesquisas": contar_pesquisas(
             conexao,
             inicio.isoformat(),
@@ -337,5 +342,21 @@ def registrar_pesquisa(
         conexao,
         conta_id,
         "pesquisa",
+        criada_em,
+    )
+
+
+def registrar_acesso(
+    conexao: sqlite3.Connection,
+    conta: Conta,
+) -> None:
+    """Registra uma utilização autenticada do sistema."""
+
+    criada_em = datetime.now(UTC).isoformat(timespec="seconds")
+
+    inserir_atividade(
+        conexao,
+        conta.id,
+        "acesso",
         criada_em,
     )

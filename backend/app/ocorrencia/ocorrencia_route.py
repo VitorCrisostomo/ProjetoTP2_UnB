@@ -27,6 +27,7 @@ from app.ocorrencia.ocorrencia_service import (
     obter_ocorrencia,
     obter_ocorrencias,
     obter_relatorio,
+    registrar_acesso,
     registrar_ocorrencia,
     registrar_pesquisa,
 )
@@ -244,3 +245,22 @@ def consultar_relatorio() -> tuple[Response, int]:
     )
 
     return jsonify(relatorio), 200
+
+
+@ocorrencia_bp.after_app_request
+def registrar_utilizacao(resposta: Response) -> Response:
+    """Registra utilizações autenticadas bem-sucedidas."""
+
+    if (
+        200 <= resposta.status_code < 300
+        and request.endpoint != "ocorrencia.consultar_relatorio"
+    ):
+        conta = conta_autenticada()
+
+        if conta is not None:
+            registrar_acesso(
+                get_db(),
+                conta,
+            )
+
+    return resposta

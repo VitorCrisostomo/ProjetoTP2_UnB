@@ -243,3 +243,22 @@ def contar_pesquisas(
     ).fetchone()
 
     return int(registro[0])
+
+
+def contar_usuarios_ativos(
+    conexao: sqlite3.Connection,
+    inicio: str,
+    fim: str,
+) -> int:
+    """Contabiliza usuários distintos que utilizaram o sistema."""
+
+    registro = conexao.execute(
+        """
+        SELECT COUNT(DISTINCT conta_id)
+        FROM atividades
+        WHERE substr(criada_em, 1, 10) BETWEEN ? AND ?
+        """,
+        (inicio, fim),
+    ).fetchone()
+
+    return int(registro[0])
