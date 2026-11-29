@@ -20,6 +20,7 @@ from app.ocorrencia.ocorrencia_model import (
     OcorrenciaNaoEncontradaError,
     SemPermissaoOcorrenciaError,
     VotoDuplicadoError,
+    VotoNaoEncontradoError,
 )
 from app.ocorrencia.ocorrencia_service import (
     editar_ocorrencia,
@@ -32,6 +33,7 @@ from app.ocorrencia.ocorrencia_service import (
     registrar_ocorrencia,
     registrar_pesquisa,
     registrar_voto,
+    retirar_voto,
 )
 from app.regiao.regiao_model import RegiaoNaoEncontradaError
 
@@ -292,3 +294,23 @@ def votar_ocorrencia(
         return jsonify({"erro": str(erro)}), 409
 
     return jsonify({"mensagem": "Voto registrado com sucesso."}), 201
+
+
+@ocorrencia_bp.delete("/ocorrencias/<int:ocorrencia_id>/votos")
+def retirar_voto_ocorrencia(
+    ocorrencia_id: int,
+) -> tuple[Response, int]:
+    """Remove o voto da conta autenticada."""
+    conta = conta_autenticada()
+
+    if conta is None:
+        return nao_autenticado()
+
+    try:
+        retirar_voto(get_db(), conta, ocorrencia_id)
+    except OcorrenciaNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
+    except VotoNaoEncontradoError as erro:
+        return jsonify({"erro": str(erro)}), 404
+
+    return jsonify({"mensagem": "Voto removido com sucesso."}), 200

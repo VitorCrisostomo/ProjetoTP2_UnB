@@ -15,6 +15,7 @@ from app.ocorrencia.ocorrencia_model import (
     OcorrenciaNaoEncontradaError,
     SemPermissaoOcorrenciaError,
     VotoDuplicadoError,
+    VotoNaoEncontradoError,
 )
 from app.ocorrencia.ocorrencia_repository import (
     alterar_ocorrencia,
@@ -26,6 +27,7 @@ from app.ocorrencia.ocorrencia_repository import (
     inserir_voto,
     listar_ocorrencias,
     remover_ocorrencia,
+    remover_voto,
 )
 from app.regiao.regiao_model import RegiaoNaoEncontradaError
 from app.regiao.regiao_repository import buscar_regiao_por_id
@@ -381,3 +383,17 @@ def registrar_voto(
 
     if not inserido:
         raise VotoDuplicadoError("Voto já registrado.")
+
+
+def retirar_voto(
+    conexao: sqlite3.Connection,
+    conta: Conta,
+    ocorrencia_id: int,
+) -> None:
+    """Retira um voto anteriormente registrado pela conta."""
+    obter_ocorrencia(conexao, ocorrencia_id)
+
+    removido = remover_voto(conexao, ocorrencia_id, conta.id)
+
+    if not removido:
+        raise VotoNaoEncontradoError("Voto não encontrado.")

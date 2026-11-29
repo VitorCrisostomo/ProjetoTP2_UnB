@@ -310,3 +310,20 @@ def inserir_voto(
     )
     conexao.commit()
     return cursor.rowcount == 1
+
+
+def remover_voto(
+    conexao: sqlite3.Connection,
+    ocorrencia_id: int,
+    conta_id: int,
+) -> bool:
+    """Remove o voto de uma conta em uma ocorrência."""
+    cursor = conexao.execute(
+        """
+        DELETE FROM votos
+        WHERE ocorrencia_id = ? AND conta_id = ?
+        """,
+        (ocorrencia_id, conta_id),
+    )
+    conexao.commit()
+    return cursor.rowcount == 1

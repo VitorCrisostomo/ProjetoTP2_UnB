@@ -32,3 +32,7 @@ class SemPermissaoOcorrenciaError(Exception):
 
 class VotoDuplicadoError(Exception):
     """Indica que a conta já votou na ocorrência."""
+
+
+class VotoNaoEncontradoError(Exception):
+    """Indica que a conta não possui voto na ocorrência."""
