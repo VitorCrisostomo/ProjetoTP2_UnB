@@ -1,0 +1,20 @@
+"""Testes de estatísticas de ocorrências por região."""
+
+from flask.testing import FlaskClient
+
+
+def test_estatisticas_de_regiao_sem_ocorrencias(
+    client: FlaskClient,
+    regiao_df: int,
+) -> None:
+    """HU11: apresenta estatísticas de uma região sem registros."""
+
+    resposta = client.get(f"/ocorrencias/estatisticas?regiao_id={regiao_df}")
+
+    assert resposta.status_code == 200
+
+    assert resposta.get_json() == {
+        "total": 0,
+        "por_tipo": [],
+        "evolucao": [],
+    }
