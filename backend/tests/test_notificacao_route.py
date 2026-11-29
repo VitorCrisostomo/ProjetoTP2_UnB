@@ -9,3 +9,13 @@ def test_consultar_notificacoes_sem_login_retorna_401(client: FlaskClient) -> No
 
     assert resposta.status_code == 401
     assert resposta.get_json() == {"erro": "Não autenticado."}
+
+
+def test_consultar_notificacoes_sem_notificacoes_retorna_lista_vazia(
+    usuario: FlaskClient,
+) -> None:
+    """Caixa C2: quem não recebeu nada vê uma lista vazia."""
+    resposta = usuario.get("/notificacoes")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == []
