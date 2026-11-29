@@ -98,3 +98,22 @@ def test_consultar_notificacoes_ordena_da_mais_recente_para_antiga(
     notificacoes = outro_usuario.get("/notificacoes").get_json()
 
     assert [item["id"] for item in notificacoes] == [2, 1]
+
+
+def test_edicao_invalida_nao_notifica_quem_acompanha(
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+    tipo_buraco: int,
+) -> None:
+    """HU16 C18: só vale aviso quando a alteração de fato aconteceu."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    edicao = usuario.put(
+        f"/ocorrencias/{ocorrencia_do_usuario}",
+        json={"tipo_id": tipo_buraco, "descricao": "   "},
+    )
+    assert edicao.status_code == 400
+
+    assert outro_usuario.get("/notificacoes").get_json() == []
