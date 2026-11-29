@@ -143,3 +143,25 @@ def test_ocorrencia_exibe_total_de_votos(
 
     assert depois.status_code == 200
     assert depois.get_json()["total_votos"] == 1
+
+
+def test_usuario_pode_retirar_voto(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    ocorrencia_criada: int,
+) -> None:
+    caminho = f"/ocorrencias/{ocorrencia_criada}"
+
+    voto = client.post(f"{caminho}/votos")
+
+    assert voto.status_code == 201
+
+    resposta = client.delete(f"{caminho}/votos")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == {"mensagem": "Voto removido com sucesso."}
+
+    ocorrencia = client.get(caminho)
+
+    assert ocorrencia.status_code == 200
+    assert ocorrencia.get_json()["total_votos"] == 0
