@@ -220,10 +220,13 @@ def consultar_relatorio() -> tuple[Response, int]:
         return jsonify({"erro": "Período obrigatório."}), 400
 
     try:
-        date.fromisoformat(inicio)
-        date.fromisoformat(fim)
+        data_inicio = date.fromisoformat(inicio)
+        data_fim = date.fromisoformat(fim)
 
     except ValueError:
         return jsonify({"erro": "Data inválida."}), 400
+
+    if data_inicio > data_fim:
+        return jsonify({"erro": "Período inválido."}), 400
 
     return jsonify({"erro": "Relatório ainda não implementado."}), 501
