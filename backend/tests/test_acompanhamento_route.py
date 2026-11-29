@@ -9,3 +9,11 @@ def test_acompanhar_ocorrencia_sem_login_retorna_401(client: FlaskClient) -> Non
 
     assert resposta.status_code == 401
     assert resposta.get_json() == {"erro": "Não autenticado."}
+
+
+def test_acompanhar_ocorrencia_inexistente_retorna_404(usuario: FlaskClient) -> None:
+    """HU16 C2: a ocorrência acompanhada precisa existir."""
+    resposta = usuario.post("/ocorrencias/999/acompanhamento")
+
+    assert resposta.status_code == 404
+    assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
