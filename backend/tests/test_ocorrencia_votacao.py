@@ -61,3 +61,15 @@ def test_votar_em_ocorrencia_inexistente(
 
     assert resposta.status_code == 404
     assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
+
+
+def test_autor_nao_pode_votar_na_propria_ocorrencia(
+    usuario: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    resposta = usuario.post(f"/ocorrencias/{ocorrencia_criada}/votos")
+
+    assert resposta.status_code == 403
+    assert resposta.get_json() == {
+        "erro": "Não é permitido votar na própria ocorrência."
+    }
