@@ -181,3 +181,25 @@ def test_exclusao_sem_confirmacao_nao_notifica_quem_acompanha(
 
     assert outro_usuario.get("/notificacoes").get_json() == []
     assert len(outro_usuario.get("/acompanhamentos").get_json()) == 1
+
+
+def test_exclusao_pelo_administrador_notifica_quem_acompanha(
+    administrador: FlaskClient,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU13 × HU16: quem exclui não muda o aviso aos seguidores."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    exclusao = administrador.delete(
+        f"/ocorrencias/{ocorrencia_do_usuario}",
+        json={"confirmar": True},
+    )
+    assert exclusao.status_code == 200
+
+    notificacoes = outro_usuario.get("/notificacoes").get_json()
+
+    assert [item["mensagem"] for item in notificacoes] == [
+        f"A ocorrência {ocorrencia_do_usuario} que você acompanha foi excluída."
+    ]
