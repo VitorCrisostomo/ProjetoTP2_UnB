@@ -64,3 +64,17 @@ def test_acompanhar_ocorrencia_de_outro_usuario_retorna_201(
             .fetchone()
         )
     assert acompanhamento is not None
+
+
+def test_acompanhar_duas_vezes_retorna_409(
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU16 C5: cada conta acompanha uma ocorrência no máximo uma vez."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    resposta = outro_usuario.post(caminho)
+
+    assert resposta.status_code == 409
+    assert resposta.get_json() == {"erro": "Ocorrência já acompanhada."}
