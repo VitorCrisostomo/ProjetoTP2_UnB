@@ -7,6 +7,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.conta.conta_model import (
     PAPEIS,
+    USUARIO,
     Conta,
     ContaNaoEncontradaError,
     DadosInvalidosError,
@@ -91,6 +92,8 @@ def cadastrar_conta(
     nome: object,
     email: object,
     senha: object,
+    *,
+    papel: str = USUARIO,
 ) -> Conta:
     """Valida e cadastra uma conta armazenando o hash da senha."""
 
@@ -103,6 +106,7 @@ def cadastrar_conta(
         nome_validado,
         email_validado,
         senha_hash,
+        papel=papel,
     )
 
 

@@ -7,7 +7,7 @@ from typing import Any
 from flask import Flask
 
 from app import db
-from app.conta.conta_cli import definir_papel_command
+from app.conta.conta_cli import criar_moderador_command, definir_papel_command
 from app.conta.conta_route import conta_bp
 from app.ocorrencia.ocorrencia_route import ocorrencia_bp
 from app.regiao.regiao_route import regiao_bp
@@ -28,6 +28,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     app.register_blueprint(regiao_bp)
     app.register_blueprint(tipo_bp)
     app.cli.add_command(definir_papel_command)
+    app.cli.add_command(criar_moderador_command)
 
     @app.get("/health")
     def health() -> dict[str, str]:

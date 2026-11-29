@@ -3,8 +3,13 @@
 import click
 from flask.cli import with_appcontext
 
-from app.conta.conta_model import ContaNaoEncontradaError, DadosInvalidosError
-from app.conta.conta_service import definir_papel
+from app.conta.conta_model import (
+    ADMINISTRADOR,
+    ContaNaoEncontradaError,
+    DadosInvalidosError,
+    EmailJaCadastradoError,
+)
+from app.conta.conta_service import cadastrar_conta, definir_papel
 from app.db import get_db
 
 
@@ -20,3 +25,20 @@ def definir_papel_command(email: str, papel: str) -> None:
         raise click.ClickException(str(erro)) from erro
 
     click.echo("Papel atualizado.")
+
+
+@click.command("criar-moderador")
+@click.option("--nome", required=True)
+@click.option("--email", required=True)
+@with_appcontext
+def criar_moderador_command(nome: str, email: str) -> None:
+    """Cria uma conta com o papel usado pelo backend para moderação."""
+    senha = click.prompt("Senha", hide_input=True, confirmation_prompt=True)
+    try:
+        cadastrar_conta(
+            get_db(), nome.strip(), email.strip(), senha, papel=ADMINISTRADOR
+        )
+    except (DadosInvalidosError, EmailJaCadastradoError) as erro:
+        raise click.ClickException(str(erro)) from erro
+
+    click.echo("Conta de moderação criada.")
