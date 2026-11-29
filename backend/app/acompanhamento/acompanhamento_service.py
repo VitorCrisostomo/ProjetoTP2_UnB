@@ -2,6 +2,7 @@
 
 import sqlite3
 
+from app.acompanhamento.acompanhamento_model import AcompanhamentoDuplicadoError
 from app.acompanhamento.acompanhamento_repository import inserir_acompanhamento
 from app.conta.conta_model import Conta
 from app.ocorrencia.ocorrencia_model import SemPermissaoOcorrenciaError
@@ -22,4 +23,7 @@ def acompanhar_ocorrencia(
             "Não é permitido acompanhar a própria ocorrência."
         )
 
-    inserir_acompanhamento(conexao, ocorrencia_id, conta.id)
+    inserido = inserir_acompanhamento(conexao, ocorrencia_id, conta.id)
+
+    if not inserido:
+        raise AcompanhamentoDuplicadoError("Ocorrência já acompanhada.")

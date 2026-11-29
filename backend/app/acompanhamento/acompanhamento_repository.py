@@ -26,11 +26,16 @@ def inserir_acompanhamento(
     conexao: sqlite3.Connection,
     ocorrencia_id: int,
     conta_id: int,
-) -> None:
-    """Persiste o acompanhamento de uma ocorrência por uma conta."""
+) -> bool:
+    """Persiste o acompanhamento e informa se ele foi inserido."""
 
-    conexao.execute(
-        "INSERT INTO acompanhamentos (ocorrencia_id, conta_id) VALUES (?, ?)",
+    cursor = conexao.execute(
+        """
+        INSERT INTO acompanhamentos (ocorrencia_id, conta_id)
+        VALUES (?, ?)
+        ON CONFLICT (ocorrencia_id, conta_id) DO NOTHING
+        """,
         (ocorrencia_id, conta_id),
     )
     conexao.commit()
+    return cursor.rowcount == 1
