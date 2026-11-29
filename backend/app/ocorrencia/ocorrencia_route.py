@@ -7,7 +7,10 @@ from app.auth import (
     conta_autenticada,
     nao_autenticado,
 )
-from app.conta.conta_model import DadosInvalidosError
+from app.conta.conta_model import (
+    ADMINISTRADOR,
+    DadosInvalidosError,
+)
 from app.db import get_db
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
@@ -204,5 +207,8 @@ def consultar_relatorio() -> tuple[Response, int]:
 
     if conta is None:
         return nao_autenticado()
+
+    if conta.papel != ADMINISTRADOR:
+        return acesso_negado()
 
     return jsonify({"erro": "Relatório ainda não implementado."}), 501
