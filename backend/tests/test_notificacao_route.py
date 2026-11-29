@@ -54,3 +54,25 @@ def test_editar_ocorrencia_notifica_quem_a_acompanha(
     assert notificacoes[0]["mensagem"] == (
         f"A ocorrência {ocorrencia_do_usuario} que você acompanha foi alterada."
     )
+
+
+def test_editar_ocorrencia_nao_notifica_quem_nao_a_acompanha(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+    tipo_buraco: int,
+) -> None:
+    """HU16 C17: nem o autor nem quem não acompanha recebem o aviso."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    edicao = usuario.put(
+        f"/ocorrencias/{ocorrencia_do_usuario}",
+        json={"tipo_id": tipo_buraco, "descricao": "Buraco aumentou"},
+    )
+    assert edicao.status_code == 200
+
+    assert usuario.get("/notificacoes").get_json() == []
+    assert client.get("/notificacoes").get_json() == []
