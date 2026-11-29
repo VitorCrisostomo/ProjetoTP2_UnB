@@ -175,3 +175,14 @@ def test_retirar_voto_sem_login_retorna_401(
 
     assert resposta.status_code == 401
     assert resposta.get_json() == {"erro": "Não autenticado."}
+
+
+def test_retirar_voto_inexistente_retorna_404(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    ocorrencia_criada: int,
+) -> None:
+    resposta = client.delete(f"/ocorrencias/{ocorrencia_criada}/votos")
+
+    assert resposta.status_code == 404
+    assert resposta.get_json() == {"erro": "Voto não encontrado."}
