@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import MapPage from "@/app/mapa/page";
 
@@ -9,11 +9,11 @@ vi.mock("next/script", () => ({
     onError,
   }: {
     src: string;
-    onReady: () => Promise<void>;
+    onReady: () => void;
     onError: () => void;
   }) => (
     <>
-      <button type="button" data-src={src} onClick={() => void onReady()}>
+      <button type="button" data-src={src} onClick={onReady}>
         Simular SDK
       </button>
       <button type="button" onClick={onError}>
@@ -39,7 +39,7 @@ it("orienta a configuração quando a chave está ausente", async () => {
   expect(screen.queryByRole("button", { name: "Simular SDK" })).not.toBeInTheDocument();
 });
 
-it("carrega o SDK e posiciona um marcador com os dados do backend", async () => {
+it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", async () => {
   vi.stubEnv("NEXT_PUBLIC_GOOGLE_MAPS_API_KEY", "chave-de-teste");
   const fetch = vi.fn().mockResolvedValue({
     ok: true,
@@ -53,10 +53,20 @@ it("carrega o SDK e posiciona um marcador com os dados do backend", async () => 
           longitude: -47.9,
           criada_em: "2026-11-29T12:00:00Z",
         },
+        {
+          id: 2,
+          tipo: "Iluminação",
+          latitude: -15.9,
+          longitude: -47.8,
+          criada_em: "2026-11-28T12:00:00Z",
+        },
       ]),
   });
   vi.stubGlobal("fetch", fetch);
-  const Map = vi.fn(function () {});
+  const fitBounds = vi.fn();
+  const Map = vi.fn(function () {
+    return { fitBounds };
+  });
   const open = vi.fn();
   const setContent = vi.fn();
   const addEventListener = vi.fn<(event: string, listener: () => void) => void>();
@@ -71,7 +81,7 @@ it("carrega o SDK e posiciona um marcador com os dados do backend", async () => 
             ? {
                 Map,
                 InfoWindow: function () {
-                  return { open, setContent };
+                  return { open, setContent, close: vi.fn() };
                 },
               }
             : { AdvancedMarkerElement },
@@ -100,6 +110,11 @@ it("carrega o SDK e posiciona um marcador com os dados do backend", async () => 
       gmpClickable: true,
     }),
   );
+  expect(AdvancedMarkerElement).toHaveBeenCalledTimes(2);
+  expect(fitBounds).toHaveBeenCalledWith(
+    { north: -15.8, south: -15.9, east: -47.8, west: -47.9 },
+    48,
+  );
   addEventListener.mock.calls[0][1]();
   expect(setContent.mock.calls[0][0]).toHaveTextContent("Piso danificado");
   expect(open).toHaveBeenCalledOnce();
@@ -113,8 +128,26 @@ it("informa falha no carregamento do SDK", async () => {
     vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve([]) }),
   );
   render(await MapPage());
+  expect(screen.getByText("Nenhuma ocorrência registrada até agora.")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Simular falha" }));
   expect(screen.getByRole("alert")).toHaveTextContent(
     "Não foi possível carregar o Google Maps.",
   );
+});
+
+it("informa falhas de autenticação do Google e de consulta ao backend", async () => {
+  vi.stubEnv("NEXT_PUBLIC_GOOGLE_MAPS_API_KEY", "chave-de-teste");
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
+  const previous = vi.fn();
+  vi.stubGlobal("gm_authFailure", previous);
+  const host = window as Window & { gm_authFailure: () => void };
+  const { unmount } = render(await MapPage());
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Não foi possível carregar as ocorrências do mapa.",
+  );
+  act(() => host.gm_authFailure());
+  expect(previous).toHaveBeenCalledOnce();
+  expect(screen.getByText("Não foi possível carregar o Google Maps.")).toBeVisible();
+  unmount();
+  expect(host.gm_authFailure).toBe(previous);
 });
