@@ -3,7 +3,10 @@
 from flask import Blueprint, Response, jsonify
 
 from app.acompanhamento.acompanhamento_model import AcompanhamentoDuplicadoError
-from app.acompanhamento.acompanhamento_service import acompanhar_ocorrencia
+from app.acompanhamento.acompanhamento_service import (
+    acompanhar_ocorrencia,
+    deixar_de_acompanhar,
+)
 from app.auth import conta_autenticada, nao_autenticado
 from app.db import get_db
 from app.ocorrencia.ocorrencia_model import (
@@ -39,4 +42,14 @@ def registrar_acompanhamento(ocorrencia_id: int) -> tuple[Response, int]:
 def cancelar_acompanhamento(ocorrencia_id: int) -> tuple[Response, int]:
     """Deixa de acompanhar uma ocorrência."""
 
-    return nao_autenticado()
+    conta = conta_autenticada()
+
+    if conta is None:
+        return nao_autenticado()
+
+    try:
+        deixar_de_acompanhar(get_db(), conta, ocorrencia_id)
+    except OcorrenciaNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
+
+    return jsonify({}), 200

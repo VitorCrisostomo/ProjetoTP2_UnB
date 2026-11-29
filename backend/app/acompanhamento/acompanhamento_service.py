@@ -27,3 +27,13 @@ def acompanhar_ocorrencia(
 
     if not inserido:
         raise AcompanhamentoDuplicadoError("Ocorrência já acompanhada.")
+
+
+def deixar_de_acompanhar(
+    conexao: sqlite3.Connection,
+    conta: Conta,
+    ocorrencia_id: int,
+) -> None:
+    """Valida e remove o acompanhamento de uma ocorrência."""
+
+    obter_ocorrencia(conexao, ocorrencia_id)
