@@ -19,6 +19,7 @@ from app.ocorrencia.ocorrencia_model import (
     Ocorrencia,
     OcorrenciaNaoEncontradaError,
     SemPermissaoOcorrenciaError,
+    VotoDuplicadoError,
 )
 from app.ocorrencia.ocorrencia_service import (
     editar_ocorrencia,
@@ -286,5 +287,7 @@ def votar_ocorrencia(
         return jsonify({"erro": str(erro)}), 404
     except SemPermissaoOcorrenciaError as erro:
         return jsonify({"erro": str(erro)}), 403
+    except VotoDuplicadoError as erro:
+        return jsonify({"erro": str(erro)}), 409
 
     return jsonify({"mensagem": "Voto registrado com sucesso."}), 201

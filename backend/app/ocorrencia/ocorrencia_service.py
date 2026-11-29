@@ -14,6 +14,7 @@ from app.ocorrencia.ocorrencia_model import (
     Ocorrencia,
     OcorrenciaNaoEncontradaError,
     SemPermissaoOcorrenciaError,
+    VotoDuplicadoError,
 )
 from app.ocorrencia.ocorrencia_repository import (
     alterar_ocorrencia,
@@ -376,4 +377,7 @@ def registrar_voto(
             "Não é permitido votar na própria ocorrência."
         )
 
-    inserir_voto(conexao, ocorrencia_id, conta.id)
+    inserido = inserir_voto(conexao, ocorrencia_id, conta.id)
+
+    if not inserido:
+        raise VotoDuplicadoError("Voto já registrado.")

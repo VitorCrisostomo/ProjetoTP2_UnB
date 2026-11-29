@@ -27,3 +27,7 @@ class OcorrenciaNaoEncontradaError(Exception):
 
 class SemPermissaoOcorrenciaError(Exception):
     """Indica que a conta não pode gerenciar a ocorrência."""
+
+
+class VotoDuplicadoError(Exception):
+    """Indica que a conta já votou na ocorrência."""

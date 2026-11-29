@@ -286,13 +286,16 @@ def inserir_voto(
     conexao: sqlite3.Connection,
     ocorrencia_id: int,
     conta_id: int,
-) -> None:
-    """Persiste o voto de uma conta em uma ocorrência."""
-    conexao.execute(
+) -> bool:
+    """Persiste o voto e informa se foi inserido."""
+    cursor = conexao.execute(
         """
         INSERT INTO votos (ocorrencia_id, conta_id)
         VALUES (?, ?)
+        ON CONFLICT (ocorrencia_id, conta_id)
+        DO NOTHING
         """,
         (ocorrencia_id, conta_id),
     )
     conexao.commit()
+    return cursor.rowcount == 1
