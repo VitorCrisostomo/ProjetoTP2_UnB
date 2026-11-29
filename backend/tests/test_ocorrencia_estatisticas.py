@@ -40,3 +40,14 @@ def test_estatisticas_com_regiao_invalida_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Região inválida."}
+
+
+def test_estatisticas_de_regiao_inexistente_retorna_404(
+    client: FlaskClient,
+) -> None:
+    """HU11: impede consultar estatísticas de uma região inexistente."""
+
+    resposta = client.get("/ocorrencias/estatisticas?regiao_id=9999")
+
+    assert resposta.status_code == 404
+    assert resposta.get_json() == {"erro": "Região inexistente."}
