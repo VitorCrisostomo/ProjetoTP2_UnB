@@ -155,3 +155,19 @@ def test_consultar_acompanhamentos_sem_login_retorna_401(client: FlaskClient) ->
 
     assert resposta.status_code == 401
     assert resposta.get_json() == {"erro": "Não autenticado."}
+
+
+def test_consultar_acompanhamentos_lista_as_ocorrencias_acompanhadas(
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU16 C12: a lista traz os dados das ocorrências acompanhadas."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    resposta = outro_usuario.get("/acompanhamentos")
+
+    detalhe = usuario.get(f"/ocorrencias/{ocorrencia_do_usuario}").get_json()
+    assert resposta.status_code == 200
+    assert resposta.get_json() == [detalhe]
