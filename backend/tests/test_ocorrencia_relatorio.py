@@ -316,3 +316,36 @@ def test_relatorio_contabiliza_pesquisas_realizadas(
 
     assert antigo.status_code == 200
     assert antigo.get_json()["total_pesquisas"] == 0
+
+
+def test_relatorio_contabiliza_usuarios_ativos_sem_duplicacao(
+    app: Flask,
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+) -> None:
+    """HU17: contabiliza usuários distintos que utilizaram o sistema."""
+
+    with app.app_context():
+        conexao = get_db()
+        conexao.execute("DELETE FROM atividades")
+        conexao.commit()
+
+    inicio = datetime.now(UTC).date().isoformat()
+
+    assert usuario.get("/conta").status_code == 200
+    assert usuario.get("/conta").status_code == 200
+
+    assert client.get("/conta").status_code == 200
+
+    anonimo = app.test_client()
+
+    assert anonimo.get("/ocorrencias").status_code == 200
+
+    fim = datetime.now(UTC).date().isoformat()
+
+    resposta = administrador.get(f"/ocorrencias/relatorio?inicio={inicio}&fim={fim}")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json()["total_usuarios"] == 2
