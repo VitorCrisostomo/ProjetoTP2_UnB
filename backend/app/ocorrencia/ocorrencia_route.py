@@ -279,4 +279,9 @@ def votar_ocorrencia(
     if conta.restrita:
         return jsonify({"erro": "Conta restrita."}), 403
 
+    try:
+        obter_ocorrencia(get_db(), ocorrencia_id)
+    except OcorrenciaNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
+
     return jsonify({"erro": "Não implementado."}), 501
