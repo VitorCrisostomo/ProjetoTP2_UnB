@@ -19,3 +19,38 @@ def test_consultar_notificacoes_sem_notificacoes_retorna_lista_vazia(
 
     assert resposta.status_code == 200
     assert resposta.get_json() == []
+
+
+def test_editar_ocorrencia_notifica_quem_a_acompanha(
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+    tipo_buraco: int,
+) -> None:
+    """HU16 C16: seguidores são avisados quando a ocorrência é editada."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    edicao = usuario.put(
+        f"/ocorrencias/{ocorrencia_do_usuario}",
+        json={"tipo_id": tipo_buraco, "descricao": "Buraco aumentou"},
+    )
+    assert edicao.status_code == 200
+
+    resposta = outro_usuario.get("/notificacoes")
+
+    assert resposta.status_code == 200
+    notificacoes = resposta.get_json()
+    assert len(notificacoes) == 1
+    assert set(notificacoes[0]) == {
+        "id",
+        "tipo",
+        "ocorrencia_id",
+        "mensagem",
+        "criada_em",
+    }
+    assert notificacoes[0]["tipo"] == "acompanhamento"
+    assert notificacoes[0]["ocorrencia_id"] == ocorrencia_do_usuario
+    assert notificacoes[0]["mensagem"] == (
+        f"A ocorrência {ocorrencia_do_usuario} que você acompanha foi alterada."
+    )
