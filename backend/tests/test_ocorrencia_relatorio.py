@@ -138,3 +138,73 @@ def test_relatorio_contabiliza_ocorrencias_do_periodo(
 
     assert resposta.status_code == 200
     assert resposta.get_json()["total_ocorrencias"] == 2
+
+
+def test_relatorio_apresenta_distribuicao_por_tipo(
+    app: Flask,
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU17: apresenta a distribuição por tipo no período."""
+
+    cadastro_tipo = administrador.post(
+        "/tipos",
+        json={"nome": "Alagamento"},
+    )
+
+    assert cadastro_tipo.status_code == 201
+
+    tipo_alagamento = cadastro_tipo.get_json()["id"]
+
+    registros: list[tuple[str, int]] = []
+
+    for tipo_id, data in (
+        (tipo_buraco, "2026-01-10T10:00:00+00:00"),
+        (tipo_buraco, "2026-02-10T10:00:00+00:00"),
+        (tipo_alagamento, "2026-03-10T10:00:00+00:00"),
+        (tipo_alagamento, "2025-03-10T10:00:00+00:00"),
+    ):
+        cadastro = usuario.post(
+            "/ocorrencias",
+            json={
+                "tipo_id": tipo_id,
+                "descricao": "Ocorrência registrada",
+                "latitude": -15.79,
+                "longitude": -47.88,
+            },
+        )
+
+        assert cadastro.status_code == 201
+
+        registros.append((data, int(cadastro.get_json()["id"])))
+
+    with app.app_context():
+        conexao = get_db()
+
+        conexao.executemany(
+            "UPDATE ocorrencias SET criada_em = ? WHERE id = ?",
+            registros,
+        )
+
+        conexao.commit()
+
+    resposta = administrador.get(
+        "/ocorrencias/relatorio?inicio=2026-01-01&fim=2026-12-31"
+    )
+
+    assert resposta.status_code == 200
+
+    assert resposta.get_json()["por_tipo"] == [
+        {
+            "tipo_id": tipo_buraco,
+            "tipo": "Buraco",
+            "total": 2,
+        },
+        {
+            "tipo_id": tipo_alagamento,
+            "tipo": "Alagamento",
+            "total": 1,
+        },
+    ]
