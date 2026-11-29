@@ -98,3 +98,11 @@ def test_conta_restrita_pode_acompanhar_ocorrencia(
     resposta = outro_usuario.post(caminho)
 
     assert resposta.status_code == 201
+
+
+def test_cancelar_acompanhamento_sem_login_retorna_401(client: FlaskClient) -> None:
+    """HU16 C7: usuário não autenticado não cancela acompanhamentos."""
+    resposta = client.delete("/ocorrencias/1/acompanhamento")
+
+    assert resposta.status_code == 401
+    assert resposta.get_json() == {"erro": "Não autenticado."}
