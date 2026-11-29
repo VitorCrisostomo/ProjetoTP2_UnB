@@ -88,13 +88,26 @@ Encerre com Ctrl+C. Para escolher outra porta:
 npm run dev -- --port 3001
 ```
 
-A página inicial lista ocorrências públicas consultando `GET /ocorrencias` no
+A rota `/ocorrencias` lista ocorrências públicas consultando `GET /ocorrencias` no
 Flask. Inicie o backend antes de abrir o frontend. O endereço padrão é
 `http://127.0.0.1:5000`. Defina `BACKEND_URL` no ambiente do processo Next.js
 para utilizar outro endereço. Na lista, selecione um ou mais tipos e informe
 uma data inicial, final ou ambas. O período inclui os dias informados no
 horário de Brasília. Os filtros atuam sobre os registros carregados na página.
-Cadastro, login, detalhes na lista, estatísticas e notificações ainda serão implementados.
+Detalhes na lista, estatísticas e notificações ainda serão implementados.
+
+## Cadastro e sessão
+
+A raiz redireciona para `/mapa`. Use **Entrar** para acessar `/login` ou criar uma
+conta em `/cadastro`. Depois de autenticar, o frontend abre `/mapa`. O acesso de
+moderação fica no rodapé do formulário de login e exige o papel autorizado
+pelo Flask. Atualmente, o Flask atribui essas permissões ao papel `administrador`.
+
+Para testar cadastro e login localmente, inicie o backend normal com
+`TP2_SECRET_KEY` definida e mantenha o mesmo valor entre reinícios para que os
+cookies emitidos continuem válidos. O Next.js guarda o cookie de sessão do Flask
+com `HttpOnly` e consulta `GET /conta` para restaurar a sessão. O Flask define
+a validade da sessão.
 
 ## Google Maps
 
