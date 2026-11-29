@@ -12,3 +12,14 @@ def test_relatorio_sem_autenticacao_retorna_401(
 
     assert resposta.status_code == 401
     assert resposta.get_json() == {"erro": "Não autenticado."}
+
+
+def test_relatorio_solicitado_por_usuario_retorna_403(
+    usuario: FlaskClient,
+) -> None:
+    """HU17: restringe relatórios aos administradores."""
+
+    resposta = usuario.get("/ocorrencias/relatorio?inicio=2026-01-01&fim=2026-12-31")
+
+    assert resposta.status_code == 403
+    assert resposta.get_json() == {"erro": "Sem permissão."}
