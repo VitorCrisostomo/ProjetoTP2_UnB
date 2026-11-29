@@ -109,6 +109,12 @@ cookies emitidos continuem válidos. O Next.js guarda o cookie de sessão do Fla
 com `HttpOnly` e consulta `GET /conta` para restaurar a sessão. O Flask define
 a validade da sessão.
 
+Se o Flask retornar `500` com credenciais válidas, confirme que
+`TP2_SECRET_KEY` foi definida no terminal que iniciou o Flask. A demonstração
+em `demo/visualizar.py` gera uma chave temporária quando a variável está vazia.
+Nesse caso, as sessões da demonstração expiram ao reiniciar o script.
+Cadastre uma conta no mesmo backend apontado por `BACKEND_URL`.
+
 ## Google Maps
 
 Crie `frontend/.env.local`. Use `.env.example` como referência e preencha
