@@ -1,4 +1,5 @@
-type Occurrence = {
+/** Dados necessários para apresentar uma ocorrência na lista. */
+export type Occurrence = {
   id: number;
   tipo: string;
   latitude: number;
