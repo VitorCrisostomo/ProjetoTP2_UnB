@@ -106,3 +106,18 @@ def test_usuario_pode_votar_em_ocorrencia(
         )
 
         assert voto is not None
+
+
+def test_usuario_nao_pode_votar_duas_vezes(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    ocorrencia_criada: int,
+) -> None:
+    primeira_resposta = client.post(f"/ocorrencias/{ocorrencia_criada}/votos")
+
+    assert primeira_resposta.status_code == 201
+
+    segunda_resposta = client.post(f"/ocorrencias/{ocorrencia_criada}/votos")
+
+    assert segunda_resposta.status_code == 409
+    assert segunda_resposta.get_json() == {"erro": "Voto já registrado."}
