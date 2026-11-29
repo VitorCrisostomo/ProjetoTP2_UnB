@@ -58,3 +58,15 @@ def cancelar_acompanhamento(ocorrencia_id: int) -> tuple[Response, int]:
         return jsonify({"erro": str(erro)}), 404
 
     return jsonify({"mensagem": "Acompanhamento removido com sucesso."}), 200
+
+
+@acompanhamento_bp.get("/acompanhamentos")
+def consultar_acompanhamentos() -> tuple[Response, int]:
+    """Lista as ocorrências acompanhadas pela conta autenticada."""
+
+    conta = conta_autenticada()
+
+    if conta is None:
+        return nao_autenticado()
+
+    return jsonify([]), 200
