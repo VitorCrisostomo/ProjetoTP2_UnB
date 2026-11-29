@@ -25,7 +25,13 @@ def test_criar_moderador_recusa_email_existente(
     app: Flask, client: FlaskClient, conta_logada: dict[str, str]
 ) -> None:
     resultado = app.test_cli_runner().invoke(
-        args=["criar-moderador", "--nome", "Moderação", "--email", conta_logada["email"]],
+        args=[
+            "criar-moderador",
+            "--nome",
+            "Moderação",
+            "--email",
+            conta_logada["email"],
+        ],
         input="Senha123\nSenha123\n",
     )
     assert resultado.exit_code != 0
