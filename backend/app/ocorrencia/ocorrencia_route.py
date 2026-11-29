@@ -276,4 +276,7 @@ def votar_ocorrencia(
     if conta is None:
         return nao_autenticado()
 
+    if conta.restrita:
+        return jsonify({"erro": "Conta restrita."}), 403
+
     return jsonify({"erro": "Não implementado."}), 501
