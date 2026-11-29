@@ -28,8 +28,8 @@ def definir_papel_command(email: str, papel: str) -> None:
 
 
 @click.command("criar-moderador")
-@click.option("--nome", required=True)
-@click.option("--email", required=True)
+@click.option("--nome", prompt="Nome", required=True)
+@click.option("--email", prompt="E-mail", required=True)
 @with_appcontext
 def criar_moderador_command(nome: str, email: str) -> None:
     """Cria uma conta com o papel usado pelo backend para moderação."""
