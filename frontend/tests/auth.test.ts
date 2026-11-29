@@ -1,17 +1,19 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { login, register } from "@/features/conta/auth-actions";
+import { login, logout, register } from "@/features/conta/auth-actions";
 import { readSession } from "@/features/conta/session";
 
-const { fetchMock, getCookie, setCookie, redirect } = vi.hoisted(() => ({
+const { fetchMock, getCookie, setCookie, deleteCookie, redirect } = vi.hoisted(() => ({
   fetchMock: vi.fn<typeof fetch>(),
   getCookie: vi.fn(),
   setCookie: vi.fn(),
+  deleteCookie: vi.fn(),
   redirect: vi.fn((path: string) => {
     throw new Error(path);
   }),
 }));
 vi.mock("next/headers", () => ({
-  cookies: () => Promise.resolve({ get: getCookie, set: setCookie }),
+  cookies: () =>
+    Promise.resolve({ get: getCookie, set: setCookie, delete: deleteCookie }),
 }));
 vi.mock("next/navigation", () => ({ redirect }));
 
@@ -48,8 +50,15 @@ it("mantém o cookie da sessão e redireciona para o mapa após o login", async 
       httpOnly: true,
       sameSite: "lax",
       path: "/",
+      maxAge: 900,
     }),
   );
+});
+
+it("encerra a sessão local e volta ao login", async () => {
+  await expect(logout()).rejects.toThrow("/login");
+  expect(deleteCookie).toHaveBeenCalledWith("session");
+  expect(fetchMock).not.toHaveBeenCalled();
 });
 
 it("exige um papel autorizado para entrar pelo acesso de moderação", async () => {

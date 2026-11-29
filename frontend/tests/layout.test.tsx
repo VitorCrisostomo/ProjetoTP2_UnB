@@ -14,6 +14,7 @@ it("define o idioma e apresenta acesso para visitantes", async () => {
   expect(document.documentElement.lang).toBe("pt-BR");
   expect(document.body.textContent).toContain("Conteúdo de teste");
   expect(document.querySelector('a[href="/login"]')?.textContent).toBe("Entrar");
+  expect(document.querySelector("button")).toBeNull();
 });
 
 it("mostra o nome da conta restaurada", async () => {
@@ -26,4 +27,6 @@ it("mostra o nome da conta restaurada", async () => {
   const html = renderToStaticMarkup(await RootLayout({ children: null }));
   expect(html).toContain("Ana");
   expect(html).not.toContain('href="/login"');
+  const document = new DOMParser().parseFromString(html, "text/html");
+  expect(document.querySelector("form button")?.textContent).toBe("Sair");
 });
