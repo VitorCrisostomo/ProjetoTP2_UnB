@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { readSession } from "@/features/conta/session";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -7,10 +9,19 @@ export const metadata: Metadata = {
   description: "Projeto de Técnicas de Programação 2 da Universidade de Brasília.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default async function RootLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
+  const account = await readSession();
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body>
+        <header className="site-header">
+          <Link href="/mapa">TP2 UnB</Link>
+          {account ? <span>{account.nome}</span> : <Link href="/login">Entrar</Link>}
+        </header>
+        {children}
+      </body>
     </html>
   );
 }

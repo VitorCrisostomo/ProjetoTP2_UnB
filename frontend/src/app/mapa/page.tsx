@@ -11,7 +11,7 @@ export default async function MapPage() {
       <div className="page-heading">
         <p className="eyebrow">Técnicas de Programação 2 · UnB</p>
         <h1>Mapa de ocorrências</h1>
-        <Link href="/" className="occurrence-view-link" prefetch={false}>
+        <Link href="/ocorrencias" className="occurrence-view-link" prefetch={false}>
           Lista
         </Link>
       </div>
