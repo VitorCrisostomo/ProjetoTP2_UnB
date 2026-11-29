@@ -116,3 +116,16 @@ def test_cancelar_acompanhamento_de_ocorrencia_inexistente_retorna_404(
 
     assert resposta.status_code == 404
     assert resposta.get_json() == {"erro": "Ocorrência inexistente."}
+
+
+def test_cancelar_acompanhamento_inexistente_retorna_404(
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU16 C9: só é possível deixar de acompanhar o que se acompanha."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+
+    resposta = outro_usuario.delete(caminho)
+
+    assert resposta.status_code == 404
+    assert resposta.get_json() == {"erro": "Acompanhamento não encontrado."}
