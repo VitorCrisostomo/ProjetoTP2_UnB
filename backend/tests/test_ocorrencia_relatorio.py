@@ -1,6 +1,9 @@
 """Testes de relatórios administrativos."""
 
+from flask import Flask
 from flask.testing import FlaskClient
+
+from app.db import get_db
 
 
 def test_relatorio_sem_autenticacao_retorna_401(
@@ -82,3 +85,56 @@ def test_relatorio_de_periodo_sem_registros(
         "por_tipo": [],
         "por_regiao": [],
     }
+
+
+def test_relatorio_contabiliza_ocorrencias_do_periodo(
+    app: Flask,
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU17: contabiliza somente ocorrências do período."""
+
+    datas = (
+        "2026-01-01T00:00:00+00:00",
+        "2026-12-31T23:59:59+00:00",
+        "2025-12-31T23:59:59+00:00",
+        "2027-01-01T00:00:00+00:00",
+    )
+
+    registros: list[tuple[str, int]] = []
+
+    for data in datas:
+        cadastro = usuario.post(
+            "/ocorrencias",
+            json={
+                "tipo_id": tipo_buraco,
+                "descricao": "Ocorrência registrada",
+                "latitude": -15.79,
+                "longitude": -47.88,
+            },
+        )
+
+        assert cadastro.status_code == 201
+
+        ocorrencia_id = int(cadastro.get_json()["id"])
+
+        registros.append((data, ocorrencia_id))
+
+    with app.app_context():
+        conexao = get_db()
+
+        conexao.executemany(
+            "UPDATE ocorrencias SET criada_em = ? WHERE id = ?",
+            registros,
+        )
+
+        conexao.commit()
+
+    resposta = administrador.get(
+        "/ocorrencias/relatorio?inicio=2026-01-01&fim=2026-12-31"
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.get_json()["total_ocorrencias"] == 2
