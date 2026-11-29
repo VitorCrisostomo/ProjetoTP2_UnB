@@ -1,8 +1,8 @@
 """Endpoints de acompanhamento de ocorrências."""
 
-from flask import Blueprint, Response
+from flask import Blueprint, Response, jsonify
 
-from app.auth import nao_autenticado
+from app.auth import conta_autenticada, nao_autenticado
 
 acompanhamento_bp = Blueprint("acompanhamento", __name__)
 
@@ -11,4 +11,9 @@ acompanhamento_bp = Blueprint("acompanhamento", __name__)
 def registrar_acompanhamento(ocorrencia_id: int) -> tuple[Response, int]:
     """Passa a acompanhar uma ocorrência registrada por outro usuário."""
 
-    return nao_autenticado()
+    conta = conta_autenticada()
+
+    if conta is None:
+        return nao_autenticado()
+
+    return jsonify({"erro": "Ocorrência inexistente."}), 404
