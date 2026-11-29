@@ -248,15 +248,22 @@ def obter_estatisticas(
 
 
 def obter_relatorio(
+    conexao: sqlite3.Connection,
     inicio: date,
     fim: date,
 ) -> dict[str, object]:
     """Apresenta o relatório administrativo do período."""
 
+    ocorrencias = [
+        ocorrencia
+        for ocorrencia in listar_ocorrencias(conexao)
+        if inicio <= datetime.fromisoformat(ocorrencia.criada_em).date() <= fim
+    ]
+
     return {
         "inicio": inicio.isoformat(),
         "fim": fim.isoformat(),
-        "total_ocorrencias": 0,
+        "total_ocorrencias": len(ocorrencias),
         "total_usuarios": 0,
         "total_pesquisas": 0,
         "por_tipo": [],

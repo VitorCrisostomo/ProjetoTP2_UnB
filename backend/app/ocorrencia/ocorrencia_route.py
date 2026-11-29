@@ -231,6 +231,7 @@ def consultar_relatorio() -> tuple[Response, int]:
         return jsonify({"erro": "Período inválido."}), 400
 
     relatorio = obter_relatorio(
+        get_db(),
         data_inicio,
         data_fim,
     )
