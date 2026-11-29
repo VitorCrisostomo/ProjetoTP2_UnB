@@ -207,8 +207,17 @@ def obter_estatisticas(
     if regiao is None:
         raise RegiaoNaoEncontradaError("Região inexistente.")
 
+    ocorrencias = [
+        ocorrencia
+        for ocorrencia in listar_ocorrencias(conexao)
+        if (
+            regiao.lat_min <= ocorrencia.latitude <= regiao.lat_max
+            and regiao.lon_min <= ocorrencia.longitude <= regiao.lon_max
+        )
+    ]
+
     return {
-        "total": 0,
+        "total": len(ocorrencias),
         "por_tipo": [],
         "evolucao": [],
     }
