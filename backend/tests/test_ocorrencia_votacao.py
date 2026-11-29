@@ -165,3 +165,13 @@ def test_usuario_pode_retirar_voto(
 
     assert ocorrencia.status_code == 200
     assert ocorrencia.get_json()["total_votos"] == 0
+
+
+def test_retirar_voto_sem_login_retorna_401(
+    client: FlaskClient,
+    ocorrencia_criada: int,
+) -> None:
+    resposta = client.delete(f"/ocorrencias/{ocorrencia_criada}/votos")
+
+    assert resposta.status_code == 401
+    assert resposta.get_json() == {"erro": "Não autenticado."}
