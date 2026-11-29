@@ -2,7 +2,13 @@
 
 from flask import Blueprint, Response, jsonify
 
+from app.acompanhamento.acompanhamento_service import acompanhar_ocorrencia
 from app.auth import conta_autenticada, nao_autenticado
+from app.db import get_db
+from app.ocorrencia.ocorrencia_model import (
+    OcorrenciaNaoEncontradaError,
+    SemPermissaoOcorrenciaError,
+)
 
 acompanhamento_bp = Blueprint("acompanhamento", __name__)
 
@@ -16,4 +22,11 @@ def registrar_acompanhamento(ocorrencia_id: int) -> tuple[Response, int]:
     if conta is None:
         return nao_autenticado()
 
-    return jsonify({"erro": "Ocorrência inexistente."}), 404
+    try:
+        acompanhar_ocorrencia(get_db(), conta, ocorrencia_id)
+    except OcorrenciaNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
+    except SemPermissaoOcorrenciaError as erro:
+        return jsonify({"erro": str(erro)}), 403
+
+    return jsonify({}), 201

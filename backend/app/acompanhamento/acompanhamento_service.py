@@ -1,0 +1,22 @@
+"""Regras de negócio do acompanhamento de ocorrências."""
+
+import sqlite3
+
+from app.conta.conta_model import Conta
+from app.ocorrencia.ocorrencia_model import SemPermissaoOcorrenciaError
+from app.ocorrencia.ocorrencia_service import obter_ocorrencia
+
+
+def acompanhar_ocorrencia(
+    conexao: sqlite3.Connection,
+    conta: Conta,
+    ocorrencia_id: int,
+) -> None:
+    """Valida e registra o acompanhamento de uma ocorrência."""
+
+    ocorrencia = obter_ocorrencia(conexao, ocorrencia_id)
+
+    if ocorrencia.autor_id == conta.id:
+        raise SemPermissaoOcorrenciaError(
+            "Não é permitido acompanhar a própria ocorrência."
+        )
