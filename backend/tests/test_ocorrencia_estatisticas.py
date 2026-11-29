@@ -78,3 +78,55 @@ def test_estatisticas_apresentam_total_de_ocorrencias(
 
     assert resposta.status_code == 200
     assert resposta.get_json()["total"] == 2
+
+
+def test_estatisticas_consideram_apenas_regiao_selecionada(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU11: desconsidera ocorrências fora da região selecionada."""
+
+    outra_regiao = administrador.post(
+        "/regioes",
+        json={
+            "nome": "Outra região",
+            "lat_min": -14.9,
+            "lat_max": -14.4,
+            "lon_min": -47.2,
+            "lon_max": -46.7,
+        },
+    )
+
+    assert outra_regiao.status_code == 201
+
+    dentro = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Ocorrência dentro da região",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert dentro.status_code == 201
+
+    fora = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Ocorrência em outra região",
+            "latitude": -14.7,
+            "longitude": -47.0,
+        },
+    )
+
+    assert fora.status_code == 201
+
+    resposta = client.get(f"/ocorrencias/estatisticas?regiao_id={regiao_df}")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json()["total"] == 1
