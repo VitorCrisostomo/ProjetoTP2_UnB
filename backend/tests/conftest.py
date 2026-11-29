@@ -158,3 +158,17 @@ def ocorrencia_do_usuario(
     assert resposta.status_code == 201
 
     return int(resposta.get_json()["id"])
+
+
+@pytest.fixture
+def outro_usuario(app: Flask) -> FlaskClient:
+    """Cliente autenticado como um segundo usuário comum."""
+    cliente = app.test_client()
+    dados = {"nome": "Outro Usuario", "email": "outro@teste.com", "senha": "Senha123"}
+    assert cliente.post("/contas", json=dados).status_code == 201
+    resposta = cliente.post(
+        "/login",
+        json={"email": dados["email"], "senha": dados["senha"]},
+    )
+    assert resposta.status_code == 200
+    return cliente

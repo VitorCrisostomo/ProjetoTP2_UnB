@@ -1,6 +1,9 @@
 """Testes dos endpoints de acompanhamento de ocorrências (HU16)."""
 
+from flask import Flask
 from flask.testing import FlaskClient
+
+from app.db import get_db
 
 
 def test_acompanhar_ocorrencia_sem_login_retorna_401(client: FlaskClient) -> None:
@@ -32,3 +35,32 @@ def test_acompanhar_a_propria_ocorrencia_retorna_403(
     assert resposta.get_json() == {
         "erro": "Não é permitido acompanhar a própria ocorrência."
     }
+
+
+def test_acompanhar_ocorrencia_de_outro_usuario_retorna_201(
+    app: Flask,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU16 C4: outro usuário passa a acompanhar a ocorrência."""
+    conta_id = outro_usuario.get("/conta").get_json()["id"]
+
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+
+    resposta = outro_usuario.post(caminho)
+
+    assert resposta.status_code == 201
+    assert resposta.get_json() == {"mensagem": "Ocorrência acompanhada com sucesso."}
+    with app.app_context():
+        acompanhamento = (
+            get_db()
+            .execute(
+                """
+                SELECT 1 FROM acompanhamentos
+                WHERE ocorrencia_id = ? AND conta_id = ?
+                """,
+                (ocorrencia_do_usuario, conta_id),
+            )
+            .fetchone()
+        )
+    assert acompanhamento is not None
