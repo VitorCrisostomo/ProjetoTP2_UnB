@@ -1,8 +1,15 @@
 :root {
-  color-scheme: light;
-  color: #173047;
-  background: #f4f7f8;
-  font-family: Arial, Helvetica, sans-serif;
+  color-scheme: dark;
+  --canvas: #17171b;
+  --surface: #202025;
+  --control: #292930;
+  --border: #35353e;
+  --text: #f0eff4;
+  --muted: #b6b3c2;
+  --accent: #c4b5fd;
+  color: var(--text);
+  background: var(--canvas);
+  font-family: system-ui, "Segoe UI", sans-serif;
 }
 * {
   box-sizing: border-box;
@@ -19,6 +26,7 @@ h1 {
   font-size: clamp(2rem, 6vw, 3.25rem);
   line-height: 1.1;
   margin: 0;
+  letter-spacing: -0.04em;
 }
 p {
   line-height: 1.6;
@@ -31,7 +39,7 @@ p {
   margin-bottom: 2rem;
 }
 .page-heading .eyebrow {
-  color: #456274;
+  color: var(--muted);
   margin: 0 0 0.75rem;
 }
 .occurrence-list {
@@ -43,8 +51,8 @@ p {
 }
 .occurrence-card,
 .state-message {
-  background: #fff;
-  border: 1px solid #d9e4e8;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.5rem;
 }
@@ -53,11 +61,11 @@ p {
   margin: 0 0 0.5rem;
 }
 .occurrence-card p {
-  color: #456274;
+  color: var(--muted);
   margin: 0 0 0.5rem;
 }
 .occurrence-card time {
-  color: #456274;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 .occurrence-filters {
@@ -66,8 +74,8 @@ p {
   gap: 0.75rem 1.25rem;
   margin-bottom: 1.5rem;
   padding: 1rem;
-  background: #fff;
-  border: 1px solid #d9e4e8;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
 }
 
@@ -91,34 +99,64 @@ p {
   align-items: center;
   gap: 0.4rem;
   min-height: 2.25rem;
+  color: var(--muted);
 }
 
 .occurrence-filters input,
 .occurrence-filters button {
   font: inherit;
+  accent-color: var(--accent);
+}
+
+.occurrence-filters input[type="date"] {
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  color: var(--text);
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
 }
 
 .occurrence-filters button {
   justify-self: start;
   padding: 0.5rem 0.75rem;
   color: inherit;
-  background: #f4f7f8;
-  border: 1px solid #8fa5b0;
+  background: var(--control);
+  border: 1px solid var(--border);
   border-radius: 0.4rem;
   cursor: pointer;
 }
 .occurrence-view-link {
   display: inline-block;
   margin-top: 0.75rem;
-  color: #175d74;
+  color: var(--accent);
   font-weight: 700;
   text-underline-offset: 0.2em;
+}
+
+.occurrence-filters button:hover {
+  border-color: var(--accent);
+}
+
+.occurrence-view-link:hover {
+  color: var(--text);
+}
+
+:where(
+  .occurrence-view-link,
+  .occurrence-filters input,
+  .occurrence-filters button
+):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .occurrence-map {
   height: clamp(22rem, 65vh, 42rem);
   overflow: hidden;
-  background: #e4ecef;
-  border: 1px solid #d9e4e8;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
+  color-scheme: light;
+  color: #202025;
 }
