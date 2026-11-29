@@ -1,7 +1,9 @@
 """Inicia uma API local com ocorrências fictícias para visualizar o frontend."""
 
 import sys
+from os import environ
 from pathlib import Path
+from secrets import token_hex
 
 backend = Path(__file__).resolve().parents[1] / "backend"
 sys.path.insert(0, str(backend))
@@ -9,7 +11,12 @@ sys.path.insert(0, str(backend))
 from app import create_app
 from app.db import get_db, init_db
 
-app = create_app({"DATABASE": str(backend / "instance" / "demonstracao.sqlite3")})
+app = create_app(
+    {
+        "DATABASE": str(backend / "instance" / "demonstracao.sqlite3"),
+        "SECRET_KEY": environ.get("TP2_SECRET_KEY") or token_hex(32),
+    }
+)
 
 if __name__ == "__main__":
     with app.app_context():
