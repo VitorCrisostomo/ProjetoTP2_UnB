@@ -1,5 +1,8 @@
 import pytest
+from flask import Flask
 from flask.testing import FlaskClient
+
+from app.db import get_db
 
 
 @pytest.fixture
@@ -73,3 +76,33 @@ def test_autor_nao_pode_votar_na_propria_ocorrencia(
     assert resposta.get_json() == {
         "erro": "Não é permitido votar na própria ocorrência."
     }
+
+
+def test_usuario_pode_votar_em_ocorrencia(
+    app: Flask,
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    ocorrencia_criada: int,
+) -> None:
+    conta_id = client.get("/conta").get_json()["id"]
+
+    resposta = client.post(f"/ocorrencias/{ocorrencia_criada}/votos")
+
+    assert resposta.status_code == 201
+    assert resposta.get_json() == {"mensagem": "Voto registrado com sucesso."}
+
+    with app.app_context():
+        voto = (
+            get_db()
+            .execute(
+                """
+            SELECT ocorrencia_id, conta_id
+            FROM votos
+            WHERE ocorrencia_id = ? AND conta_id = ?
+            """,
+                (ocorrencia_criada, conta_id),
+            )
+            .fetchone()
+        )
+
+        assert voto is not None
