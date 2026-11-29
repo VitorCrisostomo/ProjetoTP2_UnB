@@ -60,3 +60,25 @@ def test_relatorio_com_periodo_invertido_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Período inválido."}
+
+
+def test_relatorio_de_periodo_sem_registros(
+    administrador: FlaskClient,
+) -> None:
+    """HU17: apresenta um relatório de período sem atividades."""
+
+    resposta = administrador.get(
+        "/ocorrencias/relatorio?inicio=2000-01-01&fim=2000-12-31"
+    )
+
+    assert resposta.status_code == 200
+
+    assert resposta.get_json() == {
+        "inicio": "2000-01-01",
+        "fim": "2000-12-31",
+        "total_ocorrencias": 0,
+        "total_usuarios": 0,
+        "total_pesquisas": 0,
+        "por_tipo": [],
+        "por_regiao": [],
+    }
