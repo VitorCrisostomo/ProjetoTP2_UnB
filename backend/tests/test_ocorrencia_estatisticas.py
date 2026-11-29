@@ -29,3 +29,14 @@ def test_estatisticas_sem_regiao_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Região obrigatória."}
+
+
+def test_estatisticas_com_regiao_invalida_retorna_400(
+    client: FlaskClient,
+) -> None:
+    """HU11: rejeita identificadores de região inválidos."""
+
+    resposta = client.get("/ocorrencias/estatisticas?regiao_id=abc")
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Região inválida."}
