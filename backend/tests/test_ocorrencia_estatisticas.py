@@ -1,6 +1,9 @@
 """Testes de estatísticas de ocorrências por região."""
 
+from flask import Flask
 from flask.testing import FlaskClient
+
+from app.db import get_db
 
 
 def test_estatisticas_de_regiao_sem_ocorrencias(
@@ -182,4 +185,58 @@ def test_estatisticas_apresentam_distribuicao_por_tipo(
             "tipo": "Alagamento",
             "total": 1,
         },
+    ]
+
+
+def test_estatisticas_apresentam_evolucao_mensal(
+    app: Flask,
+    client: FlaskClient,
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU11: apresenta a evolução mensal das ocorrências."""
+
+    datas = (
+        "2026-02-10T10:00:00+00:00",
+        "2026-01-15T10:00:00+00:00",
+        "2026-02-20T10:00:00+00:00",
+    )
+
+    registros: list[tuple[str, int]] = []
+
+    for data in datas:
+        cadastro = usuario.post(
+            "/ocorrencias",
+            json={
+                "tipo_id": tipo_buraco,
+                "descricao": "Ocorrência registrada",
+                "latitude": -15.79,
+                "longitude": -47.88,
+            },
+        )
+
+        assert cadastro.status_code == 201
+
+        ocorrencia_id = int(cadastro.get_json()["id"])
+
+        registros.append((data, ocorrencia_id))
+
+    with app.app_context():
+        conexao = get_db()
+
+        conexao.executemany(
+            "UPDATE ocorrencias SET criada_em = ? WHERE id = ?",
+            registros,
+        )
+
+        conexao.commit()
+
+    resposta = client.get(f"/ocorrencias/estatisticas?regiao_id={regiao_df}")
+
+    assert resposta.status_code == 200
+
+    assert resposta.get_json()["evolucao"] == [
+        {"mes": "2026-01", "total": 1},
+        {"mes": "2026-02", "total": 2},
     ]
