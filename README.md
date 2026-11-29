@@ -9,9 +9,10 @@ Consulte o [guia de desenvolvimento do backend](backend/README.md) para instalar
 Python 3.14, criar o ambiente virtual, baixar as dependências e executar testes,
 cobertura, análise estática e documentação.
 
-O checkout atual contém a preparação das ferramentas e exemplos de código.
-A aplicação Flask e as funcionalidades descritas nas historietas ainda serão
-implementadas; não há comando de inicialização da API nesta versão.
+O backend contém o app Flask, inicialização do banco SQLite e funcionalidades
+da API. Para iniciar o serviço local no Windows, consulte o
+[guia do backend](backend/README.md#iniciar-a-api-local) e execute
+`backend/iniciar-backend.ps1`.
 
 ## Desenvolvimento do frontend
 
