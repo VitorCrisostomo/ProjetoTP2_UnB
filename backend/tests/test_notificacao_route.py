@@ -165,3 +165,19 @@ def test_excluir_ocorrencia_remove_os_acompanhamentos_dela(
     with app.app_context():
         total = get_db().execute("SELECT COUNT(*) FROM acompanhamentos").fetchone()[0]
     assert total == 0
+
+
+def test_exclusao_sem_confirmacao_nao_notifica_quem_acompanha(
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU16 C21: a ocorrência continua existindo, então ninguém é avisado."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    exclusao = usuario.delete(f"/ocorrencias/{ocorrencia_do_usuario}")
+    assert exclusao.status_code == 400
+
+    assert outro_usuario.get("/notificacoes").get_json() == []
+    assert len(outro_usuario.get("/acompanhamentos").get_json()) == 1
