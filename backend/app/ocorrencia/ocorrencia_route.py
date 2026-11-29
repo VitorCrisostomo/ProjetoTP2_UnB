@@ -174,6 +174,9 @@ def listar_ocorrencias() -> tuple[Response, int]:
 def consultar_estatisticas() -> tuple[Response, int]:
     """Apresenta estatísticas de ocorrências por região."""
 
+    if "regiao_id" not in request.args:
+        return jsonify({"erro": "Região obrigatória."}), 400
+
     return jsonify(
         {
             "total": 0,
