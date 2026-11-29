@@ -186,3 +186,23 @@ def test_retirar_voto_inexistente_retorna_404(
 
     assert resposta.status_code == 404
     assert resposta.get_json() == {"erro": "Voto não encontrado."}
+
+
+def test_listagem_exibe_total_de_votos(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    ocorrencia_criada: int,
+) -> None:
+    voto = client.post(f"/ocorrencias/{ocorrencia_criada}/votos")
+
+    assert voto.status_code == 201
+
+    resposta = client.get("/ocorrencias")
+
+    assert resposta.status_code == 200
+
+    ocorrencias = resposta.get_json()
+
+    assert len(ocorrencias) == 1
+    assert ocorrencias[0]["id"] == ocorrencia_criada
+    assert ocorrencias[0]["total_votos"] == 1
