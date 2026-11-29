@@ -1,6 +1,7 @@
 """Regras de negócio das ocorrências."""
 
 import sqlite3
+from collections import Counter
 from datetime import UTC, datetime
 
 from app.conta.conta_model import (
@@ -216,8 +217,21 @@ def obter_estatisticas(
         )
     ]
 
+    contagem_por_tipo = Counter(
+        (ocorrencia.tipo_id, ocorrencia.tipo) for ocorrencia in ocorrencias
+    )
+
+    por_tipo = [
+        {
+            "tipo_id": tipo_id,
+            "tipo": tipo,
+            "total": total,
+        }
+        for (tipo_id, tipo), total in sorted(contagem_por_tipo.items())
+    ]
+
     return {
         "total": len(ocorrencias),
-        "por_tipo": [],
+        "por_tipo": por_tipo,
         "evolucao": [],
     }
