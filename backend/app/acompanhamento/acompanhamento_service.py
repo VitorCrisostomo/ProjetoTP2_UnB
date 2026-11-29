@@ -8,10 +8,14 @@ from app.acompanhamento.acompanhamento_model import (
 )
 from app.acompanhamento.acompanhamento_repository import (
     inserir_acompanhamento,
+    listar_ids_acompanhados,
     remover_acompanhamento,
 )
 from app.conta.conta_model import Conta
-from app.ocorrencia.ocorrencia_model import SemPermissaoOcorrenciaError
+from app.ocorrencia.ocorrencia_model import (
+    Ocorrencia,
+    SemPermissaoOcorrenciaError,
+)
 from app.ocorrencia.ocorrencia_service import obter_ocorrencia
 
 
@@ -48,3 +52,15 @@ def deixar_de_acompanhar(
 
     if not removido:
         raise AcompanhamentoNaoEncontradoError("Acompanhamento não encontrado.")
+
+
+def obter_acompanhadas(
+    conexao: sqlite3.Connection,
+    conta: Conta,
+) -> list[Ocorrencia]:
+    """Devolve as ocorrências acompanhadas pela conta."""
+
+    return [
+        obter_ocorrencia(conexao, ocorrencia_id)
+        for ocorrencia_id in listar_ids_acompanhados(conexao, conta.id)
+    ]

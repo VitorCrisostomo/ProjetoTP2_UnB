@@ -1,5 +1,7 @@
 """Endpoints de acompanhamento de ocorrências."""
 
+from dataclasses import asdict
+
 from flask import Blueprint, Response, jsonify
 
 from app.acompanhamento.acompanhamento_model import (
@@ -9,6 +11,7 @@ from app.acompanhamento.acompanhamento_model import (
 from app.acompanhamento.acompanhamento_service import (
     acompanhar_ocorrencia,
     deixar_de_acompanhar,
+    obter_acompanhadas,
 )
 from app.auth import conta_autenticada, nao_autenticado
 from app.db import get_db
@@ -69,4 +72,6 @@ def consultar_acompanhamentos() -> tuple[Response, int]:
     if conta is None:
         return nao_autenticado()
 
-    return jsonify([]), 200
+    ocorrencias = obter_acompanhadas(get_db(), conta)
+
+    return jsonify([asdict(ocorrencia) for ocorrencia in ocorrencias]), 200

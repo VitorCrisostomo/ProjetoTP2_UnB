@@ -57,3 +57,17 @@ def remover_acompanhamento(
     )
     conexao.commit()
     return cursor.rowcount == 1
+
+
+def listar_ids_acompanhados(
+    conexao: sqlite3.Connection,
+    conta_id: int,
+) -> list[int]:
+    """Lista os identificadores das ocorrências acompanhadas pela conta."""
+
+    registros = conexao.execute(
+        "SELECT ocorrencia_id FROM acompanhamentos WHERE conta_id = ?",
+        (conta_id,),
+    ).fetchall()
+
+    return [int(registro["ocorrencia_id"]) for registro in registros]
