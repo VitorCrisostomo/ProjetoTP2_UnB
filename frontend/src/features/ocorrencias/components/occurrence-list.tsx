@@ -7,6 +7,18 @@ const creationDay = new Intl.DateTimeFormat("sv-SE", {
   dateStyle: "short",
   timeZone: "America/Sao_Paulo",
 });
+const monthLabel = new Intl.DateTimeFormat("pt-BR", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function searchText(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Mark}/gu, "")
+    .toLowerCase();
+}
 
 /** Dados necessários para apresentar uma ocorrência na lista. */
 export type Occurrence = {
@@ -23,16 +35,30 @@ export function OccurrenceList({ occurrences }: { occurrences: Occurrence[] | nu
   const [types, setTypes] = useState<string[]>([]);
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
+  const [query, setQuery] = useState("");
+  const [month, setMonth] = useState("");
   const availableTypes = [...new Set(occurrences?.map(({ tipo }) => tipo))].sort(
     (a, b) => a.localeCompare(b, "pt-BR"),
   );
   const invalidPeriod = Boolean(start && end && start > end);
-  const visible = occurrences?.filter(({ tipo, criada_em }) => {
+  const term = searchText(query.trim());
+  const visible = occurrences?.filter(({ tipo, descricao, criada_em }) => {
+    if (term && !searchText(`${tipo} ${descricao ?? ""}`).includes(term)) return false;
     if (types.length && !types.includes(tipo)) return false;
-    if (!start && !end) return true;
+    if (!month && !start && !end) return true;
     const day = creationDay.format(new Date(criada_em));
-    return (!start || day >= start) && (!end || day <= end);
+    return (
+      (!month || day.startsWith(month)) &&
+      (!start || day >= start) &&
+      (!end || day <= end)
+    );
   });
+
+  function browseMonth(offset: number) {
+    const date = new Date(`${month}-01T00:00:00Z`);
+    date.setUTCMonth(date.getUTCMonth() + offset);
+    setMonth(date.toISOString().slice(0, 7));
+  }
 
   return (
     <main className="occurrences-page">
@@ -46,54 +72,127 @@ export function OccurrenceList({ occurrences }: { occurrences: Occurrence[] | nu
 
       {availableTypes.length > 0 && (
         <section className="occurrence-filters" aria-label="Filtros de ocorrências">
-          <fieldset>
-            <legend>Tipo de ocorrência</legend>
-            {availableTypes.map((type) => (
-              <label key={type}>
-                <input
-                  type="checkbox"
-                  checked={types.includes(type)}
-                  onChange={({ target: { checked } }) =>
-                    setTypes((selected) =>
-                      checked
-                        ? [...selected, type]
-                        : selected.filter((value) => value !== type),
-                    )
-                  }
-                />
-                {type}
-              </label>
-            ))}
-          </fieldset>
-          <fieldset>
-            <legend>Data de criação</legend>
-            <label>
-              Data inicial
-              <input
-                type="date"
-                value={start}
-                onChange={(event) => setStart(event.target.value)}
-              />
-            </label>
-            <label>
-              Data final
-              <input
-                type="date"
-                value={end}
-                onChange={(event) => setEnd(event.target.value)}
-              />
-            </label>
-          </fieldset>
-          <button
-            type="button"
-            onClick={() => {
-              setTypes([]);
-              setStart("");
-              setEnd("");
-            }}
-          >
-            Limpar filtros
-          </button>
+          <div className="occurrence-period">
+            {month ? (
+              <>
+                <button
+                  type="button"
+                  aria-label="Mês anterior"
+                  onClick={() => browseMonth(-1)}
+                >
+                  ‹
+                </button>
+                <strong aria-live="polite">
+                  {monthLabel.format(new Date(`${month}-01T00:00:00Z`))}
+                </strong>
+                <button
+                  type="button"
+                  aria-label="Próximo mês"
+                  onClick={() => browseMonth(1)}
+                >
+                  ›
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMonth("");
+                    setStart("");
+                    setEnd("");
+                  }}
+                >
+                  Todo o período
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  const latest = (occurrences ?? []).reduce((latestDay, occurrence) => {
+                    const day = creationDay.format(new Date(occurrence.criada_em));
+                    return day > latestDay ? day : latestDay;
+                  }, "");
+                  setMonth(latest.slice(0, 7));
+                  setStart("");
+                  setEnd("");
+                }}
+              >
+                Por mês
+              </button>
+            )}
+          </div>
+          <div className="occurrence-filter-bar">
+            <input
+              type="search"
+              aria-label="Buscar ocorrências"
+              placeholder="Buscar ocorrências…"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <details>
+              <summary>
+                {types.length ? `Tipos (${types.length})` : "Todos os tipos"}
+              </summary>
+              <fieldset>
+                <legend>Tipo de ocorrência</legend>
+                {availableTypes.map((type) => (
+                  <label key={type}>
+                    <input
+                      type="checkbox"
+                      checked={types.includes(type)}
+                      onChange={({ target: { checked } }) =>
+                        setTypes((selected) =>
+                          checked
+                            ? [...selected, type]
+                            : selected.filter((value) => value !== type),
+                        )
+                      }
+                    />
+                    {type}
+                  </label>
+                ))}
+              </fieldset>
+            </details>
+            <details>
+              <summary>{start || end ? "Datas selecionadas" : "Datas"}</summary>
+              <fieldset>
+                <legend>Data de criação</legend>
+                <label>
+                  Data inicial
+                  <input
+                    type="date"
+                    value={start}
+                    onChange={(event) => {
+                      setMonth("");
+                      setStart(event.target.value);
+                    }}
+                  />
+                </label>
+                <label>
+                  Data final
+                  <input
+                    type="date"
+                    value={end}
+                    onChange={(event) => {
+                      setMonth("");
+                      setEnd(event.target.value);
+                    }}
+                  />
+                </label>
+              </fieldset>
+            </details>
+            <button
+              type="button"
+              onClick={() => {
+                setTypes([]);
+                setStart("");
+                setEnd("");
+                setMonth("");
+                setQuery("");
+              }}
+            >
+              Limpar filtros
+            </button>
+          </div>
         </section>
       )}
 
@@ -112,32 +211,38 @@ export function OccurrenceList({ occurrences }: { occurrences: Occurrence[] | nu
             : "Nenhuma ocorrência corresponde aos filtros."}
         </p>
       ) : (
-        <ul className="occurrence-list">
-          {visible.map((occurrence) => (
-            <li className="occurrence-card" key={occurrence.id}>
-              <h2>{occurrence.tipo}</h2>
-              <p>
-                Localização:{" "}
-                {occurrence.latitude.toLocaleString("pt-BR", {
-                  maximumFractionDigits: 4,
-                })}{" "}
-                ·{" "}
-                {occurrence.longitude.toLocaleString("pt-BR", {
-                  maximumFractionDigits: 4,
-                })}
-              </p>
-              <p>
-                Criada em:{" "}
-                <time dateTime={occurrence.criada_em}>
-                  {new Intl.DateTimeFormat("pt-BR", {
-                    dateStyle: "short",
-                    timeZone: "America/Sao_Paulo",
-                  }).format(new Date(occurrence.criada_em))}
-                </time>
-              </p>
-            </li>
-          ))}
-        </ul>
+        <section
+          className="occurrence-results"
+          aria-label="Resultados de ocorrências"
+          tabIndex={0}
+        >
+          <ul className="occurrence-list">
+            {visible.map((occurrence) => (
+              <li className="occurrence-card" key={occurrence.id}>
+                <h2>{occurrence.tipo}</h2>
+                <p>
+                  Localização:{" "}
+                  {occurrence.latitude.toLocaleString("pt-BR", {
+                    maximumFractionDigits: 4,
+                  })}{" "}
+                  ·{" "}
+                  {occurrence.longitude.toLocaleString("pt-BR", {
+                    maximumFractionDigits: 4,
+                  })}
+                </p>
+                <p>
+                  Criada em:{" "}
+                  <time dateTime={occurrence.criada_em}>
+                    {new Intl.DateTimeFormat("pt-BR", {
+                      dateStyle: "short",
+                      timeZone: "America/Sao_Paulo",
+                    }).format(new Date(occurrence.criada_em))}
+                  </time>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </main>
   );
