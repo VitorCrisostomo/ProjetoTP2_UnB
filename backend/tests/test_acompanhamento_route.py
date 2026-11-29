@@ -225,3 +225,20 @@ def test_consultar_acompanhamentos_nao_mostra_os_de_outras_contas(
 
     assert resposta.status_code == 200
     assert resposta.get_json() == []
+
+
+def test_excluir_conta_remove_os_acompanhamentos_dela(
+    app: Flask,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+) -> None:
+    """HU03 x HU16: sem conta, não há quem acompanhe."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+
+    exclusao = outro_usuario.delete("/conta", json={"confirmar": True})
+
+    assert exclusao.status_code == 204
+    with app.app_context():
+        total = get_db().execute("SELECT COUNT(*) FROM acompanhamentos").fetchone()[0]
+    assert total == 0
