@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { logout } from "@/features/conta/auth-actions";
 import { readSession } from "@/features/conta/session";
 import "./globals.css";
 
@@ -18,7 +19,14 @@ export default async function RootLayout({
       <body>
         <header className="site-header">
           <Link href="/mapa">TP2 UnB</Link>
-          {account ? <span>{account.nome}</span> : <Link href="/login">Entrar</Link>}
+          {account ? (
+            <form action={logout} className="site-session">
+              <span>{account.nome}</span>
+              <button type="submit">Sair</button>
+            </form>
+          ) : (
+            <Link href="/login">Entrar</Link>
+          )}
         </header>
         {children}
       </body>

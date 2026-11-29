@@ -1,5 +1,6 @@
 """Fábrica da aplicação Flask do Projeto TP2."""
 
+from datetime import timedelta
 from os import environ
 from pathlib import Path
 from typing import Any
@@ -17,7 +18,11 @@ from app.tipo.tipo_route import tipo_bp
 def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     """Cria uma aplicação com configuração e banco isoláveis para testes."""
     app = Flask(__name__, instance_relative_config=True)
-    app.config.from_mapping(DATABASE=str(Path(app.instance_path) / "tp2.sqlite3"))
+    app.config.from_mapping(
+        DATABASE=str(Path(app.instance_path) / "tp2.sqlite3"),
+        PERMANENT_SESSION_LIFETIME=timedelta(minutes=15),
+        SESSION_REFRESH_EACH_REQUEST=False,
+    )
     app.config["SECRET_KEY"] = environ.get("TP2_SECRET_KEY")
     if test_config is not None:
         app.config.update(test_config)

@@ -55,6 +55,7 @@ async function authenticate(
       httpOnly: true,
       sameSite: "lax",
       path: "/",
+      maxAge: 15 * 60,
       secure: process.env.NODE_ENV === "production",
     });
   } catch {
@@ -77,6 +78,11 @@ function readCredentials(form: FormData) {
 
 export async function login(_state: State, form: FormData): Promise<State> {
   return authenticate(readCredentials(form), form.get("moderacao") === "true");
+}
+
+export async function logout(): Promise<void> {
+  (await cookies()).delete("session");
+  redirect("/login");
 }
 
 export async function register(_state: State, form: FormData): Promise<State> {
