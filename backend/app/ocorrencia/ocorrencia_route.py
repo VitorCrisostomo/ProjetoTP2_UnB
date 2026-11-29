@@ -28,6 +28,7 @@ from app.ocorrencia.ocorrencia_service import (
     obter_ocorrencias,
     obter_relatorio,
     registrar_ocorrencia,
+    registrar_pesquisa,
 )
 from app.regiao.regiao_model import RegiaoNaoEncontradaError
 
@@ -167,12 +168,18 @@ def listar_ocorrencias() -> tuple[Response, int]:
     """Lista publicamente as ocorrências registradas."""
 
     tipo_id = request.args.get("tipo_id", type=int)
+
     if "tipo_id" in request.args and tipo_id is None:
         return jsonify({"erro": "Tipo inválido."}), 400
 
     ocorrencias = obter_ocorrencias(
         get_db(),
         tipo_id,
+    )
+
+    registrar_pesquisa(
+        get_db(),
+        conta_autenticada(),
     )
 
     return jsonify([_dados_ocorrencia(ocorrencia) for ocorrencia in ocorrencias]), 200

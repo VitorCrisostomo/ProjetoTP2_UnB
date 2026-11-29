@@ -18,6 +18,8 @@ from app.ocorrencia.ocorrencia_model import (
 from app.ocorrencia.ocorrencia_repository import (
     alterar_ocorrencia,
     buscar_ocorrencia_por_id,
+    contar_pesquisas,
+    inserir_atividade,
     inserir_ocorrencia,
     listar_ocorrencias,
     remover_ocorrencia,
@@ -308,10 +310,32 @@ def obter_relatorio(
         "fim": fim.isoformat(),
         "total_ocorrencias": len(ocorrencias),
         "total_usuarios": 0,
-        "total_pesquisas": 0,
+        "total_pesquisas": contar_pesquisas(
+            conexao,
+            inicio.isoformat(),
+            fim.isoformat(),
+        ),
         "por_tipo": _distribuicao_por_tipo(ocorrencias),
         "por_regiao": _distribuicao_por_regiao(
             conexao,
             ocorrencias,
         ),
     }
+
+
+def registrar_pesquisa(
+    conexao: sqlite3.Connection,
+    conta: Conta | None,
+) -> None:
+    """Registra uma pesquisa autenticada ou anônima."""
+
+    conta_id = conta.id if conta is not None else None
+
+    criada_em = datetime.now(UTC).isoformat(timespec="seconds")
+
+    inserir_atividade(
+        conexao,
+        conta_id,
+        "pesquisa",
+        criada_em,
+    )

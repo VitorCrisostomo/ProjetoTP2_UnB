@@ -181,3 +181,65 @@ def listar_ocorrencias(
         )
         for registro in registros
     ]
+
+
+def criar_tabela_atividades(
+    conexao: sqlite3.Connection,
+) -> None:
+    """Cria a tabela de atividades realizadas no sistema."""
+
+    conexao.execute(
+        """
+        CREATE TABLE IF NOT EXISTS atividades (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            conta_id INTEGER,
+            tipo TEXT NOT NULL,
+            criada_em TEXT NOT NULL
+        )
+        """
+    )
+
+    conexao.commit()
+
+
+def inserir_atividade(
+    conexao: sqlite3.Connection,
+    conta_id: int | None,
+    tipo: str,
+    criada_em: str,
+) -> None:
+    """Registra uma atividade realizada no sistema."""
+
+    conexao.execute(
+        """
+        INSERT INTO atividades (
+            conta_id,
+            tipo,
+            criada_em
+        )
+        VALUES (?, ?, ?)
+        """,
+        (conta_id, tipo, criada_em),
+    )
+
+    conexao.commit()
+
+
+def contar_pesquisas(
+    conexao: sqlite3.Connection,
+    inicio: str,
+    fim: str,
+) -> int:
+    """Contabiliza pesquisas realizadas no período."""
+
+    registro = conexao.execute(
+        """
+        SELECT COUNT(*)
+        FROM atividades
+        WHERE tipo = ?
+        AND substr(criada_em, 1, 10) BETWEEN ? AND ?
+        """,
+        ("pesquisa", inicio, fim),
+    ).fetchone()
+
+    return int(registro[0])

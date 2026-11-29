@@ -8,7 +8,10 @@ from flask import Flask, current_app, g
 from flask.cli import with_appcontext
 
 from app.conta.conta_repository import criar_tabela_contas
-from app.ocorrencia.ocorrencia_repository import criar_tabela_ocorrencias
+from app.ocorrencia.ocorrencia_repository import (
+    criar_tabela_atividades,
+    criar_tabela_ocorrencias,
+)
 from app.regiao.regiao_repository import criar_tabela_regioes
 from app.tipo.tipo_repository import criar_tabela_tipos
 
@@ -35,6 +38,7 @@ def init_db() -> None:
     conexao = get_db()
     criar_tabela_contas(conexao)
     criar_tabela_ocorrencias(conexao)
+    criar_tabela_atividades(conexao)
     criar_tabela_regioes(conexao)
     criar_tabela_tipos(conexao)
     conexao.commit()
