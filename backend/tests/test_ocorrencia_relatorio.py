@@ -23,3 +23,14 @@ def test_relatorio_solicitado_por_usuario_retorna_403(
 
     assert resposta.status_code == 403
     assert resposta.get_json() == {"erro": "Sem permissão."}
+
+
+def test_relatorio_sem_periodo_retorna_400(
+    administrador: FlaskClient,
+) -> None:
+    """HU17: exige a seleção do período do relatório."""
+
+    resposta = administrador.get("/ocorrencias/relatorio")
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Período obrigatório."}
