@@ -51,3 +51,30 @@ def test_estatisticas_de_regiao_inexistente_retorna_404(
 
     assert resposta.status_code == 404
     assert resposta.get_json() == {"erro": "Região inexistente."}
+
+
+def test_estatisticas_apresentam_total_de_ocorrencias(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU11: contabiliza as ocorrências da região."""
+
+    for descricao in ("Primeiro buraco", "Segundo buraco"):
+        cadastro = usuario.post(
+            "/ocorrencias",
+            json={
+                "tipo_id": tipo_buraco,
+                "descricao": descricao,
+                "latitude": -15.79,
+                "longitude": -47.88,
+            },
+        )
+
+        assert cadastro.status_code == 201
+
+    resposta = client.get(f"/ocorrencias/estatisticas?regiao_id={regiao_df}")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json()["total"] == 2
