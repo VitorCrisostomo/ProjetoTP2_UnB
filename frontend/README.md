@@ -88,11 +88,11 @@ Encerre com Ctrl+C. Para escolher outra porta:
 npm run dev -- --port 3001
 ```
 
-A página inicial é uma base demonstrativa. Cadastro, login, mapa, estatísticas,
-notificações e integração com Flask ainda serão implementados.
-A preparação não depende de endpoints do backend nem de serviços externos.
-Quando a integração for definida, documente as variáveis em um `.env.example`;
-nunca coloque segredos em variáveis `NEXT_PUBLIC_*`, pois chegam ao navegador.
+A página inicial lista ocorrências públicas consultando `GET /ocorrencias` no
+Flask. Inicie o backend antes de abrir o frontend. O endereço padrão é
+`http://127.0.0.1:5000`. Defina `BACKEND_URL` no ambiente do processo Next.js
+para utilizar outro endereço. Cadastro, login, detalhes, filtros, mapa,
+estatísticas e notificações ainda serão implementados.
 
 ## Comandos de verificação
 
@@ -131,7 +131,8 @@ antes de iniciar o de produção na mesma porta.
 
 Escreva primeiro um teste que exercite o comportamento esperado e confirme sua
 falha. Implemente o necessário, refatore e execute novamente as verificações.
-Os testes iniciais renderizam a página real e verificam o idioma/conteúdo do layout.
+Os testes renderizam a página real e verificam a listagem, os estados vazio e
+de erro, além do idioma do layout.
 
 O provedor V8 mede **todos os arquivos TypeScript/TSX em src**, incluindo os não
 importados pelos testes, exceto declarações `.d.ts`. Testes, configurações e
@@ -140,7 +141,7 @@ funções, ramificações e instruções. Não reduza o escopo para esconder có
 
 O relatório HTML fica em `coverage/index.html`. O resumo no terminal e
 `coverage/coverage-summary.json` também são gerados.
-A cobertura desta base inicial não comprova atendimento às historietas.
+A cobertura mede o código exercitado e não substitui testes de integração com o Flask.
 
 Durante o ciclo curto de desenvolvimento:
 
@@ -150,9 +151,8 @@ npm run test:watch -- tests/home.test.tsx
 ```
 
 Antes de compartilhar mudanças, execute `npm run check`.
-Vitest cobre componentes síncronos nesta base; funcionalidades com Server
-Components assíncronos devem ter estratégia de teste definida ao serem adicionadas.
-Testes de navegador e integração com a API não estão incluídos nesta preparação.
+Os testes de listagem chamam o Server Component assíncrono com `fetch` simulado.
+Testes de navegador e integração real com a API ainda não estão incluídos.
 
 ## Estrutura e documentação
 
@@ -166,8 +166,7 @@ frontend/
     components/
       common/
     features/
-      home/components/project-intro.tsx
-      ocorrencias/components/
+      ocorrencias/components/occurrence-list.tsx
       mapa/components/
       conta/components/
       estatisticas/components/
@@ -197,7 +196,7 @@ o cliente HTTP em `src/lib/api/` e tipos comuns em `src/types/`. As pastas vazia
 estão versionadas por arquivos `.gitkeep`.
 
 `npm run docs` gera `docs/api/index.html`. O TypeDoc documenta os componentes
-exportados de `src/features/home/components`. Ao criar módulos públicos em outras pastas,
+exportados de `src/features/ocorrencias/components`. Ao criar módulos públicos em outras pastas,
 adicione suas entradas em `typedoc.json`. A referência de código não substitui
 este guia nem documenta automaticamente todas as telas e decisões da aplicação.
 
