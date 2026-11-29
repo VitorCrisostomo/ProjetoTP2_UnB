@@ -107,7 +107,9 @@ Para testar cadastro e login localmente, inicie o backend normal com
 `TP2_SECRET_KEY` definida e mantenha o mesmo valor entre reinícios para que os
 cookies emitidos continuem válidos. O Next.js guarda o cookie de sessão do Flask
 com `HttpOnly` e consulta `GET /conta` para restaurar a sessão. O Flask define
-a validade da sessão.
+a validade da sessão em 15 minutos a partir do login. Navegar pela aplicação
+não renova esse prazo. O botão **Sair**, no cabeçalho, remove o cookie de
+sessão e volta para `/login`.
 
 Se o Flask retornar `500` com credenciais válidas, confirme que
 `TP2_SECRET_KEY` foi definida no terminal que iniciou o Flask. A demonstração
