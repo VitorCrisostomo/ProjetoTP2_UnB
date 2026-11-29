@@ -211,4 +211,10 @@ def consultar_relatorio() -> tuple[Response, int]:
     if conta.papel != ADMINISTRADOR:
         return acesso_negado()
 
+    inicio = request.args.get("inicio")
+    fim = request.args.get("fim")
+
+    if not inicio or not fim:
+        return jsonify({"erro": "Período obrigatório."}), 400
+
     return jsonify({"erro": "Relatório ainda não implementado."}), 501
