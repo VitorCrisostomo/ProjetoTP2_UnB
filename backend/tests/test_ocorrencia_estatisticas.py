@@ -18,3 +18,14 @@ def test_estatisticas_de_regiao_sem_ocorrencias(
         "por_tipo": [],
         "evolucao": [],
     }
+
+
+def test_estatisticas_sem_regiao_retorna_400(
+    client: FlaskClient,
+) -> None:
+    """HU11: exige a seleção de uma região geográfica."""
+
+    resposta = client.get("/ocorrencias/estatisticas")
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Região obrigatória."}
