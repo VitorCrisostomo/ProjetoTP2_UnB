@@ -203,3 +203,28 @@ def test_exclusao_pelo_administrador_notifica_quem_acompanha(
     assert [item["mensagem"] for item in notificacoes] == [
         f"A ocorrência {ocorrencia_do_usuario} que você acompanha foi excluída."
     ]
+
+
+def test_excluir_conta_remove_as_notificacoes_dela(
+    app: Flask,
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
+    tipo_buraco: int,
+) -> None:
+    """HU03 × caixa: a caixa pertence à conta e some com ela."""
+    caminho = f"/ocorrencias/{ocorrencia_do_usuario}/acompanhamento"
+    assert outro_usuario.post(caminho).status_code == 201
+    edicao = usuario.put(
+        f"/ocorrencias/{ocorrencia_do_usuario}",
+        json={"tipo_id": tipo_buraco, "descricao": "Buraco aumentou"},
+    )
+    assert edicao.status_code == 200
+    assert len(outro_usuario.get("/notificacoes").get_json()) == 1
+
+    exclusao = outro_usuario.delete("/conta", json={"confirmar": True})
+
+    assert exclusao.status_code == 204
+    with app.app_context():
+        total = get_db().execute("SELECT COUNT(*) FROM notificacoes").fetchone()[0]
+    assert total == 0
