@@ -168,3 +168,16 @@ def listar_ocorrencias() -> tuple[Response, int]:
     )
 
     return jsonify([_dados_ocorrencia(ocorrencia) for ocorrencia in ocorrencias]), 200
+
+
+@ocorrencia_bp.get("/ocorrencias/estatisticas")
+def consultar_estatisticas() -> tuple[Response, int]:
+    """Apresenta estatísticas de ocorrências por região."""
+
+    return jsonify(
+        {
+            "total": 0,
+            "por_tipo": [],
+            "evolucao": [],
+        }
+    ), 200
