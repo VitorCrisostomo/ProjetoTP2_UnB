@@ -94,7 +94,22 @@ Flask. Inicie o backend antes de abrir o frontend. O endereço padrão é
 para utilizar outro endereço. Na lista, selecione um ou mais tipos e informe
 uma data inicial, final ou ambas. O período inclui os dias informados no
 horário de Brasília. Os filtros atuam sobre os registros carregados na página.
-Cadastro, login, detalhes, mapa, estatísticas e notificações ainda serão implementados.
+Cadastro, login, detalhes na lista, estatísticas e notificações ainda serão implementados.
+
+## Google Maps
+
+Crie `frontend/.env.local`. Use `.env.example` como referência e preencha
+`NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` com a sua chave de navegador. O arquivo local
+é ignorado pelo Git. Reinicie o Next.js e abra `/mapa` pelo link **Ver mapa**
+na listagem. Para usar as ocorrências fictícias na porta 5001, configure também
+`BACKEND_URL=http://127.0.0.1:5001` no mesmo arquivo.
+
+O mapa usa o identificador `DEMO_MAP_ID` para os marcadores avançados.
+No Google Cloud, habilite a **Maps JavaScript API** e o faturamento do projeto.
+Restrinja a chave à API e ao endereço local usado no navegador, incluindo
+a porta. A chave de navegador fica visível nas requisições do mapa.
+[Configuração da API](https://developers.google.com/maps/documentation/javascript/get-api-key)
+· [Restrições da chave](https://developers.google.com/maps/api-security-best-practices)
 
 ## Comandos de verificação
 
@@ -169,7 +184,7 @@ frontend/
       common/
     features/
       ocorrencias/components/occurrence-list.tsx
-      mapa/components/
+      mapa/components/occurrence-map.tsx
       conta/components/
       estatisticas/components/
       administracao/components/
