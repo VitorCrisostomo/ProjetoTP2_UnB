@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 const creationDay = new Intl.DateTimeFormat("sv-SE", {
   dateStyle: "short",
@@ -11,6 +12,7 @@ const creationDay = new Intl.DateTimeFormat("sv-SE", {
 export type Occurrence = {
   id: number;
   tipo: string;
+  descricao?: string;
   latitude: number;
   longitude: number;
   criada_em: string;
@@ -37,6 +39,9 @@ export function OccurrenceList({ occurrences }: { occurrences: Occurrence[] | nu
       <div className="page-heading">
         <p className="eyebrow">Técnicas de Programação 2 · UnB</p>
         <h1>Ocorrências</h1>
+        <Link href="/mapa" className="occurrence-view-link" prefetch={false}>
+          Ver mapa
+        </Link>
       </div>
 
       {availableTypes.length > 0 && (

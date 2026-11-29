@@ -1,0 +1,171 @@
+"use client";
+
+import Script from "next/script";
+import { useEffect, useRef, useState } from "react";
+import type { Occurrence } from "@/features/ocorrencias/components/occurrence-list";
+
+type Position = { lat: number; lng: number };
+type MapInstance = { fitBounds(bounds: object, padding: number): void };
+type MarkerInstance = {
+  map: MapInstance | null;
+  addEventListener(event: "gmp-click", listener: () => void): void;
+};
+type MapsSdk = {
+  importLibrary(name: "maps"): Promise<{
+    Map: new (
+      element: HTMLElement,
+      options: { center: Position; zoom: number; mapId: string },
+    ) => MapInstance;
+    InfoWindow: new () => {
+      setContent(content: HTMLElement): void;
+      open(options: { map: MapInstance; anchor: MarkerInstance }): void;
+      close(): void;
+    };
+  }>;
+  importLibrary(name: "marker"): Promise<{
+    AdvancedMarkerElement: new (options: {
+      map: MapInstance;
+      position: Position;
+      title: string;
+      gmpClickable: boolean;
+    }) => MarkerInstance;
+  }>;
+};
+const mapsWindow = () =>
+  window as Window & {
+    google?: { maps: MapsSdk };
+    gm_authFailure?: () => void;
+  };
+
+const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short",
+  timeZone: "America/Sao_Paulo",
+});
+
+export function OccurrenceMap({
+  apiKey,
+  occurrences,
+}: {
+  apiKey: string;
+  occurrences: Occurrence[];
+}) {
+  const container = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [sdkReady, setSdkReady] = useState(false);
+
+  useEffect(() => {
+    const host = mapsWindow();
+    const previous = host.gm_authFailure;
+    const reportFailure = () => {
+      setStatus("error");
+      previous?.();
+    };
+    host.gm_authFailure = reportFailure;
+    return () => {
+      if (host.gm_authFailure === reportFailure) host.gm_authFailure = previous;
+    };
+  }, []);
+
+  useEffect(() => {
+    const element = container.current;
+    if (!sdkReady || !element) return;
+
+    let active = true;
+    let dispose = () => {};
+    async function initialize(node: HTMLDivElement) {
+      const sdk = mapsWindow().google?.maps;
+      if (!sdk) throw new Error("SDK indisponível");
+      const [{ Map, InfoWindow }, { AdvancedMarkerElement }] = await Promise.all([
+        sdk.importLibrary("maps"),
+        sdk.importLibrary("marker"),
+      ]);
+      if (!active) return;
+
+      const positions = occurrences.map(({ latitude, longitude }) => ({
+        lat: latitude,
+        lng: longitude,
+      }));
+      const map = new Map(node, {
+        center: positions[0] ?? { lat: -15.7942, lng: -47.8822 },
+        zoom: 12,
+        mapId: "DEMO_MAP_ID",
+      });
+      const details = new InfoWindow();
+      const markers: MarkerInstance[] = [];
+      dispose = () => {
+        details.close();
+        for (const marker of markers) marker.map = null;
+        node.replaceChildren();
+      };
+
+      for (const [index, occurrence] of occurrences.entries()) {
+        const marker = new AdvancedMarkerElement({
+          map,
+          position: positions[index],
+          title: occurrence.tipo,
+          gmpClickable: true,
+        });
+        markers.push(marker);
+        marker.addEventListener("gmp-click", () => {
+          const content = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = occurrence.tipo;
+          const description = document.createElement("p");
+          description.textContent = occurrence.descricao ?? "";
+          const date = document.createElement("time");
+          date.dateTime = occurrence.criada_em;
+          date.textContent = dateFormatter.format(new Date(occurrence.criada_em));
+          content.append(title, description, date);
+          details.setContent(content);
+          details.open({ map, anchor: marker });
+        });
+      }
+      if (positions.length > 1) {
+        map.fitBounds(
+          positions.reduce(
+            (bounds, { lat, lng }) => ({
+              north: Math.max(bounds.north, lat),
+              south: Math.min(bounds.south, lat),
+              east: Math.max(bounds.east, lng),
+              west: Math.min(bounds.west, lng),
+            }),
+            { north: -90, south: 90, east: -180, west: 180 },
+          ),
+          48,
+        );
+      }
+      setStatus((current) => (current === "error" ? current : "ready"));
+    }
+
+    void initialize(element).catch(() => {
+      if (active) setStatus("error");
+    });
+    return () => {
+      active = false;
+      dispose();
+    };
+  }, [sdkReady, occurrences]);
+
+  return (
+    <>
+      <Script
+        src={`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&language=pt-BR`}
+        onReady={() => setSdkReady(true)}
+        onError={() => setStatus("error")}
+      />
+      {status === "loading" && <p role="status">Carregando mapa…</p>}
+      {status === "error" && (
+        <p className="state-message" role="alert">
+          Não foi possível carregar o Google Maps.
+        </p>
+      )}
+      <div
+        ref={container}
+        className="occurrence-map"
+        role="region"
+        aria-label="Google Maps"
+        hidden={status === "error"}
+      />
+    </>
+  );
+}
