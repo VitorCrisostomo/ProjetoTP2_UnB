@@ -47,3 +47,16 @@ def test_relatorio_com_data_invalida_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Data inválida."}
+
+
+def test_relatorio_com_periodo_invertido_retorna_400(
+    administrador: FlaskClient,
+) -> None:
+    """HU17: impede a seleção de um período invertido."""
+
+    resposta = administrador.get(
+        "/ocorrencias/relatorio?inicio=2026-12-31&fim=2026-01-01"
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Período inválido."}
