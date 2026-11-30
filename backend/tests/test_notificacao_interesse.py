@@ -122,3 +122,18 @@ def test_preferencia_cancelada_nao_gera_aviso(
     assert _registrar(usuario, tipo_buraco).status_code == 201
 
     assert outro_usuario.get("/notificacoes").get_json() == []
+
+
+def test_ocorrencia_recusada_nao_gera_aviso(
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU10 C21: se o registro falha (422), ninguém é avisado."""
+    _preferir(outro_usuario, [tipo_buraco], regiao_df)
+
+    registro = _registrar(usuario, tipo_buraco, latitude=0.0, longitude=0.0)
+    assert registro.status_code == 422
+
+    assert outro_usuario.get("/notificacoes").get_json() == []
