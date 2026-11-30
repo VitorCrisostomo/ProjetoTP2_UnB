@@ -29,20 +29,42 @@ export async function createOccurrence({
   latitude: number;
   longitude: number;
 }): Promise<{ error?: string }> {
+  return mutate("/ocorrencias", "POST", { tipo_id, descricao, latitude, longitude });
+}
+
+export async function manageOccurrence(
+  id: number,
+  changes: { tipo_id: number; descricao: string } | null,
+) {
+  if (!Number.isSafeInteger(id) || id < 1) return { error: "Ocorrência inválida." };
+  return mutate(
+    "/ocorrencias/" + id,
+    changes ? "PUT" : "DELETE",
+    changes
+      ? { tipo_id: changes.tipo_id, descricao: changes.descricao }
+      : { confirmar: true },
+  );
+}
+
+async function mutate(
+  path: string,
+  method: string,
+  data: object,
+): Promise<{ error?: string }> {
   const session = (await cookies()).get("session");
   const expired = {
     error: "Sua sessão expirou. Entre novamente para registrar a ocorrência.",
   };
   if (!session) return expired;
-  const fallback = "Não foi possível registrar a ocorrência.";
+  const fallback = "Não foi possível salvar a alteração.";
   try {
-    const response = await fetch(backendUrl("/ocorrencias"), {
-      method: "POST",
+    const response = await fetch(backendUrl(path), {
+      method,
       headers: {
         "Content-Type": "application/json",
         Cookie: `session=${session.value}`,
       },
-      body: JSON.stringify({ tipo_id, descricao, latitude, longitude }),
+      body: JSON.stringify(data),
     });
     if (response.status === 401) return expired;
     if (!response.ok) {
@@ -52,6 +74,7 @@ export async function createOccurrence({
   } catch {
     return { error: fallback };
   }
+  if (method !== "POST") revalidatePath("/conta");
   revalidatePath("/mapa");
   revalidatePath("/ocorrencias");
   return {};

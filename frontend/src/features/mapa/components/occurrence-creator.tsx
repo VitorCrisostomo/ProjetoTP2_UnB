@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   createOccurrence,
+  manageOccurrence,
   type OccurrenceType,
 } from "@/features/ocorrencias/create-occurrence";
 
@@ -16,11 +17,14 @@ export type SelectableMap = {
 
 export function OccurrenceCreator({
   map,
+  occurrence,
   types,
 }: {
-  map: SelectableMap;
+  map?: SelectableMap;
+  occurrence?: import("@/features/ocorrencias/components/occurrence-list").Occurrence;
   types: OccurrenceType[] | null;
 }) {
+  const [mode, setMode] = useState<"edit" | "delete">("edit");
   const [selecting, setSelecting] = useState(false);
   const [point, setPoint] = useState<Position | null>(null);
   const [type, setType] = useState("");
@@ -32,7 +36,7 @@ export function OccurrenceCreator({
   const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!selecting) return;
+    if (!selecting || !map) return;
     const listener = map.addListener("click", ({ latLng }) => {
       if (!latLng) return;
       setPoint(latLng.toJSON());
@@ -57,15 +61,23 @@ export function OccurrenceCreator({
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!point || saving || !type || !description.trim()) return;
+    if (!point || saving || (mode !== "delete" && (!type || !description.trim())))
+      return;
     setSaving(true);
     try {
-      const result = await createOccurrence({
-        tipo_id: Number(type),
-        descricao: description.trim(),
-        latitude: point.lat,
-        longitude: point.lng,
-      });
+      const result = occurrence
+        ? await manageOccurrence(
+            occurrence.id,
+            mode === "delete"
+              ? null
+              : { tipo_id: Number(type), descricao: description.trim() },
+          )
+        : await createOccurrence({
+            tipo_id: Number(type),
+            descricao: description.trim(),
+            latitude: point.lat,
+            longitude: point.lng,
+          });
       if (result.error) setError(result.error);
       else {
         close();
@@ -80,19 +92,39 @@ export function OccurrenceCreator({
 
   return (
     <div className="map-creation">
-      <button
-        className="map-primary"
-        ref={trigger}
-        type="button"
-        disabled={!types?.length}
-        hidden={selecting}
-        onClick={() => {
-          setSuccess(false);
-          setSelecting(true);
-        }}
-      >
-        Adicionar ocorrência
-      </button>
+      {occurrence ? (
+        <>
+          {(["edit", "delete"] as const).map((action) => (
+            <button
+              type="button"
+              key={action}
+              onClick={() => {
+                setMode(action);
+                setType(String(occurrence.tipo_id ?? ""));
+                setDescription(occurrence.descricao ?? "");
+                setSuccess(false);
+                setPoint({ lat: occurrence.latitude, lng: occurrence.longitude });
+              }}
+            >
+              {action === "edit" ? "Editar" : "Excluir"}
+            </button>
+          ))}
+        </>
+      ) : (
+        <button
+          className="map-primary"
+          ref={trigger}
+          type="button"
+          disabled={!types?.length}
+          hidden={selecting}
+          onClick={() => {
+            setSuccess(false);
+            setSelecting(true);
+          }}
+        >
+          Adicionar ocorrência
+        </button>
+      )}
       {!types ? (
         <span role="alert">Não foi possível carregar os tipos de ocorrência.</span>
       ) : (
@@ -106,54 +138,76 @@ export function OccurrenceCreator({
           </button>
         </>
       )}
-      {success && <span role="status">Ocorrência registrada.</span>}
+      {success && (
+        <span role="status">
+          {occurrence ? "Alteração salva." : "Ocorrência registrada."}
+        </span>
+      )}
       {point && (
         <dialog
           className="occurrence-dialog"
           ref={dialog}
-          aria-labelledby="create-title"
+          aria-labelledby={`title-${occurrence?.id ?? "new"}`}
           onCancel={(event) => {
             event.preventDefault();
             if (!saving) close();
           }}
         >
-          <h2 id="create-title">Nova ocorrência</h2>
+          <h2 id={`title-${occurrence?.id ?? "new"}`}>
+            {occurrence
+              ? mode === "edit"
+                ? "Editar ocorrência"
+                : "Excluir ocorrência"
+              : "Nova ocorrência"}
+          </h2>
           <p>
             Local selecionado · {point.lat.toFixed(5)}, {point.lng.toFixed(5)}
           </p>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => {
-              dialog.current?.close();
-              setPoint(null);
-              setError("");
-              setSelecting(true);
-            }}
-          >
-            Alterar localização
-          </button>
+          {!occurrence && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                dialog.current?.close();
+                setPoint(null);
+                setError("");
+                setSelecting(true);
+              }}
+            >
+              Alterar localização
+            </button>
+          )}
           <form onSubmit={(event) => void submit(event)}>
-            <label>
-              Tipo de ocorrência
-              <select required value={type} onChange={(e) => setType(e.target.value)}>
-                <option value="">Selecione o tipo</option>
-                {types?.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.nome}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Detalhes
-              <textarea
-                required
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </label>
+            {mode === "delete" ? (
+              <p>Confirma a exclusão de {occurrence?.tipo}? Esta ação é permanente.</p>
+            ) : (
+              <>
+                <label>
+                  Tipo de ocorrência
+                  <select
+                    required
+                    value={type}
+                    onChange={(e) => setType(e.target.value)}
+                  >
+                    <option value="">Selecione o tipo</option>
+                    {types?.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.nome}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Detalhes
+                  <textarea
+                    required
+                    rows={4}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                </label>
+              </>
+            )}
             {error && <p role="alert">{error}</p>}
             <footer>
               <button type="button" disabled={saving} onClick={close}>
@@ -162,7 +216,9 @@ export function OccurrenceCreator({
               <button
                 className="map-primary"
                 type="submit"
-                disabled={saving || !type || !description.trim()}
+                disabled={
+                  saving || (mode !== "delete" && (!type || !description.trim()))
+                }
               >
                 {saving ? "Registrando…" : "Confirmar"}
               </button>

@@ -1,7 +1,9 @@
 "use client";
 
+import { OccurrenceCreator } from "@/features/mapa/components/occurrence-creator";
+import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
 import { useState } from "react";
-import Link from "next/link";
+import { PageTabs } from "@/app/page-tabs";
 
 const creationDay = new Intl.DateTimeFormat("sv-SE", {
   dateStyle: "short",
@@ -24,6 +26,8 @@ function searchText(value: string) {
 export type Occurrence = {
   id: number;
   tipo: string;
+  autor_id?: number;
+  tipo_id?: number;
   descricao?: string;
   latitude: number;
   longitude: number;
@@ -31,7 +35,15 @@ export type Occurrence = {
 };
 
 /** Apresenta o resumo público das ocorrências registradas. */
-export function OccurrenceList({ occurrences }: { occurrences: Occurrence[] | null }) {
+export function OccurrenceList({
+  occurrences,
+  managed,
+  catalog,
+}: {
+  occurrences: Occurrence[] | null;
+  managed?: boolean;
+  catalog?: OccurrenceType[] | null;
+}) {
   const [types, setTypes] = useState<string[]>([]);
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -60,14 +72,13 @@ export function OccurrenceList({ occurrences }: { occurrences: Occurrence[] | nu
     setMonth(date.toISOString().slice(0, 7));
   }
 
+  const Container = managed ? "section" : "main";
   return (
-    <main className="occurrences-page">
+    <Container className="occurrences-page">
       <div className="page-heading">
-        <p className="eyebrow">Técnicas de Programação 2 · UnB</p>
-        <h1>Ocorrências</h1>
-        <Link href="/mapa" className="occurrence-view-link" prefetch={false}>
-          Ver mapa
-        </Link>
+        {!managed && <p className="eyebrow">Técnicas de Programação 2 · UnB</p>}
+        {managed ? <h2>Minhas ocorrências</h2> : <h1>Ocorrências</h1>}
+        {!managed && <PageTabs active="/ocorrencias" />}
       </div>
 
       {availableTypes.length > 0 && (
@@ -239,11 +250,14 @@ export function OccurrenceList({ occurrences }: { occurrences: Occurrence[] | nu
                     }).format(new Date(occurrence.criada_em))}
                   </time>
                 </p>
+                {managed && (
+                  <OccurrenceCreator occurrence={occurrence} types={catalog ?? null} />
+                )}
               </li>
             ))}
           </ul>
         </section>
       )}
-    </main>
+    </Container>
   );
 }

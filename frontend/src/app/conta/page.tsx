@@ -1,0 +1,31 @@
+import { redirect } from "next/navigation";
+import { PageTabs } from "../page-tabs";
+import { readSession } from "@/features/conta/session";
+import { loadOccurrences } from "@/features/ocorrencias/load-occurrences";
+import { loadTypes } from "@/features/ocorrencias/create-occurrence";
+import { OccurrenceList } from "@/features/ocorrencias/components/occurrence-list";
+
+export default async function AccountPage() {
+  const account = await readSession();
+  if (!account) redirect("/login");
+  const [all, types] = await Promise.all([loadOccurrences(), loadTypes()]);
+  return (
+    <main>
+      <h1>Gerenciar conta</h1>
+      <PageTabs active="/conta" />
+      <dl className="account-data">
+        <dt>Nome</dt>
+        <dd>{account.nome}</dd>
+        <dt>E-mail</dt>
+        <dd>{account.email}</dd>
+        <dt>Perfil</dt>
+        <dd>{account.papel}</dd>
+      </dl>
+      <OccurrenceList
+        managed
+        catalog={types}
+        occurrences={all?.filter((o) => o.autor_id === account.id) ?? null}
+      />
+    </main>
+  );
+}
