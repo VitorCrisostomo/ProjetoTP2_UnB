@@ -39,3 +39,10 @@ def salvar_preferencias() -> tuple[Response, int]:
         return jsonify({"erro": str(erro)}), 400
 
     return jsonify(_dados_preferencia(preferencia)), 200
+
+
+@preferencia_bp.get("/notificacoes/preferencias")
+def consultar_preferencias() -> tuple[Response, int]:
+    """Consulta as preferências de notificação da conta."""
+
+    return nao_autenticado()
