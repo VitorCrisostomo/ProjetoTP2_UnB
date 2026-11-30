@@ -6,6 +6,7 @@ export function PageTabs({ active }: { active: string }) {
       {[
         ["/mapa", "Mapa"],
         ["/ocorrencias", "Lista de Ocorrências"],
+        ["/estatisticas", "Estatísticas"],
         ["/conta", "Gerenciar conta"],
       ].map(([href, label]) => (
         <Link

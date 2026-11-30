@@ -37,7 +37,7 @@ export default async function MapPage() {
             apiKey={apiKey}
             occurrences={occurrences ?? []}
             types={types}
-            regions={regions}
+            regions={regions ?? []}
           />
         </>
       ) : (

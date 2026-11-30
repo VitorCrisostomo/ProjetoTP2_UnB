@@ -9,7 +9,7 @@ export type Region = {
   lon_max: number;
 };
 
-export async function loadRegions(): Promise<Region[]> {
+export async function loadRegions(): Promise<Region[] | null> {
   try {
     const response = await fetch(backendUrl("/regioes"), { cache: "no-store" });
     if (response.ok) {
@@ -24,5 +24,5 @@ export async function loadRegions(): Promise<Region[]> {
   } catch {
     // Keep occurrence markers available if regions cannot be loaded.
   }
-  return [];
+  return null;
 }
