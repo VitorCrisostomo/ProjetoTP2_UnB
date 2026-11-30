@@ -1,9 +1,12 @@
 "use client";
 import { useState, useRef, useEffect, useCallback } from "react";
-import { loadInbox, type InboxItem } from "../load-inbox";
+import { clearInbox, loadInbox, type InboxItem } from "../load-inbox";
 
 export function NotificationBell({ accountId }: { accountId: number }) {
   const [items, setItems] = useState<InboxItem[] | null>(null);
+  const [clearing, setClearing] = useState(false);
+  const [clearFailed, setClearFailed] = useState(false);
+  const clearedThrough = useRef(0);
   const [failed, setFailed] = useState(false);
   const [unread, setUnread] = useState(false);
   const [open, setOpen] = useState(false);
@@ -26,8 +29,9 @@ export function NotificationBell({ accountId }: { accountId: number }) {
   );
   const refresh = useCallback(async () => {
     const sequence = ++request.current;
-    const list = await loadInbox(accountId).catch(() => null);
+    const result = await loadInbox(accountId).catch(() => null);
     if (sequence !== request.current) return;
+    const list = result?.filter((item) => item.id > clearedThrough.current) ?? null;
     setFailed(list === null);
     if (!list) return;
     try {
@@ -79,6 +83,17 @@ export function NotificationBell({ accountId }: { accountId: number }) {
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
+  async function clearDisplayed() {
+    if (!items?.length || clearing) return;
+    const lastId = items[0].id;
+    setClearing(true);
+    setClearFailed(false);
+    if (await clearInbox(accountId, lastId).catch(() => false)) {
+      clearedThrough.current = lastId;
+      setItems((current) => current?.filter((item) => item.id > lastId) ?? []);
+    } else setClearFailed(true);
+    setClearing(false);
+  }
   return (
     <div ref={root} className="notification-bell">
       <button
@@ -113,9 +128,21 @@ export function NotificationBell({ accountId }: { accountId: number }) {
       {open && (
         <section id="account-inbox" aria-label="Notificações">
           <h2>Notificações</h2>
+          <button
+            type="button"
+            disabled={!items?.length || clearing}
+            onClick={() => void clearDisplayed()}
+          >
+            {clearing ? "Limpando…" : "Limpar notificações"}
+          </button>
+          {clearFailed && <p role="alert">Não foi possível limpar as notificações.</p>}
           {failed && <p role="alert">Não foi possível atualizar as notificações.</p>}
           {items?.length ? (
-            <ul className="occurrence-list">
+            <ul
+              tabIndex={0}
+              aria-label="Ocorrências de interesse"
+              className="occurrence-list inbox-results"
+            >
               {items.map((item) => (
                 <li className="occurrence-card" key={item.id}>
                   {item.mensagem}

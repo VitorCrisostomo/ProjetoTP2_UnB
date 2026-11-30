@@ -776,3 +776,21 @@ main:has(.admin-tabs) {
   background: var(--canvas);
   padding: 0.75rem;
 }
+
+.notification-bell section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.notification-bell section > button {
+  align-self: flex-start;
+}
+.notification-bell section > button:disabled {
+  opacity: 0.6;
+}
+.notification-bell .inbox-results {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
