@@ -1,9 +1,9 @@
 "use client";
 
-import { OccurrenceCreator } from "@/features/mapa/components/occurrence-creator";
+import { OccurrenceCreator } from "@/features/ocorrencias/components/occurrence-creator";
 import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
 import { useState } from "react";
-import { PageTabs } from "@/app/page-tabs";
+import { PageTabs } from "@/components/page-tabs";
 
 export type { OccurrenceType };
 

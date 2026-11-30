@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import {
   OccurrenceCreator,
   type SelectableMap,
-} from "@/features/mapa/components/occurrence-creator";
+} from "@/features/ocorrencias/components/occurrence-creator";
 import { createOccurrence, loadTypes } from "@/features/ocorrencias/create-occurrence";
 
 const { cookie, invalidate } = vi.hoisted(() => ({

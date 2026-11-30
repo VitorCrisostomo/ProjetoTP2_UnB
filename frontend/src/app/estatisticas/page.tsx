@@ -1,35 +1,12 @@
-import { PageTabs } from "@/app/page-tabs";
+import { PageTabs } from "@/components/page-tabs";
 import { loadRegions } from "@/features/mapa/load-regions";
-import { backendUrl } from "@/lib/api/backend";
-
-type RegionStatistics = {
-  total: number;
-  upvotes: number;
-  downvotes: number;
-  por_tipo: { tipo_id: number; tipo: string; total: number }[];
-  evolucao: { mes: string; total: number }[];
-};
+import { loadStatistics } from "@/features/estatisticas/load-statistics";
 
 const monthFormat = new Intl.DateTimeFormat("pt-BR", {
   month: "long",
   year: "numeric",
   timeZone: "UTC",
 });
-
-async function loadStatistics(regionId: number): Promise<RegionStatistics | null> {
-  try {
-    const response = await fetch(
-      backendUrl(`/ocorrencias/estatisticas?regiao_id=${regionId}`),
-      {
-        cache: "no-store",
-      },
-    );
-    if (response.ok) return (await response.json()) as RegionStatistics;
-  } catch {
-    // A falha de uma região é exibida no cartão correspondente.
-  }
-  return null;
-}
 
 export default async function StatisticsPage() {
   const regions = await loadRegions();

@@ -2,7 +2,10 @@
 
 import Script from "next/script";
 import { markerVotes } from "./marker-votes";
-import { OccurrenceCreator, type SelectableMap } from "./occurrence-creator";
+import {
+  OccurrenceCreator,
+  type SelectableMap,
+} from "@/features/ocorrencias/components/occurrence-creator";
 import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
 import { useEffect, useRef, useState } from "react";
 import type { Occurrence } from "@/features/ocorrencias/components/occurrence-list";

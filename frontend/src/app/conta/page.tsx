@@ -1,6 +1,6 @@
 import { AccountActions } from "@/features/conta/components/account-actions";
 import { redirect } from "next/navigation";
-import { PageTabs } from "../page-tabs";
+import { PageTabs } from "@/components/page-tabs";
 import { readSession } from "@/features/conta/session";
 import { loadOccurrences } from "@/features/ocorrencias/load-occurrences";
 import { loadTypes } from "@/features/ocorrencias/create-occurrence";
