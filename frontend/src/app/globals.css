@@ -66,6 +66,10 @@ p {
   border-radius: 0.75rem;
 }
 
+.type-results {
+  max-height: min(60dvh, 32rem);
+}
+
 .occurrence-list {
   display: grid;
   gap: 0.6rem;

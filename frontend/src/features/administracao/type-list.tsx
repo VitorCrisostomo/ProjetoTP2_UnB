@@ -21,29 +21,37 @@ export function TypeList({ types }: { types: OccurrenceType[] | null }) {
   return (
     <section aria-labelledby="type-list-title">
       <h2 id="type-list-title">Tipos de ocorrência permitidos</h2>
-      <button type="button" className="map-primary" onClick={() => open(null)}>
-        Adicionar tipo de ocorrência
-      </button>
+      <div className="map-creation">
+        <button type="button" className="map-primary" onClick={() => open(null)}>
+          Adicionar tipo de ocorrência
+        </button>
+      </div>
       {types === null ? (
         <p role="alert">Não foi possível carregar os tipos.</p>
       ) : types.length === 0 ? (
         <p>Nenhum tipo de ocorrência permitido.</p>
       ) : (
-        <ul className="occurrence-list">
-          {types.map((type) => (
-            <li key={type.id} className="occurrence-card">
-              <strong>{type.nome}</strong>
-              <div className="map-creation">
-                <button type="button" onClick={() => open(type)}>
-                  Editar
-                </button>
-                <button type="button" onClick={() => open(type, true)}>
-                  Excluir
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <section
+          className="occurrence-results type-results"
+          aria-label="Lista de tipos de ocorrência"
+          tabIndex={0}
+        >
+          <ul className="occurrence-list">
+            {types.map((type) => (
+              <li key={type.id} className="occurrence-card">
+                <strong>{type.nome}</strong>
+                <div className="map-creation">
+                  <button type="button" onClick={() => open(type)}>
+                    Editar
+                  </button>
+                  <button type="button" onClick={() => open(type, true)}>
+                    Excluir
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <dialog
         ref={dialog}
