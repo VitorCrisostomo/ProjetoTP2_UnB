@@ -56,6 +56,9 @@ def notificar_nova_ocorrencia(
     criada_em = datetime.now(UTC).isoformat(timespec="seconds")
 
     for preferencia in listar_preferencias(conexao):
+        if preferencia.conta_id == ocorrencia.autor_id:
+            continue
+
         inserir_notificacao(
             conexao,
             preferencia.conta_id,
