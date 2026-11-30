@@ -64,3 +64,17 @@ def test_definir_preferencia_com_tipo_desativado_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Tipo inválido."}
+
+
+def test_definir_preferencia_sem_regiao_retorna_400(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+) -> None:
+    """HU10 C6: a região de interesse é obrigatória."""
+    resposta = usuario.put(
+        "/notificacoes/preferencias",
+        json={"tipos_ids": [tipo_buraco]},
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Região inválida."}
