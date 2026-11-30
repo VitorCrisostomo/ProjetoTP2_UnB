@@ -1,4 +1,6 @@
 import { AccountActions } from "@/features/conta/components/account-actions";
+import { NotificationPreferences } from "@/features/conta/components/notification-preferences";
+import { loadNotificationPreferences } from "@/features/conta/notification-preferences";
 import { redirect } from "next/navigation";
 import { PageTabs } from "@/components/page-tabs";
 import { readSession } from "@/features/conta/session";
@@ -9,7 +11,11 @@ import { OccurrenceList } from "@/features/ocorrencias/components/occurrence-lis
 export default async function AccountPage() {
   const account = await readSession();
   if (!account) redirect("/login");
-  const [all, types] = await Promise.all([loadOccurrences(), loadTypes()]);
+  const [all, types, preferences] = await Promise.all([
+    loadOccurrences(),
+    loadTypes(),
+    loadNotificationPreferences(),
+  ]);
   return (
     <main>
       <h1>Gerenciar conta</h1>
@@ -23,6 +29,7 @@ export default async function AccountPage() {
         <dd>{account.papel}</dd>
       </dl>
       <AccountActions name={account.nome} email={account.email} />
+      <NotificationPreferences regions={preferences} />
       <OccurrenceList
         managed
         catalog={types}

@@ -70,6 +70,67 @@ p {
   max-height: min(60dvh, 32rem);
 }
 
+.preference-region {
+  min-inline-size: 0;
+  margin: 0;
+}
+.preference-region legend {
+  padding-inline: 0.4rem;
+  font-weight: 700;
+}
+.preference-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.preference-switch input {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0.15rem;
+  color: var(--text);
+  background: var(--control);
+  border: 1px solid var(--muted);
+  border-radius: 1rem;
+  cursor: pointer;
+}
+.preference-switch input::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  border-radius: 50%;
+}
+.preference-switch input:checked {
+  justify-content: end;
+  color: var(--canvas);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.preference-switch input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.preference-switch input:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+@media (forced-colors: active) {
+  .preference-switch input {
+    appearance: auto;
+  }
+  .preference-switch input::before {
+    content: none;
+  }
+}
+
 .occurrence-list {
   display: grid;
   gap: 0.6rem;
