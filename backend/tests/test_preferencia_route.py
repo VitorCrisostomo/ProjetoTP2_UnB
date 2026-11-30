@@ -1,5 +1,6 @@
 """Testes das preferências de notificação (HU10)."""
 
+import pytest
 from flask.testing import FlaskClient
 
 
@@ -14,6 +15,21 @@ def test_definir_preferencia_sem_login_retorna_401(client: FlaskClient) -> None:
 def test_definir_preferencia_sem_tipos_retorna_400(usuario: FlaskClient) -> None:
     """HU10 C2: é obrigatório escolher ao menos um tipo."""
     resposta = usuario.put("/notificacoes/preferencias", json={"regiao_id": 1})
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Tipos inválidos."}
+
+
+@pytest.mark.parametrize("tipos", [[], "1", 1, None])
+def test_definir_preferencia_com_tipos_invalidos_retorna_400(
+    usuario: FlaskClient,
+    tipos: object,
+) -> None:
+    """HU10 C3: `tipos_ids` precisa ser uma lista não vazia."""
+    resposta = usuario.put(
+        "/notificacoes/preferencias",
+        json={"tipos_ids": tipos, "regiao_id": 1},
+    )
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Tipos inválidos."}
