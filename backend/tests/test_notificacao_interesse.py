@@ -137,3 +137,21 @@ def test_ocorrencia_recusada_nao_gera_aviso(
     assert registro.status_code == 422
 
     assert outro_usuario.get("/notificacoes").get_json() == []
+
+
+def test_todas_as_contas_interessadas_sao_notificadas(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU10 C22: cada conta com preferência correspondente recebe um aviso."""
+    _preferir(client, [tipo_buraco], regiao_df)
+    _preferir(outro_usuario, [tipo_buraco], regiao_df)
+
+    assert _registrar(usuario, tipo_buraco).status_code == 201
+
+    assert len(client.get("/notificacoes").get_json()) == 1
+    assert len(outro_usuario.get("/notificacoes").get_json()) == 1
