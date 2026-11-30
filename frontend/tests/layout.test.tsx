@@ -31,4 +31,3 @@ it("mostra o nome da conta restaurada", async () => {
   const document = new DOMParser().parseFromString(html, "text/html");
   expect(document.querySelector("form button")?.textContent).toBe("Sair");
 });
-

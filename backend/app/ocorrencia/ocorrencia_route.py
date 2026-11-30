@@ -292,11 +292,14 @@ def consultar_votos(ocorrencia_id: int) -> tuple[Response, int]:
         """,
         (conta_id, ocorrencia_id),
     ).fetchone()
-    return jsonify({
-        **dict(votos),
-        "pode_votar": conta is not None and not conta.restrita
-        and ocorrencia.autor_id != conta_id,
-    }), 200
+    return jsonify(
+        {
+            **dict(votos),
+            "pode_votar": conta is not None
+            and not conta.restrita
+            and ocorrencia.autor_id != conta_id,
+        }
+    ), 200
 
 
 @ocorrencia_bp.post("/ocorrencias/<int:ocorrencia_id>/votos")

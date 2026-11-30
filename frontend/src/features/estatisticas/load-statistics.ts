@@ -8,7 +8,9 @@ type RegionStatistics = {
   evolucao: { mes: string; total: number }[];
 };
 
-export async function loadStatistics(regionId: number): Promise<RegionStatistics | null> {
+export async function loadStatistics(
+  regionId: number,
+): Promise<RegionStatistics | null> {
   try {
     const response = await fetch(
       backendUrl(`/ocorrencias/estatisticas?regiao_id=${regionId}`),

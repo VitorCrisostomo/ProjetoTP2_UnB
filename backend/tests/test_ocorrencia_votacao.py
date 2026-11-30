@@ -250,7 +250,10 @@ def test_troca_voto_e_atualiza_estatisticas(
     assert client.post(url, json={"valor": 1}).status_code == 201
     assert client.post(url, json={"valor": -1}).status_code == 201
     assert client.get(url).get_json() == {
-        "upvotes": 0, "downvotes": 1, "meu_voto": -1, "pode_votar": True,
+        "upvotes": 0,
+        "downvotes": 1,
+        "meu_voto": -1,
+        "pode_votar": True,
     }
     stats_url = f"/ocorrencias/estatisticas?regiao_id={regiao_df}"
     assert client.get(stats_url).get_json()["downvotes"] == 1
