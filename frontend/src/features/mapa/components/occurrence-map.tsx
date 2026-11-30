@@ -1,6 +1,6 @@
 "use client";
 
-import { MapDeleteDialog } from "./map-delete-dialog";
+import { OccurrenceDeleteDialog } from "@/features/ocorrencias/components/occurrence-delete-dialog";
 import Script from "next/script";
 import { markerVotes } from "./marker-votes";
 import {
@@ -210,7 +210,7 @@ export function OccurrenceMap({
           if (canDelete) {
             const remove = document.createElement("button");
             remove.type = "button";
-            remove.className = "marker-delete";
+            remove.className = "occurrence-delete";
             remove.textContent = "Excluir";
             remove.addEventListener("click", () => setDeleting(occurrence));
             content.append(remove);
@@ -248,7 +248,10 @@ export function OccurrenceMap({
   return (
     <>
       {canDelete && deleting && (
-        <MapDeleteDialog occurrence={deleting} onClose={() => setDeleting(null)} />
+        <OccurrenceDeleteDialog
+          occurrence={deleting}
+          onClose={() => setDeleting(null)}
+        />
       )}
       <Script
         src={`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&language=pt-BR`}

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { MapDeleteDialog } from "@/features/mapa/components/map-delete-dialog";
+import { OccurrenceDeleteDialog } from "@/features/ocorrencias/components/occurrence-delete-dialog";
 import { manageOccurrence } from "@/features/ocorrencias/create-occurrence";
 
 vi.mock("@/features/ocorrencias/create-occurrence", () => ({
@@ -28,14 +28,14 @@ it("mostra a ocorrência e só envia a exclusão após confirmação", async () 
   });
   try {
     const { unmount } = render(
-      <MapDeleteDialog occurrence={occurrence} onClose={onClose} />,
+      <OccurrenceDeleteDialog occurrence={occurrence} onClose={onClose} />,
     );
     expect(screen.getByRole("dialog", { name: "Excluir ocorrência" })).toBeVisible();
     expect(screen.getByText("Poste apagado")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(manageOccurrence).not.toHaveBeenCalled();
     unmount();
-    render(<MapDeleteDialog occurrence={occurrence} onClose={onClose} />);
+    render(<OccurrenceDeleteDialog occurrence={occurrence} onClose={onClose} />);
     fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     expect(manageOccurrence).toHaveBeenCalledWith(8, null);
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(2));

@@ -575,7 +575,7 @@ p {
   display: none;
 }
 
-.marker-delete {
+.occurrence-delete {
   margin-top: 0.65rem;
   padding: 0.4rem 0.7rem;
   border: 1px solid var(--border);
@@ -586,7 +586,7 @@ p {
   cursor: pointer;
 }
 
-.marker-delete:hover,
-.marker-delete:focus-visible {
+.occurrence-delete:hover,
+.occurrence-delete:focus-visible {
   border-color: currentColor;
 }

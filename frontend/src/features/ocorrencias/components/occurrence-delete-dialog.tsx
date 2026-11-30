@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { manageOccurrence } from "@/features/ocorrencias/create-occurrence";
 import type { Occurrence } from "@/features/ocorrencias/components/occurrence-list";
 
-export function MapDeleteDialog({
+export function OccurrenceDeleteDialog({
   occurrence,
   onClose,
 }: {
@@ -28,7 +28,7 @@ export function MapDeleteDialog({
       else onClose();
     } catch {
       setError(
-        "Não foi possível concluir a exclusão. Confira o mapa antes de tentar novamente.",
+        "Não foi possível concluir a exclusão. Confira a ocorrência antes de tentar novamente.",
       );
     } finally {
       setPending(false);
@@ -40,13 +40,13 @@ export function MapDeleteDialog({
       <dialog
         ref={dialog}
         className="occurrence-dialog"
-        aria-labelledby="map-delete-title"
+        aria-labelledby="occurrence-delete-title"
         onCancel={(event) => {
           event.preventDefault();
           if (!pending) onClose();
         }}
       >
-        <h2 id="map-delete-title">Excluir ocorrência</h2>
+        <h2 id="occurrence-delete-title">Excluir ocorrência</h2>
         <p>
           <strong>{occurrence.tipo}</strong>
         </p>

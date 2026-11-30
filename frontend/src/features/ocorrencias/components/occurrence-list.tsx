@@ -1,5 +1,6 @@
 "use client";
 
+import { OccurrenceDeleteDialog } from "./occurrence-delete-dialog";
 import { OccurrenceCreator } from "@/features/ocorrencias/components/occurrence-creator";
 import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
 import { useState } from "react";
@@ -41,11 +42,14 @@ export function OccurrenceList({
   occurrences,
   managed,
   catalog,
+  canDelete = false,
 }: {
   occurrences: Occurrence[] | null;
   managed?: boolean;
+  canDelete?: boolean;
   catalog?: OccurrenceType[] | null;
 }) {
+  const [deleting, setDeleting] = useState<Occurrence | null>(null);
   const [types, setTypes] = useState<string[]>([]);
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -252,6 +256,15 @@ export function OccurrenceList({
                     }).format(new Date(occurrence.criada_em))}
                   </time>
                 </p>
+                {canDelete && !managed && (
+                  <button
+                    className="occurrence-delete"
+                    type="button"
+                    onClick={() => setDeleting(occurrence)}
+                  >
+                    Excluir
+                  </button>
+                )}
                 {managed && (
                   <OccurrenceCreator occurrence={occurrence} types={catalog ?? null} />
                 )}
@@ -259,6 +272,12 @@ export function OccurrenceList({
             ))}
           </ul>
         </section>
+      )}
+      {canDelete && deleting && (
+        <OccurrenceDeleteDialog
+          occurrence={deleting}
+          onClose={() => setDeleting(null)}
+        />
       )}
     </Container>
   );
