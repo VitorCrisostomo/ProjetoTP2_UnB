@@ -616,3 +616,13 @@ main:has(.admin-tabs) {
   background: #f8717126;
   color: #fecaca;
 }
+
+.occurrence-card.own-account {
+  background: #15283b;
+  border-color: #7dd3fc;
+}
+
+.own-account h2,
+.own-account a {
+  color: #bae6fd;
+}
