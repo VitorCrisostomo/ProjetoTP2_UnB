@@ -1,8 +1,11 @@
 """Endpoints das preferências de notificação (HU10)."""
 
-from flask import Blueprint, Response
+from flask import Blueprint, Response, jsonify, request
 
-from app.auth import nao_autenticado
+from app.auth import conta_autenticada, nao_autenticado
+from app.conta.conta_model import DadosInvalidosError
+from app.db import get_db
+from app.preferencia.preferencia_service import definir_preferencia
 
 preferencia_bp = Blueprint("preferencia", __name__)
 
@@ -11,4 +14,14 @@ preferencia_bp = Blueprint("preferencia", __name__)
 def salvar_preferencias() -> tuple[Response, int]:
     """Cadastra ou substitui as preferências de notificação da conta."""
 
-    return nao_autenticado()
+    conta = conta_autenticada()
+
+    if conta is None:
+        return nao_autenticado()
+
+    try:
+        definir_preferencia(get_db(), conta, request.get_json(silent=True))
+    except DadosInvalidosError as erro:
+        return jsonify({"erro": str(erro)}), 400
+
+    return jsonify({}), 200
