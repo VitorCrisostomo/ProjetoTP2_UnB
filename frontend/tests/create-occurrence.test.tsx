@@ -123,3 +123,52 @@ it("consulta o catálogo de tipos ativos e identifica falha na consulta", async 
   });
   expect(await loadTypes()).toBeNull();
 });
+
+it("edita sem enviar coordenadas e exige confirmação para excluir", async () => {
+  cookie.mockReturnValue({ value: "teste" });
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockResolvedValue(new Response(null, { status: 204 }));
+  vi.stubGlobal("fetch", fetch);
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  render(
+    <OccurrenceCreator
+      occurrence={{
+        id: 7,
+        tipo: "Via",
+        tipo_id: 2,
+        descricao: "Piso",
+        latitude: 1,
+        longitude: 2,
+        criada_em: "2026-01-01",
+      }}
+      types={[{ id: 2, nome: "Via" }]}
+    />,
+  );
+  fireEvent.click(screen.getByText("Editar"));
+  expect(screen.queryByText("Alterar localização")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Detalhes"), {
+    target: { value: "Piso quebrado" },
+  });
+  fireEvent.click(screen.getByText("Confirmar"));
+  await screen.findByText("Alteração salva.");
+  expect(fetch.mock.calls[0][1]).toMatchObject({
+    method: "PUT",
+    body: JSON.stringify({ tipo_id: 2, descricao: "Piso quebrado" }),
+  });
+  fireEvent.click(screen.getByText("Excluir"));
+  fireEvent.click(screen.getByText("Cancelar"));
+  expect(fetch).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByText("Excluir"));
+  fireEvent.click(screen.getByText("Confirmar"));
+  await screen.findByText("Alteração salva.");
+  expect(fetch.mock.calls[1][1]).toMatchObject({
+    method: "DELETE",
+    body: JSON.stringify({ confirmar: true }),
+  });
+});
