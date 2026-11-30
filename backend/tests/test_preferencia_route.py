@@ -1,7 +1,10 @@
 """Testes das preferências de notificação (HU10)."""
 
 import pytest
+from flask import Flask
 from flask.testing import FlaskClient
+
+from app.db import get_db
 
 
 def test_definir_preferencia_sem_login_retorna_401(client: FlaskClient) -> None:
@@ -92,3 +95,32 @@ def test_definir_preferencia_com_regiao_inexistente_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Região inválida."}
+
+
+def test_definir_preferencia_valida_retorna_200_e_persiste(
+    app: Flask,
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU10 C8: tipos e região válidos são gravados."""
+    conta_id = usuario.get("/conta").get_json()["id"]
+
+    resposta = usuario.put(
+        "/notificacoes/preferencias",
+        json={"tipos_ids": [tipo_buraco], "regiao_id": regiao_df},
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == {"tipos_ids": [tipo_buraco], "regiao_id": regiao_df}
+    with app.app_context():
+        linha = (
+            get_db()
+            .execute(
+                "SELECT regiao_id FROM preferencias_notificacao WHERE conta_id = ?",
+                (conta_id,),
+            )
+            .fetchone()
+        )
+    assert linha is not None
+    assert linha["regiao_id"] == regiao_df
