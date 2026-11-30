@@ -5,6 +5,8 @@ import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
 import { useState } from "react";
 import { PageTabs } from "@/app/page-tabs";
 
+export type { OccurrenceType };
+
 const creationDay = new Intl.DateTimeFormat("sv-SE", {
   dateStyle: "short",
   timeZone: "America/Sao_Paulo",
