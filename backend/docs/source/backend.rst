@@ -40,6 +40,25 @@ O esquema de domínio será definido quando os requisitos estiverem disponíveis
 esta estrutura não implementa cadastro ou gerenciamento de ocorrências.
 Conexões SQLite são fechadas ao encerrar cada contexto da aplicação.
 
+Criar uma conta de moderação
+----------------------------
+
+Após executar ``init-db``, rode o comando no diretório ``backend``.
+
+.. code-block:: powershell
+
+   .\criar-moderador.ps1
+
+O comando solicita nome, e-mail, senha e confirmação da senha. A digitação da
+senha fica oculta. Em outros sistemas, use
+``python -m flask --app app criar-moderador``. A conta recebe o papel
+``administrador``, usado pelo backend para moderação. Se o e-mail
+já estiver cadastrado, o comando recusa a criação. Para promover uma conta
+existente, use ``definir-papel EMAIL administrador``.
+
+Inicie o Flask com ``TP2_SECRET_KEY`` configurada para poder entrar com a
+conta criada.
+
 Verificações
 ------------
 

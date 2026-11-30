@@ -1,5 +1,5 @@
-import { ProjectIntro } from "@/components/project-intro";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return <ProjectIntro />;
+  redirect("/mapa");
 }
