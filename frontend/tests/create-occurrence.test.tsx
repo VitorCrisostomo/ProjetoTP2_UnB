@@ -1,13 +1,16 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { OccurrenceCreator } from "@/features/mapa/components/occurrence-creator";
+import {
+  OccurrenceCreator,
+  type SelectableMap,
+} from "@/features/mapa/components/occurrence-creator";
 import { createOccurrence, loadTypes } from "@/features/ocorrencias/create-occurrence";
 
 const { cookie, invalidate } = vi.hoisted(() => ({
   cookie: vi.fn(),
   invalidate: vi.fn(),
 }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: cookie }) }));
+vi.mock("next/headers", () => ({ cookies: () => Promise.resolve({ get: cookie }) }));
 vi.mock("next/cache", () => ({ revalidatePath: invalidate }));
 
 afterEach(() => {
@@ -22,13 +25,14 @@ const draft = {
   longitude: -47.9,
 };
 function start() {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
   const remove = vi.fn();
-  const addListener = vi.fn(
-    (
-      _event: string,
-      _handler: (e: { latLng: { toJSON(): { lat: number; lng: number } } }) => void,
-    ) => ({ remove }),
-  );
+  const addListener = vi.fn<SelectableMap["addListener"]>().mockReturnValue({ remove });
   render(
     <OccurrenceCreator map={{ addListener }} types={[{ id: 2, nome: "Iluminação" }]} />,
   );
@@ -62,13 +66,14 @@ it("permite cancelar a seleção e o formulário sem gravar", () => {
 it("mantém os dados em caso de erro e atualiza mapa e lista após a confirmação", async () => {
   cookie.mockReturnValue({ value: "sessao-teste" });
   const fetch = vi
-    .fn()
+    .fn<typeof globalThis.fetch>()
     .mockResolvedValueOnce(
       Response.json({ erro: "Localização não permitida." }, { status: 422 }),
     )
     .mockResolvedValueOnce(Response.json({ id: 1 }, { status: 201 }));
   vi.stubGlobal("fetch", fetch);
-  start().pick();
+  const { pick } = start();
+  pick();
   fireEvent.change(screen.getByLabelText("Tipo de ocorrência"), {
     target: { value: "2" },
   });
@@ -81,7 +86,9 @@ it("mantém os dados em caso de erro e atualiza mapa e lista após a confirmaç�
     "Localização não permitida.",
   );
   expect(screen.getByLabelText("Detalhes")).toHaveValue(draft.descricao);
-  fireEvent.click(confirm);
+  fireEvent.click(screen.getByRole("button", { name: "Alterar localização" }));
+  pick();
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
   expect(await screen.findByText("Ocorrência registrada.")).toBeVisible();
   const [url, options] = fetch.mock.calls[1];
   expect(url).toMatch(/\/ocorrencias$/);
@@ -89,7 +96,7 @@ it("mantém os dados em caso de erro e atualiza mapa e lista após a confirmaç�
     method: "POST",
     headers: { Cookie: "session=sessao-teste" },
   });
-  expect(JSON.parse(options.body)).toEqual(draft);
+  expect(options?.body).toBe(JSON.stringify(draft));
   expect(invalidate.mock.calls).toEqual([["/mapa"], ["/ocorrencias"]]);
 });
 
