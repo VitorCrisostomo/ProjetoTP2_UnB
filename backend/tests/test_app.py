@@ -17,9 +17,13 @@ def test_health() -> None:
     assert app.test_client().get("/inexistente").status_code == 404
 
 
-def test_default_database() -> None:
+def test_default_database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "flask.Flask.auto_find_instance_path", lambda self: str(tmp_path)
+    )
     app = create_app()
     assert app.config["DATABASE"] == str(Path(app.instance_path) / "tp2.sqlite3")
+    assert app.test_client().get("/regioes").get_json() == []
 
 
 def test_database_lifecycle(tmp_path: Path) -> None:

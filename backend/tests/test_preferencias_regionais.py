@@ -5,7 +5,8 @@ import json
 from flask import Flask
 from flask.testing import FlaskClient
 
-from app.db import get_db, init_db
+from app import create_app
+from app.db import get_db
 
 REGIOES = "/notificacoes/preferencias/regioes"
 
@@ -96,6 +97,7 @@ def test_migracao_preserva_escolhas_e_permite_cancelar_sem_ocorrencias(
     conta = usuario.get("/conta").get_json()["id"]
     with app.app_context():
         banco = get_db()
+        banco.execute("DROP VIEW tipos_presentes_por_regiao")
         banco.execute("DROP TABLE preferencias_notificacao")
         banco.execute("""CREATE TABLE preferencias_notificacao (
             conta_id INTEGER PRIMARY KEY, regiao_id INTEGER, tipos_ids TEXT)""")
@@ -104,9 +106,18 @@ def test_migracao_preserva_escolhas_e_permite_cancelar_sem_ocorrencias(
             (conta, regiao_df, json.dumps([tipo_buraco])),
         )
         banco.commit()
-        init_db()
-        init_db()
-    tipos = usuario.get(REGIOES).get_json()[0]["tipos"]
+    # O servidor pode ser iniciado diretamente pelo Flask, sem executar init-db.
+    for _ in range(2):
+        cliente = create_app(dict(app.config)).test_client()
+        assert (
+            cliente.post(
+                "/login", json={"email": "usuario@papel.teste.com", "senha": "Senha123"}
+            ).status_code
+            == 200
+        )
+        resposta = cliente.get(REGIOES)
+        assert resposta.status_code == 200
+    tipos = resposta.get_json()[0]["tipos"]
     assert tipos == [{"id": tipo_buraco, "nome": "Buraco", "habilitado": True}]
     assert (
         usuario.delete(f"{REGIOES}/{regiao_df}/tipos/{tipo_buraco}").status_code == 204
