@@ -12,6 +12,7 @@ export function PageTabs({ active }: { active: string }) {
         <Link
           key={href}
           href={href}
+          prefetch={href === "/estatisticas" ? false : undefined}
           aria-current={active === href ? "page" : undefined}
         >
           {label}

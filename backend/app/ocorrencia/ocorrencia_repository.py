@@ -282,6 +282,7 @@ def criar_tabela_votos(conexao: sqlite3.Connection) -> None:
         CREATE TABLE IF NOT EXISTS votos (
             ocorrencia_id INTEGER NOT NULL,
             conta_id INTEGER NOT NULL,
+            valor INTEGER NOT NULL DEFAULT 1 CHECK (valor IN (-1, 1)),
             PRIMARY KEY (ocorrencia_id, conta_id),
             FOREIGN KEY (ocorrencia_id)
                 REFERENCES ocorrencias(id) ON DELETE CASCADE,
@@ -290,6 +291,12 @@ def criar_tabela_votos(conexao: sqlite3.Connection) -> None:
         )
         """
     )
+    colunas = conexao.execute("PRAGMA table_info(votos)").fetchall()
+    if not any(coluna[1] == "valor" for coluna in colunas):
+        conexao.execute(
+            "ALTER TABLE votos ADD COLUMN valor INTEGER NOT NULL DEFAULT 1"
+            " CHECK (valor IN (-1, 1))"
+        )
     conexao.commit()
 
 
@@ -297,16 +304,17 @@ def inserir_voto(
     conexao: sqlite3.Connection,
     ocorrencia_id: int,
     conta_id: int,
+    valor: int = 1,
 ) -> bool:
     """Persiste o voto e informa se foi inserido."""
     cursor = conexao.execute(
         """
-        INSERT INTO votos (ocorrencia_id, conta_id)
-        VALUES (?, ?)
-        ON CONFLICT (ocorrencia_id, conta_id)
-        DO NOTHING
+        INSERT INTO votos (ocorrencia_id, conta_id, valor)
+        VALUES (?, ?, ?)
+        ON CONFLICT (ocorrencia_id, conta_id) DO UPDATE SET valor = excluded.valor
+        WHERE votos.valor != excluded.valor
         """,
-        (ocorrencia_id, conta_id),
+        (ocorrencia_id, conta_id, valor),
     )
     conexao.commit()
     return cursor.rowcount == 1

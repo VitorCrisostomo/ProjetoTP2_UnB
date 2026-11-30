@@ -4,6 +4,8 @@ import { backendUrl } from "@/lib/api/backend";
 
 type RegionStatistics = {
   total: number;
+  upvotes: number;
+  downvotes: number;
   por_tipo: { tipo_id: number; tipo: string; total: number }[];
   evolucao: { mes: string; total: number }[];
 };
@@ -61,6 +63,10 @@ export default async function StatisticsPage() {
                 <>
                   <p>
                     Total de ocorrências <strong>{statistics.total}</strong>
+                  </p>
+                  <p>
+                    Upvotes <strong>{statistics.upvotes}</strong> · Downvotes{" "}
+                    <strong>{statistics.downvotes}</strong>
                   </p>
                   {statistics.total === 0 ? (
                     <p>Nenhuma ocorrência registrada nesta região.</p>

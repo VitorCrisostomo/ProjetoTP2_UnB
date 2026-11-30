@@ -1,6 +1,7 @@
 "use client";
 
 import Script from "next/script";
+import { markerVotes } from "./marker-votes";
 import { OccurrenceCreator, type SelectableMap } from "./occurrence-creator";
 import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
 import { useEffect, useRef, useState } from "react";
@@ -195,7 +196,7 @@ export function OccurrenceMap({
           const date = document.createElement("time");
           date.dateTime = occurrence.criada_em;
           date.textContent = dateFormatter.format(new Date(occurrence.criada_em));
-          content.append(title, description, date);
+          content.append(title, description, date, markerVotes(occurrence.id));
           details.setContent(content);
           details.open({ map, anchor: marker });
         });
