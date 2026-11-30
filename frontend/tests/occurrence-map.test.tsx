@@ -69,7 +69,29 @@ it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", asy
         },
       ]),
   });
-  vi.stubGlobal("fetch", fetch);
+  vi.stubGlobal("fetch", (url: string, options: RequestInit) =>
+    url.endsWith("/regioes")
+      ? Promise.resolve(
+          Response.json([
+            {
+              id: 1,
+              nome: "Plano Piloto",
+              lat_min: -16,
+              lat_max: -15,
+              lon_min: -48,
+              lon_max: -47,
+            },
+          ]),
+        )
+      : fetch(url, options),
+  );
+  const setMap = vi.fn();
+  const Polygon = vi.fn(function () {
+    return { setMap };
+  });
+  const Polyline = vi.fn(function () {
+    return { setMap };
+  });
   const fitBounds = vi.fn();
   const Map = vi.fn(function () {
     return { fitBounds };
@@ -87,6 +109,8 @@ it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", asy
           name === "maps"
             ? {
                 Map,
+                Polygon,
+                Polyline,
                 InfoWindow: function () {
                   return { open, setContent, close: vi.fn() };
                 },
@@ -98,7 +122,7 @@ it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", asy
     },
   });
 
-  render(await MapPage());
+  const { unmount } = render(await MapPage());
   const sdk = screen.getByRole("button", { name: "Simular SDK" });
   expect(sdk.getAttribute("data-src")).toContain("key=chave-de-teste");
   fireEvent.click(sdk);
@@ -120,6 +144,21 @@ it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", asy
     }),
   );
   expect(AdvancedMarkerElement).toHaveBeenCalledTimes(2);
+  expect(Polygon).toHaveBeenCalledWith(
+    expect.objectContaining({ fillOpacity: 0.13, clickable: false }),
+  );
+  expect(Polyline).toHaveBeenCalledWith(
+    expect.objectContaining({
+      clickable: false,
+      path: [
+        { lat: -16, lng: -48 },
+        { lat: -16, lng: -47 },
+        { lat: -15, lng: -47 },
+        { lat: -15, lng: -48 },
+        { lat: -16, lng: -48 },
+      ],
+    }),
+  );
   expect(fitBounds).toHaveBeenCalledWith(
     { north: -15.8, south: -15.9, east: -47.8, west: -47.9 },
     48,
@@ -128,6 +167,8 @@ it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", asy
   expect(setContent.mock.calls[0][0]).toHaveTextContent("Piso danificado");
   expect(open).toHaveBeenCalledOnce();
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  unmount();
+  expect(setMap.mock.calls).toEqual([[null], [null]]);
   expect(screen.queryByRole("button", { name: "Adicionar ocorrência" })).toBeNull();
 });
 
