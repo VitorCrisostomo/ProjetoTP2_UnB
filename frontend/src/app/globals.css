@@ -477,29 +477,93 @@ p {
   overflow-wrap: anywhere;
 }
 
+.occurrence-map .gm-style-iw-c:has(.marker-details),
+.occurrence-map .gm-style-iw-t:has(.marker-details) .gm-style-iw-tc::after {
+  background: var(--surface);
+}
+
+.occurrence-map .gm-style-iw-d:has(.marker-details) {
+  color-scheme: dark;
+}
+
+.occurrence-map .gm-style-iw-c:has(.marker-details) .gm-ui-hover-effect {
+  filter: invert(1);
+}
+
+.marker-details {
+  width: min(18rem, 64vw);
+  padding: 0.15rem 0.25rem 0.5rem 0.1rem;
+  color: var(--text);
+  font:
+    400 0.875rem/1.5 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.marker-details h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.marker-details > p {
+  margin: 0 0 0.7rem;
+  white-space: pre-wrap;
+}
+
+.marker-details time {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
 .marker-votes {
-  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
 }
 
 .marker-votes button {
-  margin: 0 0.35rem 0.25rem 0;
-  padding: 0.35rem 0.55rem;
+  flex: 1 1 auto;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.5rem;
   color: var(--text);
   background: var(--control);
   border: 1px solid var(--border);
-  border-radius: 0.4rem;
+  border-radius: 0.5rem;
   font: inherit;
+  font-weight: 600;
 }
 
+.marker-votes button:enabled {
+  cursor: pointer;
+}
+
+.marker-votes button:enabled:hover,
 .marker-votes button[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
 }
 
+.marker-votes button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .marker-votes button:disabled {
-  opacity: 0.7;
+  color: var(--muted);
 }
 
 .marker-votes p {
+  flex-basis: 100%;
   margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.marker-votes p:empty {
+  display: none;
 }

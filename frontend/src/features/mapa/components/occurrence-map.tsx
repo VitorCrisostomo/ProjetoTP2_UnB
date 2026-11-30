@@ -188,15 +188,18 @@ export function OccurrenceMap({
         });
         markers.push(marker);
         marker.addEventListener("gmp-click", () => {
-          const content = document.createElement("div");
-          const title = document.createElement("strong");
+          const content = document.createElement("article");
+          content.className = "marker-details";
+          const title = document.createElement("h2");
           title.textContent = occurrence.tipo;
           const description = document.createElement("p");
           description.textContent = occurrence.descricao ?? "";
           const date = document.createElement("time");
           date.dateTime = occurrence.criada_em;
           date.textContent = dateFormatter.format(new Date(occurrence.criada_em));
-          content.append(title, description, date, markerVotes(occurrence.id));
+          content.append(title);
+          if (description.textContent) content.append(description);
+          content.append(date, markerVotes(occurrence.id));
           details.setContent(content);
           details.open({ map, anchor: marker });
         });
