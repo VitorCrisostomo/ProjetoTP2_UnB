@@ -5,7 +5,7 @@ import RegionsPage from "@/app/administracao/regioes/page";
 vi.mock("@/features/administracao/admin-session", () => ({ requireAdmin: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: () => ({ value: "teste" }) }),
+  cookies: () => Promise.resolve({ get: () => ({ value: "teste" }) }),
 }));
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -17,10 +17,26 @@ it.each([
   ["Editar", "PUT", "/tipos/5"],
   ["Excluir", "POST", "/tipos/5/desativar"],
 ])("lista tipos e permite %s sem depender do mapa", async (label, method, path) => {
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = true;
+      },
+    },
+    close: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = false;
+      },
+    },
+  });
   vi.stubEnv("NEXT_PUBLIC_GOOGLE_MAPS_API_KEY", "");
   const api = vi
     .fn()
-    .mockImplementation(async () => Response.json([{ id: 5, nome: "Buraco" }]));
+    .mockImplementation(() =>
+      Promise.resolve(Response.json([{ id: 5, nome: "Buraco" }])),
+    );
   vi.stubGlobal("fetch", api);
   render(await RegionsPage());
   expect(screen.getByText("Buraco")).toBeVisible();
@@ -41,7 +57,7 @@ it.each([
       expect.stringMatching(new RegExp(path + "$")),
       expect.objectContaining({
         method,
-        headers: expect.objectContaining({ Cookie: "session=teste" }),
+        headers: { Cookie: "session=teste", "Content-Type": "application/json" },
         ...(label === "Excluir"
           ? {}
           : { body: JSON.stringify({ nome: "Alagamento" }) }),
