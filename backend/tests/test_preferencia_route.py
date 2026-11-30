@@ -191,3 +191,19 @@ def test_cancelar_preferencia_inexistente_retorna_404(usuario: FlaskClient) -> N
 
     assert resposta.status_code == 404
     assert resposta.get_json() == {"erro": "Preferências não cadastradas."}
+
+
+def test_cancelar_preferencia_retorna_200_e_remove_a_preferencia(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU10 C15: depois de cancelar, a conta fica sem preferências."""
+    dados = {"tipos_ids": [tipo_buraco], "regiao_id": regiao_df}
+    assert usuario.put("/notificacoes/preferencias", json=dados).status_code == 200
+
+    resposta = usuario.delete("/notificacoes/preferencias")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == {"mensagem": "Preferências canceladas com sucesso."}
+    assert usuario.get("/notificacoes/preferencias").status_code == 404
