@@ -36,7 +36,7 @@ it("orienta a configuração quando a chave está ausente", async () => {
   vi.stubEnv("NEXT_PUBLIC_GOOGLE_MAPS_API_KEY", "");
   render(await MapPage());
   expect(screen.getByRole("heading", { name: "Mapa de ocorrências" })).toBeVisible();
-  expect(screen.getByRole("link", { name: "Lista" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "Lista de Ocorrências" })).toHaveAttribute(
     "href",
     "/ocorrencias",
   );
