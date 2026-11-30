@@ -156,12 +156,20 @@ def remover_ocorrencia(
 
 def listar_ocorrencias(
     conexao: sqlite3.Connection,
-    tipo_id: int | None = None,
+    tipos_ids: list[int] | None = None,
 ) -> list[Ocorrencia]:
-    """Lista ocorrências, opcionalmente filtradas por tipo."""
+    """Lista ocorrências, opcionalmente filtradas por um ou mais tipos."""
+
+    filtro = ""
+    parametros: tuple[int, ...] = ()
+
+    if tipos_ids:
+        marcadores = ", ".join("?" for _ in tipos_ids)
+        filtro = f"WHERE o.tipo_id IN ({marcadores})"
+        parametros = tuple(tipos_ids)
 
     registros = conexao.execute(
-        """
+        f"""
         SELECT o.id, o.autor_id, o.tipo_id,
                t.nome AS tipo, o.descricao,
                o.latitude, o.longitude, o.criada_em,
@@ -172,10 +180,10 @@ def listar_ocorrencias(
                 ) AS total_votos
         FROM ocorrencias o
         JOIN tipos_ocorrencia t ON t.id = o.tipo_id
-        WHERE (? IS NULL OR o.tipo_id = ?)
+        {filtro}
         ORDER BY o.id DESC
         """,
-        (tipo_id, tipo_id),
+        parametros,
     ).fetchall()
 
     return [

@@ -173,14 +173,14 @@ def excluir_ocorrencia_registrada(
 def listar_ocorrencias() -> tuple[Response, int]:
     """Lista publicamente as ocorrências registradas."""
 
-    tipo_id = request.args.get("tipo_id", type=int)
-
-    if "tipo_id" in request.args and tipo_id is None:
+    try:
+        tipos_ids = [int(valor) for valor in request.args.getlist("tipo_id")]
+    except ValueError:
         return jsonify({"erro": "Tipo inválido."}), 400
 
     ocorrencias = obter_ocorrencias(
         get_db(),
-        tipo_id,
+        tipos_ids,
     )
 
     registrar_pesquisa(

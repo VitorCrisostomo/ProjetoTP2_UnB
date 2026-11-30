@@ -28,7 +28,9 @@ extensions = [
 autodoc_typehints = "description"
 nitpick_ignore = [
     ("py:class", "flask.app.Flask"),
+    ("py:class", "flask.wrappers.Response"),
     ("py:class", "sqlite3.Connection"),
+    ("py:class", "datetime.date"),
 ]
 
 templates_path: list[str] = []

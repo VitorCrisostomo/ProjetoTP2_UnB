@@ -210,3 +210,36 @@ def test_filtrar_ocorrencias_com_tipo_invalido_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Tipo inválido."}
+
+
+def test_listar_ocorrencias_filtradas_por_mais_de_um_tipo(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU09 C4: o filtro aceita um ou mais tipos."""
+    tipos = [tipo_buraco]
+    for nome in ("Alagamento", "Lixo"):
+        cadastro = administrador.post("/tipos", json={"nome": nome})
+        assert cadastro.status_code == 201
+        tipos.append(cadastro.get_json()["id"])
+    criadas = []
+    for tipo_id in tipos:
+        registro = usuario.post(
+            "/ocorrencias",
+            json={
+                "tipo_id": tipo_id,
+                "descricao": "Problema na via",
+                "latitude": -15.79,
+                "longitude": -47.88,
+            },
+        )
+        assert registro.status_code == 201
+        criadas.append(registro.get_json())
+
+    resposta = client.get(f"/ocorrencias?tipo_id={tipos[0]}&tipo_id={tipos[1]}")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == [criadas[1], criadas[0]]
