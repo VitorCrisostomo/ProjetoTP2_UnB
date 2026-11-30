@@ -124,3 +124,11 @@ def test_definir_preferencia_valida_retorna_200_e_persiste(
         )
     assert linha is not None
     assert linha["regiao_id"] == regiao_df
+
+
+def test_consultar_preferencia_sem_login_retorna_401(client: FlaskClient) -> None:
+    """HU10 C9: usuário não autenticado não consulta preferências."""
+    resposta = client.get("/notificacoes/preferencias")
+
+    assert resposta.status_code == 401
+    assert resposta.get_json() == {"erro": "Não autenticado."}
