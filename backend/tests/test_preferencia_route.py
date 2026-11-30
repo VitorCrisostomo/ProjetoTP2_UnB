@@ -183,3 +183,11 @@ def test_cancelar_preferencia_sem_login_retorna_401(client: FlaskClient) -> None
 
     assert resposta.status_code == 401
     assert resposta.get_json() == {"erro": "Não autenticado."}
+
+
+def test_cancelar_preferencia_inexistente_retorna_404(usuario: FlaskClient) -> None:
+    """HU10 C14: não há o que cancelar."""
+    resposta = usuario.delete("/notificacoes/preferencias")
+
+    assert resposta.status_code == 404
+    assert resposta.get_json() == {"erro": "Preferências não cadastradas."}
