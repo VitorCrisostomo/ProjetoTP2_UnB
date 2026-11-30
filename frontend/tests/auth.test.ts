@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { login, logout, register } from "@/features/conta/auth-actions";
+import {
+  deleteAccount,
+  login,
+  logout,
+  register,
+  updateAccount,
+} from "@/features/conta/auth-actions";
 import { readSession } from "@/features/conta/session";
 
 const { fetchMock, getCookie, setCookie, deleteCookie, redirect } = vi.hoisted(() => ({
@@ -16,6 +22,7 @@ vi.mock("next/headers", () => ({
     Promise.resolve({ get: getCookie, set: setCookie, delete: deleteCookie }),
 }));
 vi.mock("next/navigation", () => ({ redirect }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 const account = { id: 1, nome: "Ana", email: "ana@example.invalid", papel: "usuario" };
 const credentials = () => {
@@ -160,4 +167,42 @@ it("apresenta um conflito de cadastro sem enviar o login", async () => {
     error: "E-mail já cadastrado.",
   });
   expect(fetchMock).toHaveBeenCalledOnce();
+});
+
+it("edita a conta autenticada sem trocar a senha quando o campo fica vazio", async () => {
+  getCookie.mockReturnValue({ value: "assinada" });
+  fetchMock.mockResolvedValueOnce(Response.json(account));
+  const form = credentials();
+  form.set("senha", "");
+  await expect(updateAccount(form)).resolves.toEqual({});
+  expect(fetchMock).toHaveBeenCalledWith(
+    expect.stringMatching(/\/conta$/),
+    expect.objectContaining({
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Cookie: "session=assinada" },
+      body: JSON.stringify({
+        nome: account.nome,
+        email: account.email,
+        confirmar: true,
+      }),
+    }),
+  );
+});
+
+it("encerra a sessão somente após o backend confirmar a exclusão", async () => {
+  getCookie.mockReturnValue({ value: "assinada" });
+  fetchMock
+    .mockResolvedValueOnce(new Response(null, { status: 401 }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+  expect((await deleteAccount()).error).toMatch(/sessão expirou/);
+  expect(deleteCookie).not.toHaveBeenCalled();
+  await expect(deleteAccount()).rejects.toThrow("/login");
+  expect(deleteCookie).toHaveBeenCalledWith("session");
+  expect(fetchMock).toHaveBeenLastCalledWith(
+    expect.stringMatching(/\/conta$/),
+    expect.objectContaining({
+      method: "DELETE",
+      body: JSON.stringify({ confirmar: true }),
+    }),
+  );
 });
