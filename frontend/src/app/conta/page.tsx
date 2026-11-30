@@ -1,3 +1,4 @@
+import { AccountActions } from "@/features/conta/components/account-actions";
 import { redirect } from "next/navigation";
 import { PageTabs } from "../page-tabs";
 import { readSession } from "@/features/conta/session";
@@ -21,6 +22,7 @@ export default async function AccountPage() {
         <dt>Perfil</dt>
         <dd>{account.papel}</dd>
       </dl>
+      <AccountActions name={account.nome} email={account.email} />
       <OccurrenceList
         managed
         catalog={types}

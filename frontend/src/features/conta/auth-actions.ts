@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { backendUrl } from "@/lib/api/backend";
@@ -101,4 +102,50 @@ export async function register(_state: State, form: FormData): Promise<State> {
     return { error: "Não foi possível criar a conta. Tente novamente." };
   }
   return authenticate(credentials, false);
+}
+
+async function mutateAccount(method: "PUT" | "DELETE", data: object): Promise<State> {
+  const session = (await cookies()).get("session");
+  if (!session) return { error: "Sua sessão expirou. Entre novamente." };
+
+  const fallback =
+    method === "PUT"
+      ? "Não foi possível editar a conta."
+      : "Não foi possível excluir a conta.";
+  try {
+    const response = await fetch(backendUrl("/conta"), {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: `session=${session.value}`,
+      },
+      body: JSON.stringify({ ...data, confirmar: true }),
+    });
+    if (response.status === 401)
+      return { error: "Sua sessão expirou. Entre novamente." };
+    if (!response.ok || (method === "DELETE" && response.status !== 204)) {
+      return { error: await responseError(response, fallback) };
+    }
+  } catch {
+    return { error: fallback };
+  }
+  return {};
+}
+
+export async function updateAccount(form: FormData): Promise<State> {
+  const { email, senha } = readCredentials(form);
+  const result = await mutateAccount("PUT", {
+    nome: readText(form, "nome").trim(),
+    email,
+    senha: senha || undefined,
+  });
+  if (!result.error) revalidatePath("/", "layout");
+  return result;
+}
+
+export async function deleteAccount(): Promise<State> {
+  const result = await mutateAccount("DELETE", {});
+  if (result.error) return result;
+  await logout();
+  return {};
 }
