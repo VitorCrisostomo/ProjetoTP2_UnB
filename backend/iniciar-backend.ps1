@@ -15,11 +15,6 @@ try {
     Push-Location $PSScriptRoot
     $diretorioAlterado = $true
 
-    & $python -m flask --app app init-db
-    if ($LASTEXITCODE -ne 0) {
-        throw "Não foi possível inicializar o banco de dados."
-    }
-
     & $python -m flask --app app run --debug --host 127.0.0.1 --port 5000
     if ($LASTEXITCODE -ne 0) {
         throw "O servidor Flask encerrou com erro."
