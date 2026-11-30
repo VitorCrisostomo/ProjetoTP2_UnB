@@ -25,6 +25,7 @@ export default async function RegionsPage() {
             apiKey={apiKey}
             occurrences={[]}
             regions={regions ?? []}
+            manageRegions
             fitRegions
           />
         </>
