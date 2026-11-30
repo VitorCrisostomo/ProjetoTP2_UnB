@@ -111,6 +111,7 @@ it("carrega as regiões no mapa administrativo", async () => {
 it("avisa quando falta a chave do mapa", async () => {
   vi.mocked(readSession).mockResolvedValue(admin);
   vi.stubEnv("NEXT_PUBLIC_GOOGLE_MAPS_API_KEY", "");
+  vi.stubGlobal("fetch", () => Promise.resolve(Response.json([])));
   render(await RegionsPage());
   expect(screen.getByRole("alert")).toHaveTextContent("Configure a chave");
 });
