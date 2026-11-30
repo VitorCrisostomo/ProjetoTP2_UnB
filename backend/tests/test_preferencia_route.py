@@ -155,3 +155,23 @@ def test_consultar_preferencia_devolve_a_preferencia_salva(
 
     assert resposta.status_code == 200
     assert resposta.get_json() == dados
+
+
+def test_definir_preferencia_de_novo_substitui_a_anterior(
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU10 C12: o usuário altera suas preferências com um novo `PUT`."""
+    cadastro = administrador.post("/tipos", json={"nome": "Alagamento"})
+    assert cadastro.status_code == 201
+    tipo_alagamento = cadastro.get_json()["id"]
+    primeira = {"tipos_ids": [tipo_buraco], "regiao_id": regiao_df}
+    segunda = {"tipos_ids": [tipo_alagamento], "regiao_id": regiao_df}
+    assert usuario.put("/notificacoes/preferencias", json=primeira).status_code == 200
+
+    resposta = usuario.put("/notificacoes/preferencias", json=segunda)
+
+    assert resposta.status_code == 200
+    assert usuario.get("/notificacoes/preferencias").get_json() == segunda
