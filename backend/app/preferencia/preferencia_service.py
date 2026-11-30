@@ -4,6 +4,7 @@ import sqlite3
 
 from app.conta.conta_model import Conta, DadosInvalidosError
 from app.ocorrencia.ocorrencia_service import validar_tipo_ativo
+from app.regiao.regiao_repository import buscar_regiao_por_id
 
 
 def definir_preferencia(
@@ -25,5 +26,9 @@ def definir_preferencia(
 
     regiao_id = campos.get("regiao_id")
 
-    if isinstance(regiao_id, bool) or not isinstance(regiao_id, int):
+    if (
+        isinstance(regiao_id, bool)
+        or not isinstance(regiao_id, int)
+        or buscar_regiao_por_id(conexao, regiao_id) is None
+    ):
         raise DadosInvalidosError("Região inválida.")
