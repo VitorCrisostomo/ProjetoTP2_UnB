@@ -478,12 +478,19 @@ p {
 }
 
 .occurrence-map .gm-style-iw-c:has(.marker-details),
+.occurrence-map
+  .gm-style-iw-c:has(.marker-details)
+  :is(.gm-style-iw-chr, .gm-style-iw-d),
 .occurrence-map .gm-style-iw-t:has(.marker-details) .gm-style-iw-tc::after {
   background: var(--surface);
 }
 
 .occurrence-map .gm-style-iw-d:has(.marker-details) {
   color-scheme: dark;
+  /* O Google Maps define overflow: scroll no estilo inline do balão. */
+  overflow: auto !important;
+  scrollbar-color: #696975 var(--surface);
+  scrollbar-width: thin;
 }
 
 .occurrence-map .gm-style-iw-c:has(.marker-details) .gm-ui-hover-effect {
