@@ -15,10 +15,13 @@ it("consulta apenas a caixa da sessão correspondente", async () => {
   api.mockResolvedValueOnce(Response.json({ id: 4 }));
   expect(await loadInbox(3)).toBeNull();
   const lista = [{ id: 1, mensagem: "Aviso" }];
-  api
-    .mockResolvedValueOnce(Response.json({ id: 3 }))
-    .mockResolvedValueOnce(Response.json(lista));
-  expect(await loadInbox(3)).toEqual(lista);
+  api.mockResolvedValueOnce(Response.json({ id: 3 })).mockResolvedValueOnce(
+    Response.json([
+      { ...lista[0], tipo: "interesse" },
+      { id: 2, tipo: "acompanhamento", mensagem: "Alterada" },
+    ]),
+  );
+  expect(await loadInbox(3)).toEqual([{ ...lista[0], tipo: "interesse" }]);
   expect(api).toHaveBeenLastCalledWith(
     expect.stringContaining("/notificacoes"),
     expect.objectContaining({
