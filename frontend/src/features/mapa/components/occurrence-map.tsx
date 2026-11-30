@@ -1,5 +1,6 @@
 "use client";
 
+import { MapDeleteDialog } from "./map-delete-dialog";
 import Script from "next/script";
 import { markerVotes } from "./marker-votes";
 import {
@@ -82,16 +83,19 @@ export function OccurrenceMap({
   apiKey,
   occurrences,
   regions,
+  canDelete = false,
   types,
 }: {
   apiKey: string;
   occurrences: Occurrence[];
   regions: Region[];
+  canDelete?: boolean;
   types?: OccurrenceType[] | null;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [mapInstance, setMapInstance] = useState<MapInstance | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [deleting, setDeleting] = useState<Occurrence | null>(null);
   const [sdkReady, setSdkReady] = useState(false);
 
   useEffect(() => {
@@ -203,6 +207,14 @@ export function OccurrenceMap({
           content.append(title);
           if (description.textContent) content.append(description);
           content.append(date, markerVotes(occurrence.id));
+          if (canDelete) {
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "marker-delete";
+            remove.textContent = "Excluir";
+            remove.addEventListener("click", () => setDeleting(occurrence));
+            content.append(remove);
+          }
           details.setContent(content);
           details.open({ map, anchor: marker });
         });
@@ -231,10 +243,13 @@ export function OccurrenceMap({
       active = false;
       dispose();
     };
-  }, [sdkReady, occurrences, regions]);
+  }, [sdkReady, occurrences, regions, canDelete]);
 
   return (
     <>
+      {canDelete && deleting && (
+        <MapDeleteDialog occurrence={deleting} onClose={() => setDeleting(null)} />
+      )}
       <Script
         src={`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&language=pt-BR`}
         onReady={() => setSdkReady(true)}

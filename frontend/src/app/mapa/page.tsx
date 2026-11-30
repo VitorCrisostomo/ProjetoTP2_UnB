@@ -8,13 +8,10 @@ import { loadRegions } from "@/features/mapa/load-regions";
 
 export default async function MapPage() {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
-  const [occurrences, types, regions] = apiKey
-    ? await Promise.all([
-        loadOccurrences(),
-        readSession().then((account) => (account ? loadTypes() : undefined)),
-        loadRegions(),
-      ])
-    : [null, undefined, []];
+  const [occurrences, account, regions] = apiKey
+    ? await Promise.all([loadOccurrences(), readSession(), loadRegions()])
+    : [null, null, []];
+  const types = account ? await loadTypes() : undefined;
 
   return (
     <main>
@@ -37,6 +34,7 @@ export default async function MapPage() {
             apiKey={apiKey}
             occurrences={occurrences ?? []}
             types={types}
+            canDelete={account?.papel === "administrador"}
             regions={regions ?? []}
           />
         </>
