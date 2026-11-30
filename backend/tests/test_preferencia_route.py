@@ -33,3 +33,16 @@ def test_definir_preferencia_com_tipos_invalidos_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Tipos inválidos."}
+
+
+def test_definir_preferencia_com_tipo_inexistente_retorna_400(
+    usuario: FlaskClient,
+) -> None:
+    """HU10 C4: cada tipo escolhido precisa existir."""
+    resposta = usuario.put(
+        "/notificacoes/preferencias",
+        json={"tipos_ids": [9999], "regiao_id": 1},
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Tipo inválido."}
