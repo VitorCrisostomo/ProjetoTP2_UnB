@@ -208,7 +208,7 @@ Testes de navegador e integração real com a API ainda não estão incluídos.
 Use `@/` para importar arquivos de `src/`. Os componentes específicos de cada
 funcionalidade ficam em sua própria pasta `components/`.
 
-`npm run docs` gera `docs/api/index.html`. O TypeDoc documenta os componentes
+`npm run docs` gera `docs/api/index.html`. O TypeDoc documenta o sino, a caixa de notificações, as preferências por região e os componentes
 exportados de `src/features/ocorrencias/components/occurrence-list.tsx`. Ao criar módulos públicos em outras pastas,
 adicione suas entradas em `typedoc.json`. A referência de código não substitui
 este guia nem documenta automaticamente todas as telas e decisões da aplicação.
