@@ -2,6 +2,10 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import StatisticsPage from "@/app/estatisticas/page";
 
+vi.mock("@/features/conta/session", () => ({
+  readSession: () => Promise.resolve(null),
+}));
+
 afterEach(() => vi.unstubAllGlobals());
 
 it("exibe os totais, tipos e meses e preserva os cartões quando uma região falha", async () => {
