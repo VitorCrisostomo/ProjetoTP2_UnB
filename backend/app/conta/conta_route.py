@@ -83,6 +83,7 @@ def login() -> tuple[Response, int]:
         return jsonify({"erro": "Credenciais inválidas."}), 401
 
     session.clear()
+    session.permanent = True
     session["conta_id"] = conta.id
 
     return jsonify(_dados_publicos(conta)), 200

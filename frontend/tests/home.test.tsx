@@ -1,13 +1,85 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import Home from "@/app/page";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import Home from "@/app/ocorrencias/page";
 
-describe("página inicial", () => {
-  it("apresenta o projeto e informa que as funcionalidades estão em desenvolvimento", () => {
-    render(<Home />);
+afterEach(() => vi.unstubAllGlobals());
+
+describe("listagem de ocorrências", () => {
+  it("exibe tipo, localização e data de cada ocorrência", async () => {
+    const fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () =>
+        Promise.resolve([
+          {
+            id: 7,
+            tipo: "Buraco na calçada",
+            latitude: -15.7942,
+            longitude: -47.8822,
+            criada_em: "2026-11-29T15:30:00+00:00",
+          },
+          {
+            id: 8,
+            tipo: "Iluminação",
+            latitude: -15.8,
+            longitude: -47.9,
+            criada_em: "2026-11-28T15:30:00+00:00",
+          },
+        ]),
+    });
+    vi.stubGlobal("fetch", fetch);
+
+    render(await Home());
+
     expect(
-      screen.getByRole("heading", { level: 1, name: "Sistema de ocorrências" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Funcionalidades em desenvolvimento/)).toBeVisible();
+      screen.getByRole("heading", { level: 1, name: "Ocorrências" }),
+    ).toBeVisible();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByRole("heading", { name: "Buraco na calçada" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Iluminação" })).toBeVisible();
+    expect(screen.getByText(/-15,7942.*-47,8822/)).toBeVisible();
+    expect(screen.getByText(/29\/11\/2026/)).toBeVisible();
+    expect(fetch).toHaveBeenCalledWith(
+      "http://127.0.0.1:5000/ocorrencias",
+      expect.objectContaining({ cache: "no-store" }),
+    );
+  });
+
+  it("informa quando não há registros", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve([]) }),
+    );
+    render(await Home());
+    expect(screen.getByText("Nenhuma ocorrência registrada até agora.")).toBeVisible();
+  });
+
+  it("informa falha HTTP", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
+    render(await Home());
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar as ocorrências.",
+    );
+  });
+
+  it("informa falha de conexão", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    render(await Home());
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar as ocorrências.",
+    );
+  });
+
+  it("informa resposta inesperada da API", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ erro: "inválido" }),
+      }),
+    );
+    render(await Home());
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar as ocorrências.",
+    );
   });
 });

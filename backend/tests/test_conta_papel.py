@@ -6,6 +6,59 @@ from flask import Flask
 from flask.testing import FlaskClient
 
 
+def test_criar_moderador_autentica_com_permissoes(
+    app: Flask, client: FlaskClient
+) -> None:
+    email = "moderador@teste.com"
+    resultado = app.test_cli_runner().invoke(
+        args=["criar-moderador", "--nome", "Moderação", "--email", email],
+        input="Senha123\nSenha123\n",
+    )
+    assert resultado.exit_code == 0, resultado.output
+    assert "Senha123" not in resultado.output
+    login = client.post("/login", json={"email": email, "senha": "Senha123"})
+    assert login.status_code == 200
+    assert login.get_json()["papel"] == "administrador"
+
+
+def test_criar_moderador_solicita_dados_em_ordem(
+    app: Flask, client: FlaskClient
+) -> None:
+    email = "interativo@teste.com"
+    resultado = app.test_cli_runner().invoke(
+        args=["criar-moderador"],
+        input=f"Moderação\n{email}\nSenha123\nSenha123\n",
+    )
+    assert resultado.exit_code == 0, resultado.output
+    assert resultado.output.index("Nome:") < resultado.output.index("E-mail:")
+    assert resultado.output.index("E-mail:") < resultado.output.index("Senha:")
+    assert "Senha123" not in resultado.output
+    assert (
+        client.post("/login", json={"email": email, "senha": "Senha123"}).get_json()[
+            "papel"
+        ]
+        == "administrador"
+    )
+
+
+def test_criar_moderador_recusa_email_existente(
+    app: Flask, client: FlaskClient, conta_logada: dict[str, str]
+) -> None:
+    resultado = app.test_cli_runner().invoke(
+        args=[
+            "criar-moderador",
+            "--nome",
+            "Moderação",
+            "--email",
+            conta_logada["email"],
+        ],
+        input="Senha123\nSenha123\n",
+    )
+    assert resultado.exit_code != 0
+    assert "E-mail já cadastrado." in resultado.output
+    assert client.get("/conta").get_json()["papel"] == "usuario"
+
+
 def test_definir_papel_promove_conta_existente(
     app: Flask,
     client: FlaskClient,

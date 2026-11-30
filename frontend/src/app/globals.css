@@ -1,8 +1,15 @@
 :root {
-  color-scheme: light;
-  color: #172554;
-  background: #f8fafc;
-  font-family: Arial, Helvetica, sans-serif;
+  color-scheme: dark;
+  --canvas: #17171b;
+  --surface: #202025;
+  --control: #292930;
+  --border: #35353e;
+  --text: #f0eff4;
+  --muted: #b6b3c2;
+  --accent: #c4b5fd;
+  color: var(--text);
+  background: var(--canvas);
+  font-family: system-ui, "Segoe UI", sans-serif;
 }
 * {
   box-sizing: border-box;
@@ -11,13 +18,15 @@ body {
   margin: 0;
 }
 main {
-  max-width: 48rem;
-  margin: 12vh auto;
-  padding: 2rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 4rem);
 }
 h1 {
-  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-size: clamp(2rem, 6vw, 3.25rem);
   line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.04em;
 }
 p {
   line-height: 1.6;
@@ -25,4 +34,445 @@ p {
 .eyebrow {
   font-size: 0.875rem;
   font-weight: 700;
+}
+.page-heading {
+  margin-bottom: 2rem;
+}
+.page-heading .eyebrow {
+  color: var(--muted);
+  margin: 0 0 0.75rem;
+}
+.occurrences-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 3.5rem);
+  min-height: 34rem;
+  padding-block: clamp(1rem, 4vh, 3rem);
+}
+
+.occurrences-page .page-heading {
+  margin-bottom: 1.25rem;
+}
+
+.occurrence-results {
+  flex: 1 1 16rem;
+  min-height: 8rem;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  padding: 0.65rem;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.occurrence-list {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.occurrence-card,
+.state-message {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+}
+.occurrence-card h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}
+.occurrence-card p {
+  color: var(--muted);
+  margin: 0 0 0.5rem;
+}
+.occurrence-card time {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.occurrence-filters {
+  display: grid;
+  margin-bottom: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.occurrence-period,
+.occurrence-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.65rem;
+}
+
+.occurrence-period {
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.occurrence-period strong {
+  padding-inline: 0.35rem;
+  text-transform: capitalize;
+}
+
+.occurrence-filter-bar input[type="search"] {
+  flex: 1 1 12rem;
+  min-width: min(100%, 12rem);
+  padding: 0.5rem 0.75rem;
+  color: var(--text);
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
+
+.occurrence-filter-bar details {
+  position: relative;
+}
+
+.occurrence-filter-bar summary {
+  padding: 0.5rem 0.75rem;
+  background: var(--control);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+
+.occurrence-filters fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  min-width: 0;
+  margin: 0;
+  max-height: 13rem;
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 0;
+}
+
+.occurrence-filters legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.occurrence-filters label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  color: var(--muted);
+}
+
+.occurrence-filters input,
+.occurrence-filters button {
+  font: inherit;
+  accent-color: var(--accent);
+}
+
+.occurrence-filters input[type="date"] {
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  color: var(--text);
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
+
+.occurrence-filters button {
+  justify-self: start;
+  padding: 0.5rem 0.75rem;
+  color: inherit;
+  background: var(--control);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+.occurrence-view-link {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--accent);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.occurrence-filters button:hover {
+  border-color: var(--accent);
+}
+
+.occurrence-view-link:hover {
+  color: var(--text);
+}
+
+:where(
+  .occurrence-view-link,
+  .occurrence-results,
+  .occurrence-filters input,
+  .occurrence-filters summary,
+  .occurrence-filters button
+):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.occurrence-map {
+  height: clamp(22rem, 65vh, 42rem);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  color-scheme: light;
+  color: #202025;
+}
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  padding: 0.5rem max(1rem, calc((100% - 60rem) / 2));
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.map-creation,
+.occurrence-dialog footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.map-creation {
+  margin-block: 1rem;
+  color: var(--muted);
+}
+
+.map-creation button,
+.occurrence-dialog :is(select, textarea) {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: var(--text);
+  background: var(--control);
+  font: inherit;
+}
+
+.map-creation button {
+  cursor: pointer;
+}
+
+.map-creation .map-primary {
+  background: var(--accent);
+  color: var(--canvas);
+  font-weight: 700;
+}
+
+.map-creation button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.map-creation :is(button, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.occurrence-dialog {
+  box-sizing: border-box;
+  width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.occurrence-dialog::backdrop {
+  background: rgb(8 8 12 / 78%);
+}
+
+.occurrence-dialog h2 {
+  margin: 0;
+}
+
+.occurrence-dialog p {
+  color: var(--muted);
+}
+
+.occurrence-dialog form,
+.occurrence-dialog label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.occurrence-dialog form {
+  margin-top: 1.25rem;
+  gap: 1rem;
+}
+
+.occurrence-dialog textarea {
+  resize: vertical;
+}
+
+.occurrence-dialog [role="alert"] {
+  color: #fca5a5;
+  margin: 0;
+}
+
+.occurrence-dialog footer {
+  justify-content: flex-end;
+}
+
+.site-header a,
+.auth-links a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.site-header span {
+  overflow-wrap: anywhere;
+}
+
+.site-session {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.site-session button {
+  padding: 0.4rem 0.7rem;
+  color: var(--text);
+  background: var(--control);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-session button:hover {
+  border-color: var(--accent);
+}
+
+.auth-page {
+  max-width: 32rem;
+}
+
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  padding: clamp(1.25rem, 5vw, 2rem);
+}
+
+.auth-card h1 {
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  margin-bottom: 1.5rem;
+}
+
+.auth-form,
+.auth-form label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.auth-form {
+  gap: 1rem;
+}
+
+.auth-form input,
+.auth-form button {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  font: inherit;
+}
+
+.auth-form input {
+  min-width: 0;
+  color: var(--text);
+  background: var(--canvas);
+}
+
+.auth-form button {
+  color: var(--canvas);
+  background: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-form button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.auth-links {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.auth-form small,
+.auth-links .auth-moderation {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.auth-form [role="alert"] {
+  color: #fca5a5;
+  margin: 0;
+}
+
+:where(
+  .site-header a,
+  .site-session button,
+  .auth-card a,
+  .auth-card input,
+  .auth-card button
+):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.page-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  width: fit-content;
+  margin: 1rem 0;
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+}
+.page-tabs a {
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.55rem;
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 600;
+}
+.page-tabs a:hover,
+.page-tabs a[aria-current="page"] {
+  background: var(--control);
+  color: var(--accent);
+}
+.account-data {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem 1.25rem;
+  background: var(--surface);
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+.account-data dt {
+  color: var(--muted);
+}
+.account-data dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }

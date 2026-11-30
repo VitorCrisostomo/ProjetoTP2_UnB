@@ -88,11 +88,49 @@ Encerre com Ctrl+C. Para escolher outra porta:
 npm run dev -- --port 3001
 ```
 
-A página inicial é uma base demonstrativa. Cadastro, login, mapa, estatísticas,
-notificações e integração com Flask ainda serão implementados.
-A preparação não depende de endpoints do backend nem de serviços externos.
-Quando a integração for definida, documente as variáveis em um `.env.example`;
-nunca coloque segredos em variáveis `NEXT_PUBLIC_*`, pois chegam ao navegador.
+A rota `/ocorrencias` lista ocorrências públicas consultando `GET /ocorrencias` no
+Flask. Inicie o backend antes de abrir o frontend. O endereço padrão é
+`http://127.0.0.1:5000`. Defina `BACKEND_URL` no ambiente do processo Next.js
+para utilizar outro endereço. Na lista, selecione um ou mais tipos e informe
+uma data inicial, final ou ambas. O período inclui os dias informados no
+horário de Brasília. Os filtros atuam sobre os registros carregados na página.
+Detalhes na lista, estatísticas e notificações ainda serão implementados.
+
+## Cadastro e sessão
+
+A raiz redireciona para `/mapa`. Use **Entrar** para acessar `/login` ou criar uma
+conta em `/cadastro`. Depois de autenticar, o frontend abre `/mapa`. O acesso de
+moderação fica no rodapé do formulário de login e exige o papel autorizado
+pelo Flask. Atualmente, o Flask atribui essas permissões ao papel `administrador`.
+
+Para testar cadastro e login localmente, inicie o backend normal com
+`TP2_SECRET_KEY` definida e mantenha o mesmo valor entre reinícios para que os
+cookies emitidos continuem válidos. O Next.js guarda o cookie de sessão do Flask
+com `HttpOnly` e consulta `GET /conta` para restaurar a sessão. O Flask define
+a validade da sessão em 15 minutos a partir do login. Navegar pela aplicação
+não renova esse prazo. O botão **Sair**, no cabeçalho, remove o cookie de
+sessão e volta para `/login`.
+
+Se o Flask retornar `500` com credenciais válidas, confirme que
+`TP2_SECRET_KEY` foi definida no terminal que iniciou o Flask. A demonstração
+em `demo/visualizar.py` gera uma chave temporária quando a variável está vazia.
+Nesse caso, as sessões da demonstração expiram ao reiniciar o script.
+Cadastre uma conta no mesmo backend apontado por `BACKEND_URL`.
+
+## Google Maps
+
+Crie `frontend/.env.local`. Use `.env.example` como referência e preencha
+`NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` com a sua chave de navegador. O arquivo local
+é ignorado pelo Git. Reinicie o Next.js e abra `/mapa` pelo link **Ver mapa**
+na listagem. Para usar as ocorrências fictícias na porta 5001, configure também
+`BACKEND_URL=http://127.0.0.1:5001` no mesmo arquivo.
+
+O mapa usa o identificador `DEMO_MAP_ID` para os marcadores avançados.
+No Google Cloud, habilite a **Maps JavaScript API** e o faturamento do projeto.
+Restrinja a chave à API e ao endereço local usado no navegador, incluindo
+a porta. A chave de navegador fica visível nas requisições do mapa.
+[Configuração da API](https://developers.google.com/maps/documentation/javascript/get-api-key)
+· [Restrições da chave](https://developers.google.com/maps/api-security-best-practices)
 
 ## Comandos de verificação
 
@@ -131,7 +169,8 @@ antes de iniciar o de produção na mesma porta.
 
 Escreva primeiro um teste que exercite o comportamento esperado e confirme sua
 falha. Implemente o necessário, refatore e execute novamente as verificações.
-Os testes iniciais renderizam a página real e verificam o idioma/conteúdo do layout.
+Os testes renderizam a página real e verificam a listagem, os estados vazio e
+de erro, além do idioma do layout.
 
 O provedor V8 mede **todos os arquivos TypeScript/TSX em src**, incluindo os não
 importados pelos testes, exceto declarações `.d.ts`. Testes, configurações e
@@ -140,7 +179,7 @@ funções, ramificações e instruções. Não reduza o escopo para esconder có
 
 O relatório HTML fica em `coverage/index.html`. O resumo no terminal e
 `coverage/coverage-summary.json` também são gerados.
-A cobertura desta base inicial não comprova atendimento às historietas.
+A cobertura mede o código exercitado e não substitui testes de integração com o Flask.
 
 Durante o ciclo curto de desenvolvimento:
 
@@ -150,9 +189,8 @@ npm run test:watch -- tests/home.test.tsx
 ```
 
 Antes de compartilhar mudanças, execute `npm run check`.
-Vitest cobre componentes síncronos nesta base; funcionalidades com Server
-Components assíncronos devem ter estratégia de teste definida ao serem adicionadas.
-Testes de navegador e integração com a API não estão incluídos nesta preparação.
+Os testes de listagem chamam o Server Component assíncrono com `fetch` simulado.
+Testes de navegador e integração real com a API ainda não estão incluídos.
 
 ## Estrutura e documentação
 
@@ -164,7 +202,15 @@ frontend/
       layout.tsx
       page.tsx
     components/
-      project-intro.tsx
+      common/
+    features/
+      ocorrencias/components/occurrence-list.tsx
+      mapa/components/occurrence-map.tsx
+      conta/components/
+      estatisticas/components/
+      administracao/components/
+    lib/api/
+    types/
   tests/
     home.test.tsx
     layout.test.tsx
@@ -181,8 +227,14 @@ frontend/
 Use `@/` para importar arquivos de `src/`. Escreva código tipado; evite `any` e
 documente APIs públicas com comentários TSDoc (`/** ... */`).
 
+`src/app/` contém as rotas do Next.js; páginas futuras ficam nos respectivos
+segmentos dessa pasta. `src/features/` agrupa componentes e lógica de cada
+funcionalidade. Componentes compartilhados ficam em `src/components/common/`,
+o cliente HTTP em `src/lib/api/` e tipos comuns em `src/types/`. As pastas vazias
+estão versionadas por arquivos `.gitkeep`.
+
 `npm run docs` gera `docs/api/index.html`. O TypeDoc documenta os componentes
-exportados de `src/components`. Ao criar módulos públicos em outras pastas,
+exportados de `src/features/ocorrencias/components`. Ao criar módulos públicos em outras pastas,
 adicione suas entradas em `typedoc.json`. A referência de código não substitui
 este guia nem documenta automaticamente todas as telas e decisões da aplicação.
 

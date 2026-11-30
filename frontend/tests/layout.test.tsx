@@ -1,14 +1,32 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import RootLayout from "@/app/layout";
+import { readSession } from "@/features/conta/session";
 
-it("define o idioma da página e preserva seu conteúdo", () => {
+vi.mock("@/features/conta/session", () => ({ readSession: vi.fn() }));
+
+it("define o idioma e apresenta acesso para visitantes", async () => {
+  vi.mocked(readSession).mockResolvedValueOnce(null);
   const html = renderToStaticMarkup(
-    <RootLayout>
-      <p>Conteúdo de teste</p>
-    </RootLayout>,
+    await RootLayout({ children: <p>Conteúdo de teste</p> }),
   );
   const document = new DOMParser().parseFromString(html, "text/html");
   expect(document.documentElement.lang).toBe("pt-BR");
-  expect(document.body.textContent).toBe("Conteúdo de teste");
+  expect(document.body.textContent).toContain("Conteúdo de teste");
+  expect(document.querySelector('a[href="/login"]')?.textContent).toBe("Entrar");
+  expect(document.querySelector("button")).toBeNull();
+});
+
+it("mostra o nome da conta restaurada", async () => {
+  vi.mocked(readSession).mockResolvedValueOnce({
+    id: 1,
+    nome: "Ana",
+    email: "ana@example.invalid",
+    papel: "usuario",
+  });
+  const html = renderToStaticMarkup(await RootLayout({ children: null }));
+  expect(html).toContain("Ana");
+  expect(html).not.toContain('href="/login"');
+  const document = new DOMParser().parseFromString(html, "text/html");
+  expect(document.querySelector("form button")?.textContent).toBe("Sair");
 });

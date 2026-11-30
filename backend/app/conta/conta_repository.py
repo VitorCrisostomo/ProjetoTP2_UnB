@@ -3,6 +3,7 @@
 import sqlite3
 
 from app.conta.conta_model import (
+    USUARIO,
     Conta,
     ContaNaoEncontradaError,
     EmailJaCadastradoError,
@@ -43,15 +44,17 @@ def inserir_conta(
     nome: str,
     email: str,
     senha_hash: str,
+    *,
+    papel: str = USUARIO,
 ) -> Conta:
     """Insere uma conta no banco de dados."""
     cursor = conexao.execute(
         """
-        INSERT INTO contas (nome, email, senha_hash)
-        VALUES (?, ?, ?)
+        INSERT INTO contas (nome, email, senha_hash, papel)
+        VALUES (?, ?, ?, ?)
         ON CONFLICT(email) DO NOTHING
         """,
-        (nome, email, senha_hash),
+        (nome, email, senha_hash, papel),
     )
 
     conexao.commit()
@@ -66,6 +69,7 @@ def inserir_conta(
         nome=nome,
         email=email,
         senha_hash=senha_hash,
+        papel=papel,
     )
 
 

@@ -191,18 +191,24 @@ e `viewcode` estão disponíveis. Use docstrings no estilo Google. Mantenha as
 instruções de instalação e os comandos deste README atualizados quando a estrutura
 do backend mudar.
 
-## Estado atual e início da implementação
+## Iniciar a API local
 
-O backend contém ferramentas de desenvolvimento e um módulo de exemplo com
-testes. Flask está instalado, mas a aplicação, os endpoints e o esquema de banco
-do sistema de ocorrências ainda precisam ser implementados neste checkout.
-Não há, nesta preparação, um comando de inicialização da API ou de criação das
-tabelas de negócio.
+O app Flask e o comando `init-db` já estão implementados. No Windows, a partir
+desta pasta (`backend`), execute o script abaixo para definir a chave de
+desenvolvimento, inicializar o banco e iniciar o servidor usando o Python de
+`.venv`, sem ativar o ambiente virtual manualmente:
 
-Antes de iniciar uma funcionalidade, combine com a equipe o contrato da API, as
-permissões, os dados persistidos e os critérios de aceitação da historieta.
-Implemente os testes junto com o código e documente o comando de execução quando
-a aplicação Flask for adicionada.
+```powershell
+.\iniciar-backend.ps1
+```
+
+O script usa `desenvolvimento-local` como chave apenas para desenvolvimento e
+restaura o valor anterior de `TP2_SECRET_KEY` ao encerrar. Se o PowerShell
+bloquear scripts locais, execute `Set-ExecutionPolicy -Scope Process Bypass` na
+sessão atual e tente novamente. Para parar o servidor, use `Ctrl+C`.
+
+O servidor responde em `http://127.0.0.1:5000/health`. O comando `init-db`
+cria as tabelas no banco SQLite local sem apagar registros existentes.
 
 ## Alterar dependências com segurança
 
