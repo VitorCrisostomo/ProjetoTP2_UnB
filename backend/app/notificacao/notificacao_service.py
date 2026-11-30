@@ -16,6 +16,7 @@ from app.notificacao.notificacao_repository import (
 )
 from app.ocorrencia.ocorrencia_model import Ocorrencia
 from app.preferencia.preferencia_repository import listar_preferencias
+from app.regiao.regiao_repository import buscar_regiao_por_id
 
 
 def notificar_alteracao(
@@ -60,6 +61,15 @@ def notificar_nova_ocorrencia(
             continue
 
         if ocorrencia.tipo_id not in preferencia.tipos_ids:
+            continue
+
+        regiao = buscar_regiao_por_id(conexao, preferencia.regiao_id)
+        assert regiao is not None
+
+        if not (
+            regiao.lat_min <= ocorrencia.latitude <= regiao.lat_max
+            and regiao.lon_min <= ocorrencia.longitude <= regiao.lon_max
+        ):
             continue
 
         inserir_notificacao(
