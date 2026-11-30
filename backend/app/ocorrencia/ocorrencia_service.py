@@ -9,7 +9,10 @@ from app.conta.conta_model import (
     Conta,
     DadosInvalidosError,
 )
-from app.notificacao.notificacao_service import notificar_alteracao
+from app.notificacao.notificacao_service import (
+    notificar_alteracao,
+    notificar_nova_ocorrencia,
+)
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,
@@ -103,7 +106,7 @@ def registrar_ocorrencia(
 
     criada_em = datetime.now(UTC).isoformat(timespec="seconds")
 
-    return inserir_ocorrencia(
+    registrada = inserir_ocorrencia(
         conexao,
         conta.id,
         tipo_id,
@@ -112,6 +115,10 @@ def registrar_ocorrencia(
         float(longitude),
         criada_em,
     )
+
+    notificar_nova_ocorrencia(conexao, registrada)
+
+    return registrada
 
 
 def obter_ocorrencia(

@@ -86,3 +86,17 @@ def remover_preferencia(
     )
     conexao.commit()
     return cursor.rowcount == 1
+
+
+def listar_preferencias(conexao: sqlite3.Connection) -> list[Preferencia]:
+    """Lista as preferências de notificação de todas as contas."""
+
+    registros = conexao.execute(
+        """
+        SELECT conta_id, regiao_id, tipos_ids
+        FROM preferencias_notificacao
+        ORDER BY conta_id
+        """
+    ).fetchall()
+
+    return [_para_preferencia(registro) for registro in registros]
