@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { TypeList } from "@/features/administracao/type-list";
 import RegionsPage from "@/app/administracao/regioes/page";
 
 vi.mock("@/features/administracao/admin-session", () => ({ requireAdmin: vi.fn() }));
@@ -65,4 +66,16 @@ it.each([
     ),
   );
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+it("usa a área rolável da lista de ocorrências e mantém o botão de cadastro fora dela", () => {
+  render(<TypeList types={[{ id: 1, nome: "Alagamento" }]} />);
+  const list = screen.getByRole("region", { name: "Lista de tipos de ocorrência" });
+  expect(list).toHaveClass("occurrence-results");
+  expect(list).toHaveAttribute("tabindex", "0");
+  expect(within(list).getByText("Alagamento")).toBeVisible();
+  const add = screen.getByRole("button", { name: "Adicionar tipo de ocorrência" });
+  expect(list).not.toContainElement(add);
+  expect(add.closest(".map-creation")).not.toBeNull();
+  expect(add).toHaveClass("map-primary");
 });
