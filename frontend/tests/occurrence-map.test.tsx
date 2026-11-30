@@ -48,7 +48,7 @@ it("orienta a configuração quando a chave está ausente", async () => {
 
 it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", async () => {
   vi.stubEnv("NEXT_PUBLIC_GOOGLE_MAPS_API_KEY", "chave-de-teste");
-  const fetch = vi.fn().mockResolvedValue({
+  const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue({
     ok: true,
     json: () =>
       Promise.resolve([
