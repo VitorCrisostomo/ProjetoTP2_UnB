@@ -45,4 +45,9 @@ def salvar_preferencias() -> tuple[Response, int]:
 def consultar_preferencias() -> tuple[Response, int]:
     """Consulta as preferências de notificação da conta."""
 
-    return nao_autenticado()
+    conta = conta_autenticada()
+
+    if conta is None:
+        return nao_autenticado()
+
+    return jsonify({"erro": "Preferências não cadastradas."}), 404
