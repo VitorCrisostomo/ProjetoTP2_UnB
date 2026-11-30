@@ -72,3 +72,17 @@ def buscar_preferencia(
         return None
 
     return _para_preferencia(registro)
+
+
+def remover_preferencia(
+    conexao: sqlite3.Connection,
+    conta_id: int,
+) -> bool:
+    """Remove a preferência da conta e informa se ela existia."""
+
+    cursor = conexao.execute(
+        "DELETE FROM preferencias_notificacao WHERE conta_id = ?",
+        (conta_id,),
+    )
+    conexao.commit()
+    return cursor.rowcount == 1

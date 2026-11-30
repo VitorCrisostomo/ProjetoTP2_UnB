@@ -10,6 +10,7 @@ from app.preferencia.preferencia_model import (
 )
 from app.preferencia.preferencia_repository import (
     buscar_preferencia,
+    remover_preferencia,
     salvar_preferencia,
 )
 from app.regiao.regiao_repository import buscar_regiao_por_id
@@ -57,3 +58,15 @@ def obter_preferencia(
         raise PreferenciaNaoEncontradaError("Preferências não cadastradas.")
 
     return preferencia
+
+
+def cancelar_preferencia(
+    conexao: sqlite3.Connection,
+    conta: Conta,
+) -> None:
+    """Cancela a preferência de notificação da conta."""
+
+    removida = remover_preferencia(conexao, conta.id)
+
+    if not removida:
+        raise PreferenciaNaoEncontradaError("Preferências não cadastradas.")

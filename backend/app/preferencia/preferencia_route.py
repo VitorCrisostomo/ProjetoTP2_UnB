@@ -10,6 +10,7 @@ from app.preferencia.preferencia_model import (
     PreferenciaNaoEncontradaError,
 )
 from app.preferencia.preferencia_service import (
+    cancelar_preferencia,
     definir_preferencia,
     obter_preferencia,
 )
@@ -73,4 +74,9 @@ def cancelar_preferencias() -> tuple[Response, int]:
     if conta is None:
         return nao_autenticado()
 
-    return jsonify({"erro": "Preferências não cadastradas."}), 404
+    try:
+        cancelar_preferencia(get_db(), conta)
+    except PreferenciaNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
+
+    return jsonify({"mensagem": "Preferências canceladas com sucesso."}), 200
