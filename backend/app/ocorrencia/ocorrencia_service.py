@@ -204,11 +204,11 @@ def excluir_ocorrencia(
 
 def obter_ocorrencias(
     conexao: sqlite3.Connection,
-    tipo_id: int | None = None,
+    tipos_ids: list[int] | None = None,
 ) -> list[Ocorrencia]:
-    """Devolve ocorrências, opcionalmente filtradas por tipo."""
+    """Devolve ocorrências, opcionalmente filtradas por um ou mais tipos."""
 
-    return listar_ocorrencias(conexao, tipo_id)
+    return listar_ocorrencias(conexao, tipos_ids)
 
 
 def _distribuicao_por_tipo(
