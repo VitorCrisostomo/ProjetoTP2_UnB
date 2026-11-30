@@ -107,3 +107,18 @@ def test_ocorrencia_fora_da_regiao_de_interesse_nao_gera_aviso(
     assert _registrar(usuario, tipo_buraco).status_code == 201
 
     assert outro_usuario.get("/notificacoes").get_json() == []
+
+
+def test_preferencia_cancelada_nao_gera_aviso(
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU10 C20: cancelar a preferência interrompe os avisos."""
+    _preferir(outro_usuario, [tipo_buraco], regiao_df)
+    assert outro_usuario.delete("/notificacoes/preferencias").status_code == 200
+
+    assert _registrar(usuario, tipo_buraco).status_code == 201
+
+    assert outro_usuario.get("/notificacoes").get_json() == []
