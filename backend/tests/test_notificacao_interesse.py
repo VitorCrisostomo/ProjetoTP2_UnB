@@ -51,3 +51,16 @@ def test_registrar_ocorrencia_notifica_quem_tem_preferencia_correspondente(
     assert notificacoes[0]["mensagem"] == (
         "Nova ocorrência de Buraco na sua região de interesse."
     )
+
+
+def test_autor_nao_e_notificado_da_propria_ocorrencia(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU10 C17: quem registra não recebe aviso da própria ocorrência."""
+    _preferir(usuario, [tipo_buraco], regiao_df)
+
+    assert _registrar(usuario, tipo_buraco).status_code == 201
+
+    assert usuario.get("/notificacoes").get_json() == []
