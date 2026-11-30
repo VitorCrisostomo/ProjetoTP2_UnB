@@ -132,3 +132,11 @@ def test_consultar_preferencia_sem_login_retorna_401(client: FlaskClient) -> Non
 
     assert resposta.status_code == 401
     assert resposta.get_json() == {"erro": "Não autenticado."}
+
+
+def test_consultar_preferencia_inexistente_retorna_404(usuario: FlaskClient) -> None:
+    """HU10 C10: quem nunca definiu preferências recebe 404."""
+    resposta = usuario.get("/notificacoes/preferencias")
+
+    assert resposta.status_code == 404
+    assert resposta.get_json() == {"erro": "Preferências não cadastradas."}
