@@ -207,3 +207,23 @@ def test_cancelar_preferencia_retorna_200_e_remove_a_preferencia(
     assert resposta.status_code == 200
     assert resposta.get_json() == {"mensagem": "Preferências canceladas com sucesso."}
     assert usuario.get("/notificacoes/preferencias").status_code == 404
+
+
+def test_excluir_conta_remove_a_preferencia_dela(
+    app: Flask,
+    outro_usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU03 × HU10: a preferência pertence à conta e some com ela."""
+    dados = {"tipos_ids": [tipo_buraco], "regiao_id": regiao_df}
+    salvar = outro_usuario.put("/notificacoes/preferencias", json=dados)
+    assert salvar.status_code == 200
+
+    exclusao = outro_usuario.delete("/conta", json={"confirmar": True})
+
+    assert exclusao.status_code == 204
+    with app.app_context():
+        consulta = "SELECT COUNT(*) FROM preferencias_notificacao"
+        total = get_db().execute(consulta).fetchone()[0]
+    assert total == 0
