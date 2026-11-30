@@ -1,0 +1,118 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { OccurrenceCreator } from "@/features/mapa/components/occurrence-creator";
+import { createOccurrence, loadTypes } from "@/features/ocorrencias/create-occurrence";
+
+const { cookie, invalidate } = vi.hoisted(() => ({
+  cookie: vi.fn(),
+  invalidate: vi.fn(),
+}));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: cookie }) }));
+vi.mock("next/cache", () => ({ revalidatePath: invalidate }));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.resetAllMocks();
+});
+
+const draft = {
+  tipo_id: 2,
+  descricao: "Poste apagado",
+  latitude: -15.8,
+  longitude: -47.9,
+};
+function start() {
+  const remove = vi.fn();
+  const addListener = vi.fn(
+    (
+      _event: string,
+      _handler: (e: { latLng: { toJSON(): { lat: number; lng: number } } }) => void,
+    ) => ({ remove }),
+  );
+  render(
+    <OccurrenceCreator map={{ addListener }} types={[{ id: 2, nome: "Iluminação" }]} />,
+  );
+  const add = () =>
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar ocorrência" }));
+  const pick = () =>
+    act(() =>
+      addListener.mock.lastCall![1]({
+        latLng: { toJSON: () => ({ lat: -15.8, lng: -47.9 }) },
+      }),
+    );
+  add();
+  return { add, pick, remove };
+}
+
+it("permite cancelar a seleção e o formulário sem gravar", () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  const { add, pick, remove } = start();
+  expect(screen.getByRole("status")).toHaveTextContent(/selecione.*mapa/i);
+  fireEvent.click(screen.getByText("Cancelar"));
+  expect(remove).toHaveBeenCalledOnce();
+  add();
+  pick();
+  expect(screen.getByRole("dialog")).toBeVisible();
+  fireEvent.click(screen.getByText("Cancelar"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("mantém os dados em caso de erro e atualiza mapa e lista após a confirmação", async () => {
+  cookie.mockReturnValue({ value: "sessao-teste" });
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(
+      Response.json({ erro: "Localização não permitida." }, { status: 422 }),
+    )
+    .mockResolvedValueOnce(Response.json({ id: 1 }, { status: 201 }));
+  vi.stubGlobal("fetch", fetch);
+  start().pick();
+  fireEvent.change(screen.getByLabelText("Tipo de ocorrência"), {
+    target: { value: "2" },
+  });
+  fireEvent.change(screen.getByLabelText("Detalhes"), {
+    target: { value: draft.descricao },
+  });
+  const confirm = screen.getByRole("button", { name: "Confirmar" });
+  fireEvent.click(confirm);
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Localização não permitida.",
+  );
+  expect(screen.getByLabelText("Detalhes")).toHaveValue(draft.descricao);
+  fireEvent.click(confirm);
+  expect(await screen.findByText("Ocorrência registrada.")).toBeVisible();
+  const [url, options] = fetch.mock.calls[1];
+  expect(url).toMatch(/\/ocorrencias$/);
+  expect(options).toMatchObject({
+    method: "POST",
+    headers: { Cookie: "session=sessao-teste" },
+  });
+  expect(JSON.parse(options.body)).toEqual(draft);
+  expect(invalidate.mock.calls).toEqual([["/mapa"], ["/ocorrencias"]]);
+});
+
+it("solicita novo login quando a sessão expirou", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  expect((await createOccurrence(draft)).error).toMatch(/entre novamente/i);
+  expect(fetch).not.toHaveBeenCalled();
+  cookie.mockReturnValue({ value: "expirada" });
+  fetch.mockResolvedValue(new Response(null, { status: 401 }));
+  expect((await createOccurrence(draft)).error).toMatch(/entre novamente/i);
+});
+
+it("consulta o catálogo de tipos ativos e identifica falha na consulta", async () => {
+  const types = [{ id: 2, nome: "Iluminação", ativo: true }];
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json(types))
+    .mockRejectedValueOnce(new Error());
+  vi.stubGlobal("fetch", fetch);
+  expect(await loadTypes()).toEqual(types);
+  expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/tipos$/), {
+    cache: "no-store",
+  });
+  expect(await loadTypes()).toBeNull();
+});

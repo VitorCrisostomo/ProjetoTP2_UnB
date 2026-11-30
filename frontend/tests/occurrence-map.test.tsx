@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import MapPage from "@/app/mapa/page";
 
+vi.mock("@/features/conta/session", () => ({ readSession: async () => null }));
+
 vi.mock("next/script", () => ({
   default: ({
     src,
@@ -124,6 +126,7 @@ it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", asy
   expect(setContent.mock.calls[0][0]).toHaveTextContent("Piso danificado");
   expect(open).toHaveBeenCalledOnce();
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Adicionar ocorrência" })).toBeNull();
 });
 
 it("informa falha no carregamento do SDK", async () => {
