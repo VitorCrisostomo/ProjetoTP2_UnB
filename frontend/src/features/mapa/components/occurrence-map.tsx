@@ -208,7 +208,9 @@ export function OccurrenceMap({
           date.textContent = dateFormatter.format(new Date(occurrence.criada_em));
           content.append(title);
           if (description.textContent) content.append(description);
-          content.append(date, markerVotes(occurrence.id));
+          const author = document.createElement("p");
+          author.textContent = `Autor: ${occurrence.autor_nome ?? "Nome não disponível"}`;
+          content.append(author, date, markerVotes(occurrence.id));
           if (canDelete) {
             const remove = document.createElement("button");
             remove.type = "button";

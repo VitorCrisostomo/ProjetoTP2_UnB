@@ -30,6 +30,7 @@ export type Occurrence = {
   id: number;
   tipo: string;
   autor_id?: number;
+  autor_nome?: string | null;
   tipo_id?: number;
   descricao?: string;
   latitude: number;
@@ -237,6 +238,7 @@ export function OccurrenceList({
             {visible.map((occurrence) => (
               <li className="occurrence-card" key={occurrence.id}>
                 <h2>{occurrence.tipo}</h2>
+                <p>Autor: {occurrence.autor_nome ?? "Nome não disponível"}</p>
                 <p>
                   Localização:{" "}
                   {occurrence.latitude.toLocaleString("pt-BR", {

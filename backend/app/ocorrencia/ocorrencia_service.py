@@ -111,6 +111,7 @@ def registrar_ocorrencia(
         float(latitude),
         float(longitude),
         criada_em,
+        autor_nome=conta.nome,
     )
 
 

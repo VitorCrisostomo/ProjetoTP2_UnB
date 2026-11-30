@@ -48,6 +48,7 @@ def _dados_ocorrencia(
     return {
         "id": ocorrencia.id,
         "autor_id": ocorrencia.autor_id,
+        "autor_nome": ocorrencia.autor_nome,
         "tipo_id": ocorrencia.tipo_id,
         "tipo": ocorrencia.tipo,
         "descricao": ocorrencia.descricao,
