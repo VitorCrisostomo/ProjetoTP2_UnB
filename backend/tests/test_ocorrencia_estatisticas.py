@@ -20,6 +20,8 @@ def test_estatisticas_de_regiao_sem_ocorrencias(
         "total": 0,
         "por_tipo": [],
         "evolucao": [],
+        "upvotes": 0,
+        "downvotes": 0,
     }
 
 
