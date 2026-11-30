@@ -197,3 +197,18 @@ def test_cadastrar_regiao_com_nome_vazio_retorna_400(
 
     assert response.status_code == 400
     assert response.get_json() == {"erro": "Região inválida."}
+
+
+def test_excluir_regiao_exige_administrador_e_confirmacao(
+    client: FlaskClient,
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    regiao_df: int,
+) -> None:
+    url = f"/regioes/{regiao_df}"
+    assert client.delete(url, json={"confirmar": True}).status_code == 401
+    assert usuario.delete(url, json={"confirmar": True}).status_code == 403
+    assert administrador.delete(url).status_code == 400
+    assert administrador.delete(url, json={"confirmar": True}).status_code == 204
+    assert administrador.delete(url, json={"confirmar": True}).status_code == 404
+    assert client.get("/regioes").get_json() == []

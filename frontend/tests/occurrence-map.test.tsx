@@ -142,7 +142,14 @@ it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", asy
       gmpClickable: true,
     }),
   );
-  expect(AdvancedMarkerElement).toHaveBeenCalledTimes(2);
+  expect(AdvancedMarkerElement).toHaveBeenCalledTimes(3);
+  expect(AdvancedMarkerElement).toHaveBeenCalledWith(
+    expect.objectContaining({
+      title: "Plano Piloto",
+      position: { lat: -15.5, lng: -47.5 },
+      gmpClickable: false,
+    }),
+  );
   expect(Polygon).toHaveBeenCalledWith(
     expect.objectContaining({ fillOpacity: 0.13, clickable: false }),
   );
