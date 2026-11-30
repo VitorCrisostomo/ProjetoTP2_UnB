@@ -1,11 +1,13 @@
 "use client";
 
 import Script from "next/script";
+import { OccurrenceCreator, type SelectableMap } from "./occurrence-creator";
+import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
 import { useEffect, useRef, useState } from "react";
 import type { Occurrence } from "@/features/ocorrencias/components/occurrence-list";
 
 type Position = { lat: number; lng: number };
-type MapInstance = { fitBounds(bounds: object, padding: number): void };
+type MapInstance = SelectableMap & { fitBounds(bounds: object, padding: number): void };
 type MarkerInstance = {
   map: MapInstance | null;
   addEventListener(event: "gmp-click", listener: () => void): void;
@@ -46,11 +48,14 @@ const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
 export function OccurrenceMap({
   apiKey,
   occurrences,
+  types,
 }: {
   apiKey: string;
   occurrences: Occurrence[];
+  types?: OccurrenceType[] | null;
 }) {
   const container = useRef<HTMLDivElement>(null);
+  const [mapInstance, setMapInstance] = useState<MapInstance | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [sdkReady, setSdkReady] = useState(false);
 
@@ -95,6 +100,7 @@ export function OccurrenceMap({
         colorScheme: ColorScheme.DARK,
       });
       const details = new InfoWindow();
+      setMapInstance(map);
       const markers: MarkerInstance[] = [];
       dispose = () => {
         details.close();
@@ -158,6 +164,9 @@ export function OccurrenceMap({
         onError={() => setStatus("error")}
       />
       {status === "loading" && <p role="status">Carregando mapa…</p>}
+      {status === "ready" && mapInstance && types !== undefined && (
+        <OccurrenceCreator map={mapInstance} types={types} />
+      )}
       {status === "error" && (
         <p className="state-message" role="alert">
           Não foi possível carregar o Google Maps.
