@@ -31,6 +31,8 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         app.config.update(test_config)
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     db.init_app(app)
+    with app.app_context():
+        db.init_db()
     app.register_blueprint(conta_bp)
     app.register_blueprint(acompanhamento_bp)
     app.register_blueprint(notificacao_bp)

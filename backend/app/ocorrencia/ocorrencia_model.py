@@ -16,6 +16,7 @@ class Ocorrencia:
     longitude: float
     criada_em: str
     total_votos: int = 0
+    autor_nome: str | None = None
 
 
 class LocalizacaoNaoPermitidaError(Exception):

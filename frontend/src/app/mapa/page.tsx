@@ -1,4 +1,4 @@
-import { PageTabs } from "@/app/page-tabs";
+import { PageTabs } from "@/components/page-tabs";
 import { readSession } from "@/features/conta/session";
 import { loadTypes } from "@/features/ocorrencias/create-occurrence";
 import { OccurrenceMap } from "@/features/mapa/components/occurrence-map";
@@ -8,20 +8,19 @@ import { loadRegions } from "@/features/mapa/load-regions";
 
 export default async function MapPage() {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
-  const [occurrences, types, regions] = apiKey
-    ? await Promise.all([
-        loadOccurrences(),
-        readSession().then((account) => (account ? loadTypes() : undefined)),
-        loadRegions(),
-      ])
-    : [null, undefined, []];
+  const [occurrences, account, regions] = await Promise.all([
+    apiKey ? loadOccurrences() : null,
+    readSession(),
+    apiKey ? loadRegions() : [],
+  ]);
+  const types = apiKey && account ? await loadTypes() : undefined;
 
   return (
     <main>
       <div className="page-heading">
         <p className="eyebrow">Técnicas de Programação 2 · UnB</p>
         <h1>Mapa de ocorrências</h1>
-        <PageTabs active="/mapa" />
+        <PageTabs active="/mapa" admin={account?.papel === "administrador"} />
       </div>
       {apiKey ? (
         <>
@@ -37,7 +36,8 @@ export default async function MapPage() {
             apiKey={apiKey}
             occurrences={occurrences ?? []}
             types={types}
-            regions={regions}
+            canDelete={account?.papel === "administrador"}
+            regions={regions ?? []}
           />
         </>
       ) : (

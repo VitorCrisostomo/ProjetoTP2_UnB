@@ -26,7 +26,9 @@ it("mostra o nome da conta restaurada", async () => {
   });
   const html = renderToStaticMarkup(await RootLayout({ children: null }));
   expect(html).toContain("Ana");
+  expect(html).toContain('aria-label="Notificações"');
   expect(html).not.toContain('href="/login"');
   const document = new DOMParser().parseFromString(html, "text/html");
   expect(document.querySelector("form button")?.textContent).toBe("Sair");
 });
+

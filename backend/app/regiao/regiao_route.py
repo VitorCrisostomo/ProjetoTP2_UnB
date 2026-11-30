@@ -69,3 +69,20 @@ def atualizar_regiao_permitida(regiao_id: int) -> tuple[Response, int]:
         return jsonify({"erro": str(erro)}), 400
 
     return jsonify(_dados_regiao(regiao)), 200
+
+
+@regiao_bp.delete("/regioes/<int:regiao_id>")
+def excluir_regiao_permitida(regiao_id: int) -> tuple[Response, int]:
+    """Remove uma região habilitada após a confirmação do administrador."""
+    negado = verificar_acesso(ADMINISTRADOR)
+    if negado is not None:
+        return negado
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict) or dados.get("confirmar") is not True:
+        return jsonify({"erro": "Confirmação obrigatória."}), 400
+    conexao = get_db()
+    with conexao:
+        removida = conexao.execute("DELETE FROM regioes WHERE id = ?", (regiao_id,))
+    if not removida.rowcount:
+        return jsonify({"erro": "Região inexistente."}), 404
+    return Response(), 204

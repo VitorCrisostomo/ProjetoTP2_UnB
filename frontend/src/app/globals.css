@@ -66,6 +66,71 @@ p {
   border-radius: 0.75rem;
 }
 
+.type-results {
+  max-height: min(60dvh, 32rem);
+}
+
+.preference-region {
+  min-inline-size: 0;
+  margin: 0;
+}
+.preference-region legend {
+  padding-inline: 0.4rem;
+  font-weight: 700;
+}
+.preference-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.preference-switch input {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0.15rem;
+  color: var(--text);
+  background: var(--control);
+  border: 1px solid var(--muted);
+  border-radius: 1rem;
+  cursor: pointer;
+}
+.preference-switch input::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  border-radius: 50%;
+}
+.preference-switch input:checked {
+  justify-content: end;
+  color: var(--canvas);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.preference-switch input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.preference-switch input:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+@media (forced-colors: active) {
+  .preference-switch input {
+    appearance: auto;
+  }
+  .preference-switch input::before {
+    content: none;
+  }
+}
+
 .occurrence-list {
   display: grid;
   gap: 0.6rem;
@@ -475,4 +540,257 @@ p {
 .account-data dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.occurrence-map .gm-style-iw-c:has(.marker-details),
+.occurrence-map
+  .gm-style-iw-c:has(.marker-details)
+  :is(.gm-style-iw-chr, .gm-style-iw-d),
+.occurrence-map .gm-style-iw-t:has(.marker-details) .gm-style-iw-tc::after {
+  background: var(--surface);
+}
+
+.occurrence-map .gm-style-iw-d:has(.marker-details) {
+  color-scheme: dark;
+  /* O Google Maps define overflow: scroll no estilo inline do balão. */
+  overflow: auto !important;
+  scrollbar-color: #696975 var(--surface);
+  scrollbar-width: thin;
+}
+
+.occurrence-map .gm-style-iw-c:has(.marker-details) .gm-ui-hover-effect {
+  filter: invert(1);
+}
+
+.marker-details {
+  width: min(18rem, 64vw);
+  padding: 0.15rem 0.25rem 0.5rem 0.1rem;
+  color: var(--text);
+  font:
+    400 0.875rem/1.5 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.marker-details h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.marker-details > p {
+  margin: 0 0 0.7rem;
+  white-space: pre-wrap;
+}
+
+.marker-details time {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.marker-votes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.marker-votes button {
+  flex: 1 1 auto;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.5rem;
+  color: var(--text);
+  background: var(--control);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+}
+
+.marker-votes button:enabled {
+  cursor: pointer;
+}
+
+.marker-votes button:enabled:hover,
+.marker-votes button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.marker-votes button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.marker-votes button:disabled {
+  color: var(--muted);
+}
+
+.marker-votes p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.marker-votes p:empty {
+  display: none;
+}
+
+.occurrence-delete {
+  margin-top: 0.65rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--control);
+  color: #fca5a5;
+  font: inherit;
+  cursor: pointer;
+}
+
+.occurrence-delete:hover,
+.occurrence-delete:focus-visible {
+  border-color: currentColor;
+}
+
+main:has(.admin-tabs) {
+  max-width: 72rem;
+}
+
+.page-navigation {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.admin-tabs {
+  border-color: #f871714d;
+}
+
+.admin-tabs a {
+  color: #fca5a5;
+}
+
+.admin-tabs a:hover,
+.admin-tabs a[aria-current="page"] {
+  background: #f8717126;
+  color: #fecaca;
+}
+
+.occurrence-card.own-account {
+  background: #15283b;
+  border-color: #7dd3fc;
+}
+
+.own-account h2,
+.own-account a {
+  color: #bae6fd;
+}
+
+.region-label,
+.region-remove {
+  background: #202025ed;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font:
+    600 0.85rem/1.3 system-ui,
+    sans-serif;
+}
+.region-label {
+  display: block;
+  padding: 0.3rem 0.6rem;
+  pointer-events: none;
+  max-width: 14rem;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.region-remove {
+  width: 2rem;
+  height: 2rem;
+  color: #fca5a5;
+  font-size: 1.25rem;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: auto;
+}
+.region-remove:hover,
+.region-remove:focus-visible,
+.region-remove.region-hover {
+  opacity: 1;
+}
+@media (hover: none) {
+  .region-remove {
+    opacity: 1;
+  }
+}
+
+.notification-bell {
+  position: relative;
+}
+.notification-bell button {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.notification-bell .has-unread {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.notification-bell .has-unread::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--control);
+}
+.notification-bell section {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.6rem);
+  right: -3.5rem;
+  width: min(21rem, calc(100vw - 2rem));
+  max-height: 55dvh;
+  overflow: auto;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0.5rem 2rem #0006;
+}
+.notification-bell h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem;
+}
+.notification-bell .occurrence-card {
+  background: var(--canvas);
+  padding: 0.75rem;
+}
+
+.notification-bell section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.notification-bell section > button {
+  align-self: flex-start;
+}
+.notification-bell section > button:disabled {
+  opacity: 0.6;
+}
+.notification-bell .inbox-results {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
 }

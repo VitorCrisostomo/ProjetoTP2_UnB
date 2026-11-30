@@ -237,3 +237,22 @@ def test_conta_restrita_pode_retirar_voto(
 
     assert ocorrencia.status_code == 200
     assert ocorrencia.get_json()["total_votos"] == 0
+
+
+def test_troca_voto_e_atualiza_estatisticas(
+    client: FlaskClient,
+    conta_logada: dict[str, str],
+    ocorrencia_criada: int,
+    regiao_df: int,
+) -> None:
+    url = f"/ocorrencias/{ocorrencia_criada}/votos"
+    assert client.post(url, json={"valor": True}).status_code == 400
+    assert client.post(url, json={"valor": 1}).status_code == 201
+    assert client.post(url, json={"valor": -1}).status_code == 201
+    assert client.get(url).get_json() == {
+        "upvotes": 0, "downvotes": 1, "meu_voto": -1, "pode_votar": True,
+    }
+    stats_url = f"/ocorrencias/estatisticas?regiao_id={regiao_df}"
+    assert client.get(stats_url).get_json()["downvotes"] == 1
+    assert client.delete(url).status_code == 200
+    assert client.get(stats_url).get_json()["downvotes"] == 0

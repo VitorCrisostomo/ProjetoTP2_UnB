@@ -15,8 +15,7 @@ from app.notificacao.notificacao_repository import (
     listar_notificacoes,
 )
 from app.ocorrencia.ocorrencia_model import Ocorrencia
-from app.preferencia.preferencia_repository import listar_preferencias
-from app.regiao.regiao_repository import buscar_regiao_por_id
+from app.preferencia.preferencia_repository import listar_interessados
 
 
 def notificar_alteracao(
@@ -56,22 +55,16 @@ def notificar_nova_ocorrencia(
 
     criada_em = datetime.now(UTC).isoformat(timespec="seconds")
 
-    for preferencia in listar_preferencias(conexao):
-        if preferencia.conta_id == ocorrencia.autor_id:
-            continue
-
-        if ocorrencia.tipo_id not in preferencia.tipos_ids:
-            continue
-
-        regiao = buscar_regiao_por_id(conexao, preferencia.regiao_id)
-        assert regiao is not None
-
-        if not regiao.contem(ocorrencia.latitude, ocorrencia.longitude):
-            continue
-
+    for conta_id in listar_interessados(
+        conexao,
+        ocorrencia.tipo_id,
+        ocorrencia.latitude,
+        ocorrencia.longitude,
+        ocorrencia.autor_id,
+    ):
         inserir_notificacao(
             conexao,
-            preferencia.conta_id,
+            conta_id,
             INTERESSE,
             ocorrencia.id,
             f"Nova ocorrência de {ocorrencia.tipo} na sua região de interesse.",

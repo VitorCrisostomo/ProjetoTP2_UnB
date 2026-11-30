@@ -1,9 +1,10 @@
 "use client";
 
-import { OccurrenceCreator } from "@/features/mapa/components/occurrence-creator";
+import { OccurrenceDeleteDialog } from "./occurrence-delete-dialog";
+import { OccurrenceCreator } from "@/features/ocorrencias/components/occurrence-creator";
 import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
 import { useState } from "react";
-import { PageTabs } from "@/app/page-tabs";
+import { PageTabs } from "@/components/page-tabs";
 
 export type { OccurrenceType };
 
@@ -29,6 +30,7 @@ export type Occurrence = {
   id: number;
   tipo: string;
   autor_id?: number;
+  autor_nome?: string | null;
   tipo_id?: number;
   descricao?: string;
   latitude: number;
@@ -41,11 +43,14 @@ export function OccurrenceList({
   occurrences,
   managed,
   catalog,
+  canDelete = false,
 }: {
   occurrences: Occurrence[] | null;
   managed?: boolean;
+  canDelete?: boolean;
   catalog?: OccurrenceType[] | null;
 }) {
+  const [deleting, setDeleting] = useState<Occurrence | null>(null);
   const [types, setTypes] = useState<string[]>([]);
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -80,7 +85,7 @@ export function OccurrenceList({
       <div className="page-heading">
         {!managed && <p className="eyebrow">Técnicas de Programação 2 · UnB</p>}
         {managed ? <h2>Minhas ocorrências</h2> : <h1>Ocorrências</h1>}
-        {!managed && <PageTabs active="/ocorrencias" />}
+        {!managed && <PageTabs active="/ocorrencias" admin={canDelete} />}
       </div>
 
       {availableTypes.length > 0 && (
@@ -233,6 +238,7 @@ export function OccurrenceList({
             {visible.map((occurrence) => (
               <li className="occurrence-card" key={occurrence.id}>
                 <h2>{occurrence.tipo}</h2>
+                <p>Autor: {occurrence.autor_nome ?? "Nome não disponível"}</p>
                 <p>
                   Localização:{" "}
                   {occurrence.latitude.toLocaleString("pt-BR", {
@@ -252,6 +258,15 @@ export function OccurrenceList({
                     }).format(new Date(occurrence.criada_em))}
                   </time>
                 </p>
+                {canDelete && !managed && (
+                  <button
+                    className="occurrence-delete"
+                    type="button"
+                    onClick={() => setDeleting(occurrence)}
+                  >
+                    Excluir
+                  </button>
+                )}
                 {managed && (
                   <OccurrenceCreator occurrence={occurrence} types={catalog ?? null} />
                 )}
@@ -259,6 +274,12 @@ export function OccurrenceList({
             ))}
           </ul>
         </section>
+      )}
+      {canDelete && deleting && (
+        <OccurrenceDeleteDialog
+          occurrence={deleting}
+          onClose={() => setDeleting(null)}
+        />
       )}
     </Container>
   );

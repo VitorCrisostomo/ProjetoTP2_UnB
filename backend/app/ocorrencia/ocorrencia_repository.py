@@ -15,6 +15,7 @@ def criar_tabela_ocorrencias(
         CREATE TABLE IF NOT EXISTS ocorrencias (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             autor_id INTEGER NOT NULL,
+            autor_nome TEXT,
             tipo_id INTEGER NOT NULL,
             descricao TEXT NOT NULL,
             latitude REAL NOT NULL,
@@ -24,6 +25,18 @@ def criar_tabela_ocorrencias(
         """
     )
 
+    colunas = conexao.execute("PRAGMA table_info(ocorrencias)").fetchall()
+    if not any(coluna[1] == "autor_nome" for coluna in colunas):
+        conexao.execute("ALTER TABLE ocorrencias ADD COLUMN autor_nome TEXT")
+
+    conexao.execute(
+        """
+        UPDATE ocorrencias
+        SET autor_nome = contas.nome
+        FROM contas
+        WHERE ocorrencias.autor_nome IS NULL AND contas.id = ocorrencias.autor_id
+        """
+    )
     conexao.commit()
 
 
@@ -35,7 +48,7 @@ def buscar_ocorrencia_por_id(
 
     registro = conexao.execute(
         """
-        SELECT o.id, o.autor_id, o.tipo_id,
+        SELECT o.id, o.autor_id, o.autor_nome, o.tipo_id,
                t.nome AS tipo, o.descricao,
                o.latitude, o.longitude, o.criada_em,
                 (
@@ -62,6 +75,7 @@ def buscar_ocorrencia_por_id(
         longitude=registro["longitude"],
         criada_em=registro["criada_em"],
         total_votos=registro["total_votos"],
+        autor_nome=registro["autor_nome"],
     )
 
 
@@ -73,6 +87,8 @@ def inserir_ocorrencia(
     latitude: float,
     longitude: float,
     criada_em: str,
+    *,
+    autor_nome: str,
 ) -> Ocorrencia:
     """Insere uma ocorrência e devolve o registro completo."""
 
@@ -84,9 +100,10 @@ def inserir_ocorrencia(
             descricao,
             latitude,
             longitude,
-            criada_em
+            criada_em,
+            autor_nome
         )
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
         (
             autor_id,
@@ -95,6 +112,7 @@ def inserir_ocorrencia(
             latitude,
             longitude,
             criada_em,
+            autor_nome,
         ),
     )
 
@@ -170,7 +188,7 @@ def listar_ocorrencias(
 
     registros = conexao.execute(
         f"""
-        SELECT o.id, o.autor_id, o.tipo_id,
+        SELECT o.id, o.autor_id, o.autor_nome, o.tipo_id,
                t.nome AS tipo, o.descricao,
                o.latitude, o.longitude, o.criada_em,
                 (
@@ -197,6 +215,7 @@ def listar_ocorrencias(
             longitude=registro["longitude"],
             criada_em=registro["criada_em"],
             total_votos=registro["total_votos"],
+            autor_nome=registro["autor_nome"],
         )
         for registro in registros
     ]
@@ -290,6 +309,7 @@ def criar_tabela_votos(conexao: sqlite3.Connection) -> None:
         CREATE TABLE IF NOT EXISTS votos (
             ocorrencia_id INTEGER NOT NULL,
             conta_id INTEGER NOT NULL,
+            valor INTEGER NOT NULL DEFAULT 1 CHECK (valor IN (-1, 1)),
             PRIMARY KEY (ocorrencia_id, conta_id),
             FOREIGN KEY (ocorrencia_id)
                 REFERENCES ocorrencias(id) ON DELETE CASCADE,
@@ -298,6 +318,12 @@ def criar_tabela_votos(conexao: sqlite3.Connection) -> None:
         )
         """
     )
+    colunas = conexao.execute("PRAGMA table_info(votos)").fetchall()
+    if not any(coluna[1] == "valor" for coluna in colunas):
+        conexao.execute(
+            "ALTER TABLE votos ADD COLUMN valor INTEGER NOT NULL DEFAULT 1"
+            " CHECK (valor IN (-1, 1))"
+        )
     conexao.commit()
 
 
@@ -305,16 +331,17 @@ def inserir_voto(
     conexao: sqlite3.Connection,
     ocorrencia_id: int,
     conta_id: int,
+    valor: int = 1,
 ) -> bool:
     """Persiste o voto e informa se foi inserido."""
     cursor = conexao.execute(
         """
-        INSERT INTO votos (ocorrencia_id, conta_id)
-        VALUES (?, ?)
-        ON CONFLICT (ocorrencia_id, conta_id)
-        DO NOTHING
+        INSERT INTO votos (ocorrencia_id, conta_id, valor)
+        VALUES (?, ?, ?)
+        ON CONFLICT (ocorrencia_id, conta_id) DO UPDATE SET valor = excluded.valor
+        WHERE votos.valor != excluded.valor
         """,
-        (ocorrencia_id, conta_id),
+        (ocorrencia_id, conta_id, valor),
     )
     conexao.commit()
     return cursor.rowcount == 1

@@ -2,7 +2,14 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/ocorrencias/page";
 
-afterEach(() => vi.unstubAllGlobals());
+import { readSession } from "@/features/conta/session";
+
+vi.mock("@/features/conta/session", () => ({ readSession: vi.fn() }));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.mocked(readSession).mockReset();
+});
 
 describe("listagem de ocorrências", () => {
   it("exibe tipo, localização e data de cada ocorrência", async () => {
@@ -13,6 +20,7 @@ describe("listagem de ocorrências", () => {
           {
             id: 7,
             tipo: "Buraco na calçada",
+            autor_nome: "Ana Silva",
             latitude: -15.7942,
             longitude: -47.8822,
             criada_em: "2026-11-29T15:30:00+00:00",
@@ -34,7 +42,9 @@ describe("listagem de ocorrências", () => {
       screen.getByRole("heading", { level: 1, name: "Ocorrências" }),
     ).toBeVisible();
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Excluir" })).toBeNull();
     expect(screen.getByRole("heading", { name: "Buraco na calçada" })).toBeVisible();
+    expect(screen.getByText("Autor: Ana Silva")).toBeVisible();
     expect(screen.getByRole("heading", { name: "Iluminação" })).toBeVisible();
     expect(screen.getByText(/-15,7942.*-47,8822/)).toBeVisible();
     expect(screen.getByText(/29\/11\/2026/)).toBeVisible();
@@ -83,3 +93,34 @@ describe("listagem de ocorrências", () => {
     );
   });
 });
+
+it.each(["usuario", "administrador"])(
+  "restringe o botão de exclusão para o perfil %s",
+  async (papel) => {
+    vi.mocked(readSession).mockResolvedValue({
+      id: 1,
+      nome: "Ana",
+      email: "ana@example.org",
+      papel,
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        Response.json([
+          {
+            id: 7,
+            autor_id: 42,
+            tipo: "Buraco",
+            latitude: -15.8,
+            longitude: -47.9,
+            criada_em: "2026-11-29T12:00:00Z",
+          },
+        ]),
+      ),
+    );
+    render(await Home());
+    const button = screen.queryByRole("button", { name: "Excluir" });
+    if (papel === "administrador") expect(button).toBeVisible();
+    else expect(button).toBeNull();
+  },
+);

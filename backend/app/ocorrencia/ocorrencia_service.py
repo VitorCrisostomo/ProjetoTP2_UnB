@@ -110,6 +110,7 @@ def registrar_ocorrencia(
         float(latitude),
         float(longitude),
         criada_em,
+        autor_nome=conta.nome,
     )
 
     notificar_nova_ocorrencia(conexao, registrada)
@@ -262,7 +263,18 @@ def obter_estatisticas(
         for mes, total in sorted(contagem_por_mes.items())
     ]
 
+    votos = conexao.execute(
+        """
+        SELECT COUNT(*) FILTER (WHERE v.valor = 1) AS upvotes,
+               COUNT(*) FILTER (WHERE v.valor = -1) AS downvotes
+        FROM votos v JOIN ocorrencias o ON o.id = v.ocorrencia_id
+        WHERE o.latitude BETWEEN ? AND ? AND o.longitude BETWEEN ? AND ?
+        """,
+        (regiao.lat_min, regiao.lat_max, regiao.lon_min, regiao.lon_max),
+    ).fetchone()
     return {
+        "upvotes": votos["upvotes"],
+        "downvotes": votos["downvotes"],
         "total": len(ocorrencias),
         "por_tipo": por_tipo,
         "evolucao": evolucao,
@@ -374,6 +386,7 @@ def registrar_voto(
     conexao: sqlite3.Connection,
     conta: Conta,
     ocorrencia_id: int,
+    valor: int = 1,
 ) -> None:
     """Valida e registra um voto em uma ocorrência."""
     ocorrencia = obter_ocorrencia(conexao, ocorrencia_id)
@@ -383,7 +396,7 @@ def registrar_voto(
             "Não é permitido votar na própria ocorrência."
         )
 
-    inserido = inserir_voto(conexao, ocorrencia_id, conta.id)
+    inserido = inserir_voto(conexao, ocorrencia_id, conta.id, valor)
 
     if not inserido:
         raise VotoDuplicadoError("Voto já registrado.")
