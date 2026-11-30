@@ -175,3 +175,11 @@ def test_definir_preferencia_de_novo_substitui_a_anterior(
 
     assert resposta.status_code == 200
     assert usuario.get("/notificacoes/preferencias").get_json() == segunda
+
+
+def test_cancelar_preferencia_sem_login_retorna_401(client: FlaskClient) -> None:
+    """HU10 C13: usuário não autenticado não cancela preferências."""
+    resposta = client.delete("/notificacoes/preferencias")
+
+    assert resposta.status_code == 401
+    assert resposta.get_json() == {"erro": "Não autenticado."}
