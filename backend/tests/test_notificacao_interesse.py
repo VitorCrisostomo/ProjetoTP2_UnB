@@ -64,3 +64,20 @@ def test_autor_nao_e_notificado_da_propria_ocorrencia(
     assert _registrar(usuario, tipo_buraco).status_code == 201
 
     assert usuario.get("/notificacoes").get_json() == []
+
+
+def test_tipo_nao_escolhido_nao_gera_aviso(
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    administrador: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU10 C18: só os tipos escolhidos geram aviso."""
+    cadastro = administrador.post("/tipos", json={"nome": "Alagamento"})
+    assert cadastro.status_code == 201
+    _preferir(outro_usuario, [cadastro.get_json()["id"]], regiao_df)
+
+    assert _registrar(usuario, tipo_buraco).status_code == 201
+
+    assert outro_usuario.get("/notificacoes").get_json() == []
