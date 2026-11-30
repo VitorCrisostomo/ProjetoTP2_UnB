@@ -3,6 +3,7 @@
 import sqlite3
 
 from app.conta.conta_model import Conta, DadosInvalidosError
+from app.ocorrencia.ocorrencia_service import validar_tipo_ativo
 
 
 def definir_preferencia(
@@ -18,3 +19,6 @@ def definir_preferencia(
 
     if not isinstance(tipos, list) or not tipos:
         raise DadosInvalidosError("Tipos inválidos.")
+
+    for tipo in tipos:
+        validar_tipo_ativo(conexao, tipo)
