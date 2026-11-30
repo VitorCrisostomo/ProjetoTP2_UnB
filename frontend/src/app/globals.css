@@ -574,3 +574,19 @@ p {
 .marker-votes p:empty {
   display: none;
 }
+
+.marker-delete {
+  margin-top: 0.65rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--control);
+  color: #fca5a5;
+  font: inherit;
+  cursor: pointer;
+}
+
+.marker-delete:hover,
+.marker-delete:focus-visible {
+  border-color: currentColor;
+}
