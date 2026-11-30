@@ -46,3 +46,21 @@ def test_definir_preferencia_com_tipo_inexistente_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Tipo inválido."}
+
+
+def test_definir_preferencia_com_tipo_desativado_retorna_400(
+    usuario: FlaskClient,
+    administrador: FlaskClient,
+    tipo_buraco: int,
+) -> None:
+    """HU10 C5: tipos desativados não podem ser escolhidos."""
+    desativacao = administrador.post(f"/tipos/{tipo_buraco}/desativar")
+    assert desativacao.status_code == 200
+
+    resposta = usuario.put(
+        "/notificacoes/preferencias",
+        json={"tipos_ids": [tipo_buraco], "regiao_id": 1},
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Tipo inválido."}
