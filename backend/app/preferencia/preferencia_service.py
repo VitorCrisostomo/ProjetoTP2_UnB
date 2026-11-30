@@ -4,6 +4,8 @@ import sqlite3
 
 from app.conta.conta_model import Conta, DadosInvalidosError
 from app.ocorrencia.ocorrencia_service import validar_tipo_ativo
+from app.preferencia.preferencia_model import Preferencia
+from app.preferencia.preferencia_repository import salvar_preferencia
 from app.regiao.regiao_repository import buscar_regiao_por_id
 
 
@@ -11,7 +13,7 @@ def definir_preferencia(
     conexao: sqlite3.Connection,
     conta: Conta,
     dados: object,
-) -> None:
+) -> Preferencia:
     """Valida e grava as preferências de notificação da conta."""
 
     campos: dict[str, object] = dados if isinstance(dados, dict) else {}
@@ -21,8 +23,7 @@ def definir_preferencia(
     if not isinstance(tipos, list) or not tipos:
         raise DadosInvalidosError("Tipos inválidos.")
 
-    for tipo in tipos:
-        validar_tipo_ativo(conexao, tipo)
+    tipos_ids = [validar_tipo_ativo(conexao, tipo) for tipo in tipos]
 
     regiao_id = campos.get("regiao_id")
 
@@ -32,3 +33,7 @@ def definir_preferencia(
         or buscar_regiao_por_id(conexao, regiao_id) is None
     ):
         raise DadosInvalidosError("Região inválida.")
+
+    salvar_preferencia(conexao, conta.id, tipos_ids, regiao_id)
+
+    return Preferencia(conta.id, tuple(tipos_ids), regiao_id)

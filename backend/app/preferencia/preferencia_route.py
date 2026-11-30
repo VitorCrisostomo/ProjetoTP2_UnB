@@ -5,9 +5,19 @@ from flask import Blueprint, Response, jsonify, request
 from app.auth import conta_autenticada, nao_autenticado
 from app.conta.conta_model import DadosInvalidosError
 from app.db import get_db
+from app.preferencia.preferencia_model import Preferencia
 from app.preferencia.preferencia_service import definir_preferencia
 
 preferencia_bp = Blueprint("preferencia", __name__)
+
+
+def _dados_preferencia(preferencia: Preferencia) -> dict[str, object]:
+    """Dados de uma preferência como devolvidos pela API."""
+
+    return {
+        "tipos_ids": list(preferencia.tipos_ids),
+        "regiao_id": preferencia.regiao_id,
+    }
 
 
 @preferencia_bp.put("/notificacoes/preferencias")
@@ -20,8 +30,12 @@ def salvar_preferencias() -> tuple[Response, int]:
         return nao_autenticado()
 
     try:
-        definir_preferencia(get_db(), conta, request.get_json(silent=True))
+        preferencia = definir_preferencia(
+            get_db(),
+            conta,
+            request.get_json(silent=True),
+        )
     except DadosInvalidosError as erro:
         return jsonify({"erro": str(erro)}), 400
 
-    return jsonify({}), 200
+    return jsonify(_dados_preferencia(preferencia)), 200
