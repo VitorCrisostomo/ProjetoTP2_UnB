@@ -48,27 +48,25 @@ it("orienta a configuração quando a chave está ausente", async () => {
 
 it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", async () => {
   vi.stubEnv("NEXT_PUBLIC_GOOGLE_MAPS_API_KEY", "chave-de-teste");
-  const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue({
-    ok: true,
-    json: () =>
-      Promise.resolve([
-        {
-          id: 1,
-          tipo: "Calçada",
-          descricao: "Piso danificado",
-          latitude: -15.8,
-          longitude: -47.9,
-          criada_em: "2026-11-29T12:00:00Z",
-        },
-        {
-          id: 2,
-          tipo: "Iluminação",
-          latitude: -15.9,
-          longitude: -47.8,
-          criada_em: "2026-11-28T12:00:00Z",
-        },
-      ]),
-  });
+  const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
+    Response.json([
+      {
+        id: 1,
+        tipo: "Calçada",
+        descricao: "Piso danificado",
+        latitude: -15.8,
+        longitude: -47.9,
+        criada_em: "2026-11-29T12:00:00Z",
+      },
+      {
+        id: 2,
+        tipo: "Iluminação",
+        latitude: -15.9,
+        longitude: -47.8,
+        criada_em: "2026-11-28T12:00:00Z",
+      },
+    ]),
+  );
   vi.stubGlobal("fetch", (url: string, options: RequestInit) =>
     url.endsWith("/regioes")
       ? Promise.resolve(
