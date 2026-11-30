@@ -590,3 +590,29 @@ p {
 .occurrence-delete:focus-visible {
   border-color: currentColor;
 }
+
+main:has(.admin-tabs) {
+  max-width: 72rem;
+}
+
+.page-navigation {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.admin-tabs {
+  border-color: #f871714d;
+}
+
+.admin-tabs a {
+  color: #fca5a5;
+}
+
+.admin-tabs a:hover,
+.admin-tabs a[aria-current="page"] {
+  background: #f8717126;
+  color: #fecaca;
+}
