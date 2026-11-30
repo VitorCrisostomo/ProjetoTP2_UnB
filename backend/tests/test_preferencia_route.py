@@ -140,3 +140,18 @@ def test_consultar_preferencia_inexistente_retorna_404(usuario: FlaskClient) -> 
 
     assert resposta.status_code == 404
     assert resposta.get_json() == {"erro": "Preferências não cadastradas."}
+
+
+def test_consultar_preferencia_devolve_a_preferencia_salva(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU10 C11: a consulta devolve o que foi definido."""
+    dados = {"tipos_ids": [tipo_buraco], "regiao_id": regiao_df}
+    assert usuario.put("/notificacoes/preferencias", json=dados).status_code == 200
+
+    resposta = usuario.get("/notificacoes/preferencias")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == dados
