@@ -135,3 +135,40 @@ def regiao_df(administrador: FlaskClient) -> int:
     assert resposta.status_code == 201
 
     return int(resposta.get_json()["id"])
+
+
+@pytest.fixture
+def ocorrencia_do_usuario(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> int:
+    """Registra uma ocorrência do `usuario` e devolve o seu identificador."""
+
+    resposta = usuario.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_buraco,
+            "descricao": "Buraco grande na via",
+            "latitude": -15.79,
+            "longitude": -47.88,
+        },
+    )
+
+    assert resposta.status_code == 201
+
+    return int(resposta.get_json()["id"])
+
+
+@pytest.fixture
+def outro_usuario(app: Flask) -> FlaskClient:
+    """Cliente autenticado como um segundo usuário comum."""
+    cliente = app.test_client()
+    dados = {"nome": "Outro Usuario", "email": "outro@teste.com", "senha": "Senha123"}
+    assert cliente.post("/contas", json=dados).status_code == 201
+    resposta = cliente.post(
+        "/login",
+        json={"email": dados["email"], "senha": dados["senha"]},
+    )
+    assert resposta.status_code == 200
+    return cliente

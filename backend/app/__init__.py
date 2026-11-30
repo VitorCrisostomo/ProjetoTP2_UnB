@@ -8,8 +8,10 @@ from typing import Any
 from flask import Flask
 
 from app import db
+from app.acompanhamento.acompanhamento_route import acompanhamento_bp
 from app.conta.conta_cli import criar_moderador_command, definir_papel_command
 from app.conta.conta_route import conta_bp
+from app.notificacao.notificacao_route import notificacao_bp
 from app.ocorrencia.ocorrencia_route import ocorrencia_bp
 from app.regiao.regiao_route import regiao_bp
 from app.tipo.tipo_route import tipo_bp
@@ -29,6 +31,8 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     db.init_app(app)
     app.register_blueprint(conta_bp)
+    app.register_blueprint(acompanhamento_bp)
+    app.register_blueprint(notificacao_bp)
     app.register_blueprint(ocorrencia_bp)
     app.register_blueprint(regiao_bp)
     app.register_blueprint(tipo_bp)
