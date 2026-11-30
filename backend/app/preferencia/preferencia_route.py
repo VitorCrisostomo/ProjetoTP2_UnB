@@ -5,8 +5,14 @@ from flask import Blueprint, Response, jsonify, request
 from app.auth import conta_autenticada, nao_autenticado
 from app.conta.conta_model import DadosInvalidosError
 from app.db import get_db
-from app.preferencia.preferencia_model import Preferencia
-from app.preferencia.preferencia_service import definir_preferencia
+from app.preferencia.preferencia_model import (
+    Preferencia,
+    PreferenciaNaoEncontradaError,
+)
+from app.preferencia.preferencia_service import (
+    definir_preferencia,
+    obter_preferencia,
+)
 
 preferencia_bp = Blueprint("preferencia", __name__)
 
@@ -50,4 +56,9 @@ def consultar_preferencias() -> tuple[Response, int]:
     if conta is None:
         return nao_autenticado()
 
-    return jsonify({"erro": "Preferências não cadastradas."}), 404
+    try:
+        preferencia = obter_preferencia(get_db(), conta)
+    except PreferenciaNaoEncontradaError as erro:
+        return jsonify({"erro": str(erro)}), 404
+
+    return jsonify(_dados_preferencia(preferencia)), 200

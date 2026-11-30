@@ -10,3 +10,7 @@ class Preferencia:
     conta_id: int
     tipos_ids: tuple[int, ...]
     regiao_id: int
+
+
+class PreferenciaNaoEncontradaError(Exception):
+    """Indica que a conta não possui preferências de notificação."""
