@@ -22,3 +22,8 @@ def definir_preferencia(
 
     for tipo in tipos:
         validar_tipo_ativo(conexao, tipo)
+
+    regiao_id = campos.get("regiao_id")
+
+    if isinstance(regiao_id, bool) or not isinstance(regiao_id, int):
+        raise DadosInvalidosError("Região inválida.")
