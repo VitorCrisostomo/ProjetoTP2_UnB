@@ -13,7 +13,7 @@ export default async function AccountPage() {
   return (
     <main>
       <h1>Gerenciar conta</h1>
-      <PageTabs active="/conta" />
+      <PageTabs active="/conta" admin={account.papel === "administrador"} />
       <dl className="account-data">
         <dt>Nome</dt>
         <dd>{account.nome}</dd>

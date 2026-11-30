@@ -84,12 +84,14 @@ export function OccurrenceMap({
   occurrences,
   regions,
   canDelete = false,
+  fitRegions = false,
   types,
 }: {
   apiKey: string;
   occurrences: Occurrence[];
   regions: Region[];
   canDelete?: boolean;
+  fitRegions?: boolean;
   types?: OccurrenceType[] | null;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -219,7 +221,17 @@ export function OccurrenceMap({
           details.open({ map, anchor: marker });
         });
       }
-      if (positions.length > 1) {
+      if (fitRegions && regions.length > 0) {
+        map.fitBounds(
+          {
+            north: Math.max(...regions.map((region) => region.lat_max)),
+            south: Math.min(...regions.map((region) => region.lat_min)),
+            east: Math.max(...regions.map((region) => region.lon_max)),
+            west: Math.min(...regions.map((region) => region.lon_min)),
+          },
+          48,
+        );
+      } else if (positions.length > 1) {
         map.fitBounds(
           positions.reduce(
             (bounds, { lat, lng }) => ({
@@ -243,7 +255,7 @@ export function OccurrenceMap({
       active = false;
       dispose();
     };
-  }, [sdkReady, occurrences, regions, canDelete]);
+  }, [sdkReady, occurrences, regions, canDelete, fitRegions]);
 
   return (
     <>

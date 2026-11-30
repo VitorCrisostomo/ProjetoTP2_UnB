@@ -84,7 +84,7 @@ export function OccurrenceList({
       <div className="page-heading">
         {!managed && <p className="eyebrow">Técnicas de Programação 2 · UnB</p>}
         {managed ? <h2>Minhas ocorrências</h2> : <h1>Ocorrências</h1>}
-        {!managed && <PageTabs active="/ocorrencias" />}
+        {!managed && <PageTabs active="/ocorrencias" admin={canDelete} />}
       </div>
 
       {availableTypes.length > 0 && (

@@ -1,3 +1,4 @@
+import { readSession } from "@/features/conta/session";
 import { PageTabs } from "@/components/page-tabs";
 import { loadRegions } from "@/features/mapa/load-regions";
 import { loadStatistics } from "@/features/estatisticas/load-statistics";
@@ -9,7 +10,7 @@ const monthFormat = new Intl.DateTimeFormat("pt-BR", {
 });
 
 export default async function StatisticsPage() {
-  const regions = await loadRegions();
+  const [regions, account] = await Promise.all([loadRegions(), readSession()]);
   const entries = await Promise.all(
     (regions ?? []).map(async (region) => ({
       region,
@@ -20,7 +21,7 @@ export default async function StatisticsPage() {
   return (
     <main>
       <h1>Estatísticas</h1>
-      <PageTabs active="/estatisticas" />
+      <PageTabs active="/estatisticas" admin={account?.papel === "administrador"} />
       {regions === null ? (
         <p className="state-message" role="alert">
           Não foi possível carregar as regiões.

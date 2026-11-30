@@ -34,6 +34,25 @@ def _dados_publicos(conta: Conta) -> dict[str, object]:
     }
 
 
+@conta_bp.get("/contas")
+def listar_contas_administracao() -> tuple[Response, int]:
+    """Lista dados administrativos das contas para o administrador."""
+    negado = verificar_acesso(ADMINISTRADOR)
+    if negado is not None:
+        return negado
+
+    contas = (
+        get_db()
+        .execute(
+            "SELECT id, nome, email, papel, restrita FROM contas ORDER BY nome, id"
+        )
+        .fetchall()
+    )
+    return jsonify(
+        [{**dict(conta), "restrita": bool(conta["restrita"])} for conta in contas]
+    ), 200
+
+
 @conta_bp.post("/contas")
 def criar_conta() -> tuple[Response, int]:
     """Recebe uma solicitação de cadastro de conta."""
