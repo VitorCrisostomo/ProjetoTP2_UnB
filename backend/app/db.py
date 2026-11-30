@@ -17,6 +17,7 @@ from app.ocorrencia.ocorrencia_repository import (
     criar_tabela_ocorrencias,
     criar_tabela_votos,
 )
+from app.preferencia.preferencia_repository import criar_tabela_preferencias
 from app.regiao.regiao_repository import criar_tabela_regioes
 from app.tipo.tipo_repository import criar_tabela_tipos
 
@@ -49,6 +50,7 @@ def init_db() -> None:
     criar_tabela_tipos(conexao)
     criar_tabela_acompanhamentos(conexao)
     criar_tabela_notificacoes(conexao)
+    criar_tabela_preferencias(conexao)
     conexao.commit()
 
 

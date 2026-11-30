@@ -9,7 +9,10 @@ from app.conta.conta_model import (
     Conta,
     DadosInvalidosError,
 )
-from app.notificacao.notificacao_service import notificar_alteracao
+from app.notificacao.notificacao_service import (
+    notificar_alteracao,
+    notificar_nova_ocorrencia,
+)
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,
@@ -94,16 +97,12 @@ def registrar_ocorrencia(
     if not regioes:
         raise LocalizacaoNaoPermitidaError("Nenhuma região permitida cadastrada.")
 
-    if not any(
-        regiao.lat_min <= latitude <= regiao.lat_max
-        and regiao.lon_min <= longitude <= regiao.lon_max
-        for regiao in regioes
-    ):
+    if not any(regiao.contem(latitude, longitude) for regiao in regioes):
         raise LocalizacaoNaoPermitidaError("Localização não permitida.")
 
     criada_em = datetime.now(UTC).isoformat(timespec="seconds")
 
-    return inserir_ocorrencia(
+    registrada = inserir_ocorrencia(
         conexao,
         conta.id,
         tipo_id,
@@ -113,6 +112,10 @@ def registrar_ocorrencia(
         criada_em,
         autor_nome=conta.nome,
     )
+
+    notificar_nova_ocorrencia(conexao, registrada)
+
+    return registrada
 
 
 def obter_ocorrencia(
@@ -202,11 +205,11 @@ def excluir_ocorrencia(
 
 def obter_ocorrencias(
     conexao: sqlite3.Connection,
-    tipo_id: int | None = None,
+    tipos_ids: list[int] | None = None,
 ) -> list[Ocorrencia]:
-    """Devolve ocorrências, opcionalmente filtradas por tipo."""
+    """Devolve ocorrências, opcionalmente filtradas por um ou mais tipos."""
 
-    return listar_ocorrencias(conexao, tipo_id)
+    return listar_ocorrencias(conexao, tipos_ids)
 
 
 def _distribuicao_por_tipo(
@@ -245,10 +248,7 @@ def obter_estatisticas(
     ocorrencias = [
         ocorrencia
         for ocorrencia in listar_ocorrencias(conexao)
-        if (
-            regiao.lat_min <= ocorrencia.latitude <= regiao.lat_max
-            and regiao.lon_min <= ocorrencia.longitude <= regiao.lon_max
-        )
+        if regiao.contem(ocorrencia.latitude, ocorrencia.longitude)
     ]
 
     por_tipo = _distribuicao_por_tipo(ocorrencias)
@@ -298,10 +298,7 @@ def _distribuicao_por_regiao(
         total = sum(
             1
             for ocorrencia in ocorrencias
-            if (
-                regiao.lat_min <= ocorrencia.latitude <= regiao.lat_max
-                and regiao.lon_min <= ocorrencia.longitude <= regiao.lon_max
-            )
+            if regiao.contem(ocorrencia.latitude, ocorrencia.longitude)
         )
 
         if total > 0:

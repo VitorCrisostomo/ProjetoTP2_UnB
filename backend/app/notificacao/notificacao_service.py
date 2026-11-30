@@ -5,12 +5,18 @@ from datetime import UTC, datetime
 
 from app.acompanhamento.acompanhamento_repository import listar_acompanhantes
 from app.conta.conta_model import Conta
-from app.notificacao.notificacao_model import ACOMPANHAMENTO, Notificacao
+from app.notificacao.notificacao_model import (
+    ACOMPANHAMENTO,
+    INTERESSE,
+    Notificacao,
+)
 from app.notificacao.notificacao_repository import (
     inserir_notificacao,
     listar_notificacoes,
 )
 from app.ocorrencia.ocorrencia_model import Ocorrencia
+from app.preferencia.preferencia_repository import listar_preferencias
+from app.regiao.regiao_repository import buscar_regiao_por_id
 
 
 def notificar_alteracao(
@@ -40,3 +46,34 @@ def obter_notificacoes(
     """Devolve as notificações da conta."""
 
     return listar_notificacoes(conexao, conta.id)
+
+
+def notificar_nova_ocorrencia(
+    conexao: sqlite3.Connection,
+    ocorrencia: Ocorrencia,
+) -> None:
+    """Avisa as contas cuja preferência combina com a ocorrência nova."""
+
+    criada_em = datetime.now(UTC).isoformat(timespec="seconds")
+
+    for preferencia in listar_preferencias(conexao):
+        if preferencia.conta_id == ocorrencia.autor_id:
+            continue
+
+        if ocorrencia.tipo_id not in preferencia.tipos_ids:
+            continue
+
+        regiao = buscar_regiao_por_id(conexao, preferencia.regiao_id)
+        assert regiao is not None
+
+        if not regiao.contem(ocorrencia.latitude, ocorrencia.longitude):
+            continue
+
+        inserir_notificacao(
+            conexao,
+            preferencia.conta_id,
+            INTERESSE,
+            ocorrencia.id,
+            f"Nova ocorrência de {ocorrencia.tipo} na sua região de interesse.",
+            criada_em,
+        )
