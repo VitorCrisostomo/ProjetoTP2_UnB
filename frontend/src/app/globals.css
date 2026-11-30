@@ -729,3 +729,50 @@ main:has(.admin-tabs) {
     opacity: 1;
   }
 }
+
+.notification-bell {
+  position: relative;
+}
+.notification-bell button {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.notification-bell .has-unread {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.notification-bell .has-unread::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--control);
+}
+.notification-bell section {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.6rem);
+  right: -3.5rem;
+  width: min(21rem, calc(100vw - 2rem));
+  max-height: 55dvh;
+  overflow: auto;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0.5rem 2rem #0006;
+}
+.notification-bell h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem;
+}
+.notification-bell .occurrence-card {
+  background: var(--canvas);
+  padding: 0.75rem;
+}

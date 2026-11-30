@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { logout } from "@/features/conta/auth-actions";
 import { readSession } from "@/features/conta/session";
+import { NotificationBell } from "@/features/conta/components/notification-bell";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,10 +21,13 @@ export default async function RootLayout({
         <header className="site-header">
           <Link href="/mapa">TP2 UnB</Link>
           {account ? (
-            <form action={logout} className="site-session">
+            <div className="site-session">
               <span>{account.nome}</span>
-              <button type="submit">Sair</button>
-            </form>
+              <NotificationBell key={account.id} accountId={account.id} />
+              <form action={logout}>
+                <button type="submit">Sair</button>
+              </form>
+            </div>
           ) : (
             <Link href="/login">Entrar</Link>
           )}
