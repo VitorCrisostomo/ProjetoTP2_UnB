@@ -35,7 +35,7 @@ def salvar_preferencia(
 
     conexao.execute(
         """
-        INSERT INTO preferencias_notificacao (conta_id, regiao_id, tipos_ids)
+        INSERT OR REPLACE INTO preferencias_notificacao (conta_id, regiao_id, tipos_ids)
         VALUES (?, ?, ?)
         """,
         (conta_id, regiao_id, json.dumps(tipos_ids)),
