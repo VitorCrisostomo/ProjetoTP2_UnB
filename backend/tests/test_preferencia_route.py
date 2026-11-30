@@ -78,3 +78,17 @@ def test_definir_preferencia_sem_regiao_retorna_400(
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"erro": "Região inválida."}
+
+
+def test_definir_preferencia_com_regiao_inexistente_retorna_400(
+    usuario: FlaskClient,
+    tipo_buraco: int,
+) -> None:
+    """HU10 C7: a região precisa estar entre as regiões cadastradas."""
+    resposta = usuario.put(
+        "/notificacoes/preferencias",
+        json={"tipos_ids": [tipo_buraco], "regiao_id": 9999},
+    )
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"erro": "Região inválida."}
