@@ -81,3 +81,29 @@ def test_tipo_nao_escolhido_nao_gera_aviso(
     assert _registrar(usuario, tipo_buraco).status_code == 201
 
     assert outro_usuario.get("/notificacoes").get_json() == []
+
+
+def test_ocorrencia_fora_da_regiao_de_interesse_nao_gera_aviso(
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    administrador: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU10 C19: a região de interesse limita os avisos."""
+    cadastro = administrador.post(
+        "/regioes",
+        json={
+            "nome": "Sao Paulo",
+            "lat_min": -23.7,
+            "lat_max": -23.4,
+            "lon_min": -46.8,
+            "lon_max": -46.4,
+        },
+    )
+    assert cadastro.status_code == 201
+    _preferir(outro_usuario, [tipo_buraco], cadastro.get_json()["id"])
+
+    assert _registrar(usuario, tipo_buraco).status_code == 201
+
+    assert outro_usuario.get("/notificacoes").get_json() == []
