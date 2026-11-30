@@ -54,6 +54,7 @@ it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", asy
         id: 1,
         tipo: "Calçada",
         descricao: "Piso danificado",
+        autor_nome: "Ana Silva",
         latitude: -15.8,
         longitude: -47.9,
         criada_em: "2026-11-29T12:00:00Z",
@@ -163,6 +164,7 @@ it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", asy
   );
   addEventListener.mock.calls[0][1]();
   expect(setContent.mock.calls[0][0]).toHaveTextContent("Piso danificado");
+  expect(setContent.mock.calls[0][0]).toHaveTextContent("Autor: Ana Silva");
   expect(open).toHaveBeenCalledOnce();
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
   unmount();
