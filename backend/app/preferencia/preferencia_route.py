@@ -62,3 +62,10 @@ def consultar_preferencias() -> tuple[Response, int]:
         return jsonify({"erro": str(erro)}), 404
 
     return jsonify(_dados_preferencia(preferencia)), 200
+
+
+@preferencia_bp.delete("/notificacoes/preferencias")
+def cancelar_preferencias() -> tuple[Response, int]:
+    """Cancela as preferências de notificação da conta."""
+
+    return nao_autenticado()
