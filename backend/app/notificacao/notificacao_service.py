@@ -66,10 +66,7 @@ def notificar_nova_ocorrencia(
         regiao = buscar_regiao_por_id(conexao, preferencia.regiao_id)
         assert regiao is not None
 
-        if not (
-            regiao.lat_min <= ocorrencia.latitude <= regiao.lat_max
-            and regiao.lon_min <= ocorrencia.longitude <= regiao.lon_max
-        ):
+        if not regiao.contem(ocorrencia.latitude, ocorrencia.longitude):
             continue
 
         inserir_notificacao(
