@@ -59,6 +59,9 @@ def notificar_nova_ocorrencia(
         if preferencia.conta_id == ocorrencia.autor_id:
             continue
 
+        if ocorrencia.tipo_id not in preferencia.tipos_ids:
+            continue
+
         inserir_notificacao(
             conexao,
             preferencia.conta_id,
