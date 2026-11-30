@@ -194,47 +194,22 @@ Testes de navegador e integração real com a API ainda não estão incluídos.
 
 ## Estrutura e documentação
 
-```text
-frontend/
-  src/
-    app/
-      globals.css
-      layout.tsx
-      page.tsx
-    components/
-      common/
-    features/
-      ocorrencias/components/occurrence-list.tsx
-      mapa/components/occurrence-map.tsx
-      conta/components/
-      estatisticas/components/
-      administracao/components/
-    lib/api/
-    types/
-  tests/
-    home.test.tsx
-    layout.test.tsx
-    setup.ts
-  eslint.config.mjs
-  next.config.ts
-  package.json
-  package-lock.json
-  tsconfig.json
-  typedoc.json
-  vitest.config.ts
-```
+| Pasta                        | Conteúdo                                                                            |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| `src/app/`                   | Rotas, layout e estilos globais.                                                    |
+| `src/components/`            | Navegação compartilhada entre páginas.                                              |
+| `src/features/conta/`        | Autenticação, sessão e gerenciamento da conta.                                      |
+| `src/features/estatisticas/` | Consulta de indicadores por região.                                                 |
+| `src/features/mapa/`         | Mapa, regiões e interação com marcadores.                                           |
+| `src/features/ocorrencias/`  | Listagem, formulário de ocorrência e ações de registro, edição, exclusão e votação. |
+| `src/lib/api/`               | Configuração do endereço do backend.                                                |
+| `tests/`                     | Testes e configuração do ambiente Vitest.                                           |
 
-Use `@/` para importar arquivos de `src/`. Escreva código tipado; evite `any` e
-documente APIs públicas com comentários TSDoc (`/** ... */`).
-
-`src/app/` contém as rotas do Next.js; páginas futuras ficam nos respectivos
-segmentos dessa pasta. `src/features/` agrupa componentes e lógica de cada
-funcionalidade. Componentes compartilhados ficam em `src/components/common/`,
-o cliente HTTP em `src/lib/api/` e tipos comuns em `src/types/`. As pastas vazias
-estão versionadas por arquivos `.gitkeep`.
+Use `@/` para importar arquivos de `src/`. Os componentes específicos de cada
+funcionalidade ficam em sua própria pasta `components/`.
 
 `npm run docs` gera `docs/api/index.html`. O TypeDoc documenta os componentes
-exportados de `src/features/ocorrencias/components`. Ao criar módulos públicos em outras pastas,
+exportados de `src/features/ocorrencias/components/occurrence-list.tsx`. Ao criar módulos públicos em outras pastas,
 adicione suas entradas em `typedoc.json`. A referência de código não substitui
 este guia nem documenta automaticamente todas as telas e decisões da aplicação.
 
