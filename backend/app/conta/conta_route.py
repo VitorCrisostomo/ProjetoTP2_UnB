@@ -17,6 +17,7 @@ from app.conta.conta_service import (
     cadastrar_conta,
     definir_restricao,
     excluir_conta,
+    obter_conta,
 )
 from app.db import get_db
 
@@ -164,6 +165,27 @@ def editarconta_autenticada() -> tuple[Response, int]:
     return jsonify(_dados_publicos(atualizada)), 200
 
 
+@conta_bp.delete("/contas/<int:conta_id>")
+def excluir_conta_administracao(conta_id: int) -> tuple[Response, int]:
+    """Exclui outra conta após confirmação do administrador."""
+    negado = verificar_acesso(ADMINISTRADOR)
+    if negado is not None:
+        return negado
+
+    if conta_id == session.get("conta_id"):
+        return jsonify({"erro": "Use Gerenciar conta para alterar sua conta."}), 403
+
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict) or dados.get("confirmar") is not True:
+        return jsonify({"erro": "Confirmação obrigatória."}), 400
+
+    conexao = get_db()
+    if obter_conta(conexao, conta_id) is None:
+        return jsonify({"erro": "Conta inexistente."}), 404
+    excluir_conta(conexao, conta_id)
+    return Response(), 204
+
+
 @conta_bp.put("/contas/<int:conta_id>/restricao")
 def definir_restricao_conta(conta_id: int) -> tuple[Response, int]:
     """Aplica ou remove a restrição de acesso de uma conta (administradores)."""
@@ -177,6 +199,9 @@ def definir_restricao_conta(conta_id: int) -> tuple[Response, int]:
 
     if not isinstance(restrita, bool):
         return jsonify({"erro": "Dados inválidos."}), 400
+
+    if conta_id == session.get("conta_id"):
+        return jsonify({"erro": "Use Gerenciar conta para alterar sua conta."}), 403
 
     try:
         conta = definir_restricao(get_db(), conta_id, restrita)

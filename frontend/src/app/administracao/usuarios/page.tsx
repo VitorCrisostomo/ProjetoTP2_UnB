@@ -1,9 +1,11 @@
+import Link from "next/link";
+import { UserActions } from "@/features/administracao/user-actions";
 import { PageTabs } from "@/components/page-tabs";
 import { requireAdmin } from "@/features/administracao/admin-session";
 import { loadUsers } from "@/features/administracao/load-users";
 
 export default async function UsersPage() {
-  await requireAdmin();
+  const account = await requireAdmin();
   const users = await loadUsers();
   return (
     <main className="occurrences-page">
@@ -23,14 +25,34 @@ export default async function UsersPage() {
         >
           <ul className="occurrence-list">
             {users.map((user) => (
-              <li className="occurrence-card" key={user.id}>
-                <h2>{user.nome}</h2>
+              <li
+                className={
+                  user.id === account.id
+                    ? "occurrence-card own-account"
+                    : "occurrence-card"
+                }
+                key={user.id}
+              >
+                <h2>
+                  {user.nome}
+                  {user.id === account.id && " (você)"}
+                </h2>
                 <p>{user.email}</p>
                 <p>
                   #{user.id} ·{" "}
                   {user.papel === "administrador" ? "Administrador" : "Usuário"} ·{" "}
                   {user.restrita ? "Conta restrita" : "Conta ativa"}
                 </p>
+                {user.id === account.id ? (
+                  <Link href="/conta">Gerenciar minha conta</Link>
+                ) : (
+                  <UserActions
+                    id={user.id}
+                    name={user.nome}
+                    email={user.email}
+                    restricted={user.restrita}
+                  />
+                )}
               </li>
             ))}
           </ul>
