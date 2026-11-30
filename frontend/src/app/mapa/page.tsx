@@ -4,14 +4,17 @@ import { loadTypes } from "@/features/ocorrencias/create-occurrence";
 import { OccurrenceMap } from "@/features/mapa/components/occurrence-map";
 import { loadOccurrences } from "@/features/ocorrencias/load-occurrences";
 
+import { loadRegions } from "@/features/mapa/load-regions";
+
 export default async function MapPage() {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
-  const [occurrences, types] = apiKey
+  const [occurrences, types, regions] = apiKey
     ? await Promise.all([
         loadOccurrences(),
         readSession().then((account) => (account ? loadTypes() : undefined)),
+        loadRegions(),
       ])
-    : [null, undefined];
+    : [null, undefined, []];
 
   return (
     <main>
@@ -34,6 +37,7 @@ export default async function MapPage() {
             apiKey={apiKey}
             occurrences={occurrences ?? []}
             types={types}
+            regions={regions}
           />
         </>
       ) : (

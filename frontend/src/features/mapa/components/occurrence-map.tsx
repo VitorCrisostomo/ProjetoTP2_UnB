@@ -6,12 +6,18 @@ import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
 import { useEffect, useRef, useState } from "react";
 import type { Occurrence } from "@/features/ocorrencias/components/occurrence-list";
 
+import type { Region } from "../load-regions";
+
+const regionColors = ["#c4b5fd", "#67e8f9", "#6ee7b7", "#fda4af", "#fcd34d", "#93c5fd"];
+
 type Position = { lat: number; lng: number };
 type MapInstance = SelectableMap & { fitBounds(bounds: object, padding: number): void };
 type MarkerInstance = {
   map: MapInstance | null;
   addEventListener(event: "gmp-click", listener: () => void): void;
 };
+type Overlay = { setMap(map: MapInstance | null): void };
+type ShapeOptions = { map: MapInstance; clickable: boolean; strokeOpacity: number };
 type MapsSdk = {
   importLibrary(name: "core"): Promise<{ ColorScheme: { DARK: "DARK" } }>;
   importLibrary(name: "maps"): Promise<{
@@ -19,6 +25,29 @@ type MapsSdk = {
       element: HTMLElement,
       options: { center: Position; zoom: number; mapId: string; colorScheme: "DARK" },
     ) => MapInstance;
+    Polygon: new (
+      options: ShapeOptions & {
+        paths: Position[];
+        fillColor: string;
+        fillOpacity: number;
+      },
+    ) => Overlay;
+    Polyline: new (
+      options: ShapeOptions & {
+        path: Position[];
+        icons: {
+          icon: {
+            path: string;
+            scale: number;
+            strokeColor: string;
+            strokeOpacity: number;
+            strokeWeight: number;
+          };
+          offset: string;
+          repeat: string;
+        }[];
+      },
+    ) => Overlay;
     InfoWindow: new () => {
       setContent(content: HTMLElement): void;
       open(options: { map: MapInstance; anchor: MarkerInstance }): void;
@@ -48,10 +77,12 @@ const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
 export function OccurrenceMap({
   apiKey,
   occurrences,
+  regions,
   types,
 }: {
   apiKey: string;
   occurrences: Occurrence[];
+  regions: Region[];
   types?: OccurrenceType[] | null;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -81,12 +112,15 @@ export function OccurrenceMap({
     async function initialize(node: HTMLDivElement) {
       const sdk = mapsWindow().google?.maps;
       if (!sdk) throw new Error("SDK indisponível");
-      const [{ Map, InfoWindow }, { AdvancedMarkerElement }, { ColorScheme }] =
-        await Promise.all([
-          sdk.importLibrary("maps"),
-          sdk.importLibrary("marker"),
-          sdk.importLibrary("core"),
-        ]);
+      const [
+        { Map, InfoWindow, Polygon, Polyline },
+        { AdvancedMarkerElement },
+        { ColorScheme },
+      ] = await Promise.all([
+        sdk.importLibrary("maps"),
+        sdk.importLibrary("marker"),
+        sdk.importLibrary("core"),
+      ]);
       if (!active) return;
 
       const positions = occurrences.map(({ latitude, longitude }) => ({
@@ -102,11 +136,47 @@ export function OccurrenceMap({
       const details = new InfoWindow();
       setMapInstance(map);
       const markers: MarkerInstance[] = [];
+      const overlays: Overlay[] = [];
       dispose = () => {
+        for (const overlay of overlays) overlay.setMap(null);
         details.close();
         for (const marker of markers) marker.map = null;
         node.replaceChildren();
       };
+
+      for (const [index, region] of regions.entries()) {
+        const color = regionColors[(index * 5 + regions[0].id) % regionColors.length];
+        const southwest = { lat: region.lat_min, lng: region.lon_min };
+        const path = [
+          southwest,
+          { lat: region.lat_min, lng: region.lon_max },
+          { lat: region.lat_max, lng: region.lon_max },
+          { lat: region.lat_max, lng: region.lon_min },
+        ];
+        const options = { map, clickable: false, strokeOpacity: 0 };
+        overlays.push(
+          new Polygon({ ...options, paths: path, fillColor: color, fillOpacity: 0.13 }),
+        );
+        overlays.push(
+          new Polyline({
+            ...options,
+            path: [...path, southwest],
+            icons: [
+              {
+                icon: {
+                  path: "M 0,-0.5 0,0.5",
+                  scale: 2,
+                  strokeColor: color,
+                  strokeOpacity: 0.95,
+                  strokeWeight: 3,
+                },
+                offset: "0",
+                repeat: "8px",
+              },
+            ],
+          }),
+        );
+      }
 
       for (const [index, occurrence] of occurrences.entries()) {
         const marker = new AdvancedMarkerElement({
@@ -154,7 +224,7 @@ export function OccurrenceMap({
       active = false;
       dispose();
     };
-  }, [sdkReady, occurrences]);
+  }, [sdkReady, occurrences, regions]);
 
   return (
     <>
