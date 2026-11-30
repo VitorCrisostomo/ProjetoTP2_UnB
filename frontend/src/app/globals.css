@@ -436,3 +436,43 @@ p {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
+.page-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  width: fit-content;
+  margin: 1rem 0;
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+}
+.page-tabs a {
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.55rem;
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 600;
+}
+.page-tabs a:hover,
+.page-tabs a[aria-current="page"] {
+  background: var(--control);
+  color: var(--accent);
+}
+.account-data {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem 1.25rem;
+  background: var(--surface);
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+.account-data dt {
+  color: var(--muted);
+}
+.account-data dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
