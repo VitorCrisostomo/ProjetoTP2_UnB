@@ -1,0 +1,53 @@
+"""Testes dos avisos de ocorrências novas por preferência (HU10)."""
+
+from flask.testing import FlaskClient
+from werkzeug.test import TestResponse
+
+
+def _preferir(cliente: FlaskClient, tipos_ids: list[int], regiao_id: int) -> None:
+    """Define a preferência de notificação do cliente."""
+    resposta = cliente.put(
+        "/notificacoes/preferencias",
+        json={"tipos_ids": tipos_ids, "regiao_id": regiao_id},
+    )
+    assert resposta.status_code == 200
+
+
+def _registrar(
+    cliente: FlaskClient,
+    tipo_id: int,
+    latitude: float = -15.79,
+    longitude: float = -47.88,
+) -> TestResponse:
+    """Registra uma ocorrência (por padrão, dentro do Plano Piloto)."""
+    return cliente.post(
+        "/ocorrencias",
+        json={
+            "tipo_id": tipo_id,
+            "descricao": "Buraco grande na via",
+            "latitude": latitude,
+            "longitude": longitude,
+        },
+    )
+
+
+def test_registrar_ocorrencia_notifica_quem_tem_preferencia_correspondente(
+    usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    tipo_buraco: int,
+    regiao_df: int,
+) -> None:
+    """HU10 C16: a preferência de tipo e região gera o aviso."""
+    _preferir(outro_usuario, [tipo_buraco], regiao_df)
+
+    registro = _registrar(usuario, tipo_buraco)
+    assert registro.status_code == 201
+
+    notificacoes = outro_usuario.get("/notificacoes").get_json()
+
+    assert len(notificacoes) == 1
+    assert notificacoes[0]["tipo"] == "interesse"
+    assert notificacoes[0]["ocorrencia_id"] == registro.get_json()["id"]
+    assert notificacoes[0]["mensagem"] == (
+        "Nova ocorrência de Buraco na sua região de interesse."
+    )
