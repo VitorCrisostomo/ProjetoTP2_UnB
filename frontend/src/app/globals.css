@@ -476,3 +476,30 @@ p {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.marker-votes {
+  margin-top: 0.75rem;
+}
+
+.marker-votes button {
+  margin: 0 0.35rem 0.25rem 0;
+  padding: 0.35rem 0.55rem;
+  color: var(--text);
+  background: var(--control);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.marker-votes button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.marker-votes button:disabled {
+  opacity: 0.7;
+}
+
+.marker-votes p {
+  margin: 0;
+}
