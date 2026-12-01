@@ -106,13 +106,7 @@ Notificações
 Preferências de notificação (HU10)
 ----------------------------------
 
-.. automodule:: app.preferencia.preferencia_model
-   :members:
-
 .. automodule:: app.preferencia.preferencia_repository
-   :members:
-
-.. automodule:: app.preferencia.preferencia_service
    :members:
 
 .. automodule:: app.preferencia.preferencia_route

@@ -3,8 +3,6 @@
 import sqlite3
 from typing import TypedDict
 
-from app.preferencia.preferencia_model import Preferencia
-
 
 class TipoRegional(TypedDict):
     id: int
@@ -16,50 +14,6 @@ class GrupoRegional(TypedDict):
     id: int
     nome: str
     tipos: list[TipoRegional]
-
-
-def salvar_preferencia(
-    conexao: sqlite3.Connection, conta_id: int, tipos_ids: list[int], regiao_id: int
-) -> None:
-    """Substitui todas as escolhas pelo conjunto recebido pela API original."""
-    with conexao:
-        conexao.execute(
-            "DELETE FROM preferencias_notificacao WHERE conta_id = ?", (conta_id,)
-        )
-        conexao.executemany(
-            "INSERT INTO preferencias_notificacao (conta_id, regiao_id, tipo_id) "
-            "VALUES (?, ?, ?)",
-            [(conta_id, regiao_id, tipo) for tipo in dict.fromkeys(tipos_ids)],
-        )
-
-
-def buscar_preferencia(
-    conexao: sqlite3.Connection, conta_id: int
-) -> Preferencia | None:
-    """Devolve a primeira região no formato da API original."""
-    registros = conexao.execute(
-        """
-        SELECT regiao_id, tipo_id FROM preferencias_notificacao
-        WHERE conta_id = ? AND regiao_id = (
-            SELECT MIN(regiao_id) FROM preferencias_notificacao WHERE conta_id = ?
-        ) ORDER BY rowid
-    """,
-        (conta_id, conta_id),
-    ).fetchall()
-    if not registros:
-        return None
-    return Preferencia(
-        conta_id, tuple(r["tipo_id"] for r in registros), registros[0]["regiao_id"]
-    )
-
-
-def remover_preferencia(conexao: sqlite3.Connection, conta_id: int) -> bool:
-    """Remove todas as escolhas da conta."""
-    with conexao:
-        cursor = conexao.execute(
-            "DELETE FROM preferencias_notificacao WHERE conta_id = ?", (conta_id,)
-        )
-    return cursor.rowcount > 0
 
 
 def listar_grupos_regionais(
