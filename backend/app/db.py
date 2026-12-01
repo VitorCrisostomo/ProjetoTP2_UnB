@@ -1,6 +1,7 @@
 """Conexão SQLite por contexto e criação não destrutiva do esquema."""
 
 import sqlite3
+from datetime import UTC, datetime
 from importlib.resources import files
 from typing import cast
 
@@ -32,6 +33,12 @@ def init_db() -> None:
     """Cria as tabelas que ainda não existem, sem apagar registros."""
 
     get_db().executescript(files("app").joinpath("schema.sql").read_text("utf-8"))
+
+
+def agora() -> str:
+    """Data e hora atuais em UTC no formato ISO 8601 (segundos)."""
+
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 @click.command("init-db")
