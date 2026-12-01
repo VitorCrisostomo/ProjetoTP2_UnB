@@ -3,25 +3,6 @@
 import sqlite3
 
 
-def criar_tabela_acompanhamentos(conexao: sqlite3.Connection) -> None:
-    """Cria a tabela de acompanhamentos, caso ela ainda não exista."""
-
-    conexao.execute(
-        """
-        CREATE TABLE IF NOT EXISTS acompanhamentos (
-            ocorrencia_id INTEGER NOT NULL,
-            conta_id INTEGER NOT NULL,
-            PRIMARY KEY (ocorrencia_id, conta_id),
-            FOREIGN KEY (ocorrencia_id)
-                REFERENCES ocorrencias(id) ON DELETE CASCADE,
-            FOREIGN KEY (conta_id)
-                REFERENCES contas(id) ON DELETE CASCADE
-        )
-        """
-    )
-    conexao.commit()
-
-
 def inserir_acompanhamento(
     conexao: sqlite3.Connection,
     ocorrencia_id: int,

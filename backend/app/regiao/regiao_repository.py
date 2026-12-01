@@ -5,24 +5,6 @@ import sqlite3
 from app.regiao.regiao_model import Regiao
 
 
-def criar_tabela_regioes(conexao: sqlite3.Connection) -> None:
-    """Cria a tabela de regiões permitidas, caso ela ainda não exista."""
-
-    conexao.execute(
-        """
-        CREATE TABLE IF NOT EXISTS regioes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nome TEXT NOT NULL,
-            lat_min REAL NOT NULL,
-            lat_max REAL NOT NULL,
-            lon_min REAL NOT NULL,
-            lon_max REAL NOT NULL
-        )
-        """
-    )
-    conexao.commit()
-
-
 def _para_regiao(registro: sqlite3.Row) -> Regiao:
     """Converte uma linha da tabela de regiões em um objeto Regiao."""
 

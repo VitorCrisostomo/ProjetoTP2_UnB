@@ -5,26 +5,6 @@ import sqlite3
 from app.notificacao.notificacao_model import Notificacao
 
 
-def criar_tabela_notificacoes(conexao: sqlite3.Connection) -> None:
-    """Cria a tabela de notificações, caso ela ainda não exista."""
-
-    conexao.execute(
-        """
-        CREATE TABLE IF NOT EXISTS notificacoes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            conta_id INTEGER NOT NULL,
-            tipo TEXT NOT NULL,
-            ocorrencia_id INTEGER NOT NULL,
-            mensagem TEXT NOT NULL,
-            criada_em TEXT NOT NULL,
-            FOREIGN KEY (conta_id)
-                REFERENCES contas(id) ON DELETE CASCADE
-        )
-        """
-    )
-    conexao.commit()
-
-
 def inserir_notificacao(
     conexao: sqlite3.Connection,
     conta_id: int,

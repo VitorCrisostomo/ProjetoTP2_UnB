@@ -5,41 +5,6 @@ import sqlite3
 from app.ocorrencia.ocorrencia_model import Ocorrencia
 
 
-def criar_tabela_ocorrencias(
-    conexao: sqlite3.Connection,
-) -> None:
-    """Cria a tabela de ocorrências caso ainda não exista."""
-
-    conexao.execute(
-        """
-        CREATE TABLE IF NOT EXISTS ocorrencias (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            autor_id INTEGER NOT NULL,
-            autor_nome TEXT,
-            tipo_id INTEGER NOT NULL,
-            descricao TEXT NOT NULL,
-            latitude REAL NOT NULL,
-            longitude REAL NOT NULL,
-            criada_em TEXT NOT NULL
-        )
-        """
-    )
-
-    colunas = conexao.execute("PRAGMA table_info(ocorrencias)").fetchall()
-    if not any(coluna[1] == "autor_nome" for coluna in colunas):
-        conexao.execute("ALTER TABLE ocorrencias ADD COLUMN autor_nome TEXT")
-
-    conexao.execute(
-        """
-        UPDATE ocorrencias
-        SET autor_nome = contas.nome
-        FROM contas
-        WHERE ocorrencias.autor_nome IS NULL AND contas.id = ocorrencias.autor_id
-        """
-    )
-    conexao.commit()
-
-
 def buscar_ocorrencia_por_id(
     conexao: sqlite3.Connection,
     ocorrencia_id: int,
@@ -221,25 +186,6 @@ def listar_ocorrencias(
     ]
 
 
-def criar_tabela_atividades(
-    conexao: sqlite3.Connection,
-) -> None:
-    """Cria a tabela de atividades realizadas no sistema."""
-
-    conexao.execute(
-        """
-        CREATE TABLE IF NOT EXISTS atividades (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            conta_id INTEGER,
-            tipo TEXT NOT NULL,
-            criada_em TEXT NOT NULL
-        )
-        """
-    )
-
-    conexao.commit()
-
-
 def inserir_atividade(
     conexao: sqlite3.Connection,
     conta_id: int | None,
@@ -300,31 +246,6 @@ def contar_usuarios_ativos(
     ).fetchone()
 
     return int(registro[0])
-
-
-def criar_tabela_votos(conexao: sqlite3.Connection) -> None:
-    """Cria a tabela de votos em ocorrências."""
-    conexao.execute(
-        """
-        CREATE TABLE IF NOT EXISTS votos (
-            ocorrencia_id INTEGER NOT NULL,
-            conta_id INTEGER NOT NULL,
-            valor INTEGER NOT NULL DEFAULT 1 CHECK (valor IN (-1, 1)),
-            PRIMARY KEY (ocorrencia_id, conta_id),
-            FOREIGN KEY (ocorrencia_id)
-                REFERENCES ocorrencias(id) ON DELETE CASCADE,
-            FOREIGN KEY (conta_id)
-                REFERENCES contas(id) ON DELETE CASCADE
-        )
-        """
-    )
-    colunas = conexao.execute("PRAGMA table_info(votos)").fetchall()
-    if not any(coluna[1] == "valor" for coluna in colunas):
-        conexao.execute(
-            "ALTER TABLE votos ADD COLUMN valor INTEGER NOT NULL DEFAULT 1"
-            " CHECK (valor IN (-1, 1))"
-        )
-    conexao.commit()
 
 
 def inserir_voto(

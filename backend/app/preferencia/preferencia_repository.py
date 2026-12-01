@@ -18,44 +18,6 @@ class GrupoRegional(TypedDict):
     tipos: list[TipoRegional]
 
 
-def criar_tabela_preferencias(conexao: sqlite3.Connection) -> None:
-    """Converte as listas antigas em escolhas individuais na mesma transação."""
-    with conexao:
-        conexao.execute("BEGIN IMMEDIATE")
-        antiga = any(
-            coluna[1] == "tipos_ids"
-            for coluna in conexao.execute("PRAGMA table_info(preferencias_notificacao)")
-        )
-        if antiga:
-            conexao.execute(
-                "ALTER TABLE preferencias_notificacao RENAME TO preferencias_antigas"
-            )
-        conexao.execute("""
-            CREATE TABLE IF NOT EXISTS preferencias_notificacao (
-                conta_id INTEGER NOT NULL REFERENCES contas(id) ON DELETE CASCADE,
-                regiao_id INTEGER NOT NULL REFERENCES regioes(id) ON DELETE CASCADE,
-                tipo_id INTEGER NOT NULL
-                    REFERENCES tipos_ocorrencia(id) ON DELETE CASCADE,
-                PRIMARY KEY (conta_id, regiao_id, tipo_id)
-            )
-        """)
-        if antiga:
-            conexao.execute("""
-                INSERT INTO preferencias_notificacao (conta_id, regiao_id, tipo_id)
-                SELECT DISTINCT p.conta_id, p.regiao_id, tipo.value
-                FROM preferencias_antigas p, json_each(p.tipos_ids) tipo
-            """)
-            conexao.execute("DROP TABLE preferencias_antigas")
-        conexao.execute("""
-            CREATE VIEW IF NOT EXISTS tipos_presentes_por_regiao AS
-            SELECT DISTINCT r.id AS regiao_id, o.tipo_id
-            FROM regioes r JOIN ocorrencias o
-                ON o.latitude BETWEEN r.lat_min AND r.lat_max
-                AND o.longitude BETWEEN r.lon_min AND r.lon_max
-            JOIN tipos_ocorrencia t ON t.id = o.tipo_id AND t.ativo = 1
-        """)
-
-
 def salvar_preferencia(
     conexao: sqlite3.Connection, conta_id: int, tipos_ids: list[int], regiao_id: int
 ) -> None:

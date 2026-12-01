@@ -10,22 +10,6 @@ from app.conta.conta_model import (
 )
 
 
-def criar_tabela_contas(conexao: sqlite3.Connection) -> None:
-    """Cria a tabela de contas caso ainda não exista."""
-    conexao.execute(
-        """
-        CREATE TABLE IF NOT EXISTS contas (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nome TEXT NOT NULL,
-            email TEXT NOT NULL UNIQUE,
-            senha_hash TEXT NOT NULL,
-            papel TEXT NOT NULL DEFAULT 'usuario',
-            restrita INTEGER NOT NULL DEFAULT 0
-        )
-        """
-    )
-
-
 def _para_conta(registro: sqlite3.Row) -> Conta:
     """Converte uma linha da tabela contas em um objeto Conta."""
 
