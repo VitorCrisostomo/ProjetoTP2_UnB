@@ -1,11 +1,28 @@
 Módulos da aplicação
 ====================
 
-Referência gerada a partir das docstrings. Cada módulo de negócio segue as camadas
-modelo, repositório, serviço e rota. O módulo ``app.db`` está em *Backend executável*.
+Referência gerada a partir das docstrings. Cada pacote de domínio segue as
+mesmas camadas: ``*_model`` (dados), ``*_repository`` (SQL), ``*_service``
+(regras de negócio) e ``*_route`` (HTTP). Erros de negócio são exceções de
+``app.erros`` convertidas em ``{"erro": mensagem}`` pela fábrica da aplicação.
 
-Contas
-------
+Infraestrutura
+--------------
+
+.. automodule:: app
+   :members:
+
+.. automodule:: app.db
+   :members:
+
+.. automodule:: app.erros
+   :members:
+
+.. automodule:: app.requisicao
+   :members:
+
+Contas (HU01–HU04, HU14)
+------------------------
 
 .. automodule:: app.conta.conta_model
    :members:
@@ -22,8 +39,8 @@ Contas
 .. automodule:: app.conta.conta_cli
    :members:
 
-Tipos de ocorrência
--------------------
+Tipos de ocorrência (HU15)
+--------------------------
 
 .. automodule:: app.tipo.tipo_model
    :members:
@@ -37,8 +54,8 @@ Tipos de ocorrência
 .. automodule:: app.tipo.tipo_route
    :members:
 
-Regiões permitidas
-------------------
+Regiões permitidas (HU18)
+-------------------------
 
 .. automodule:: app.regiao.regiao_model
    :members:
@@ -52,8 +69,8 @@ Regiões permitidas
 .. automodule:: app.regiao.regiao_route
    :members:
 
-Ocorrências
------------
+Ocorrências (HU05–HU09, HU13)
+-----------------------------
 
 .. automodule:: app.ocorrencia.ocorrencia_model
    :members:
@@ -65,6 +82,18 @@ Ocorrências
    :members:
 
 .. automodule:: app.ocorrencia.ocorrencia_route
+   :members:
+
+Votos (HU12)
+------------
+
+.. automodule:: app.voto.voto_repository
+   :members:
+
+.. automodule:: app.voto.voto_service
+   :members:
+
+.. automodule:: app.voto.voto_route
    :members:
 
 Acompanhamento (HU16)
@@ -79,8 +108,8 @@ Acompanhamento (HU16)
 .. automodule:: app.acompanhamento.acompanhamento_route
    :members:
 
-Notificações
-------------
+Notificações (HU10, HU16)
+-------------------------
 
 .. automodule:: app.notificacao.notificacao_model
    :members:
@@ -104,4 +133,16 @@ Preferências de notificação (HU10)
    :members:
 
 .. automodule:: app.preferencia.preferencia_route
+   :members:
+
+Estatísticas e relatório (HU11, HU17)
+-------------------------------------
+
+.. automodule:: app.estatistica.estatistica_repository
+   :members:
+
+.. automodule:: app.estatistica.estatistica_service
+   :members:
+
+.. automodule:: app.estatistica.estatistica_route
    :members:
