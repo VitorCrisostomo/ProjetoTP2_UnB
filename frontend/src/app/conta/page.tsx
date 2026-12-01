@@ -1,9 +1,8 @@
 import { AccountActions } from "@/features/conta/components/account-actions";
 import { NotificationPreferences } from "@/features/conta/components/notification-preferences";
-import { loadNotificationPreferences } from "@/features/conta/notification-preferences";
 import { redirect } from "next/navigation";
 import { PageTabs } from "@/components/page-tabs";
-import { readSession } from "@/features/conta/session";
+import { loadNotificationPreferences, readSession } from "@/features/conta/data";
 import { loadOccurrences } from "@/features/ocorrencias/load-occurrences";
 import { loadTypes } from "@/features/ocorrencias/create-occurrence";
 import { OccurrenceList } from "@/features/ocorrencias/components/occurrence-list";
@@ -28,7 +27,7 @@ export default async function AccountPage() {
         <dt>Perfil</dt>
         <dd>{account.papel}</dd>
       </dl>
-      <AccountActions name={account.nome} email={account.email} />
+      <AccountActions account={account} />
       <NotificationPreferences regions={preferences} />
       <OccurrenceList
         managed

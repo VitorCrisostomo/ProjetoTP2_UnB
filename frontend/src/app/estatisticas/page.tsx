@@ -1,4 +1,4 @@
-import { readSession } from "@/features/conta/session";
+import { readSession } from "@/features/conta/data";
 import { PageTabs } from "@/components/page-tabs";
 import { loadRegions } from "@/features/mapa/load-regions";
 import { loadStatistics } from "@/features/estatisticas/load-statistics";

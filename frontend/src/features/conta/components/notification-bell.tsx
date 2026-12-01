@@ -1,115 +1,105 @@
 "use client";
-import { useState, useRef, useEffect, useCallback } from "react";
-import { clearInbox, loadInbox, type InboxItem } from "../load-inbox";
 
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Notice } from "@/lib/types";
+import { clearNotifications, loadNotifications } from "../actions";
+
+const seenKey = (accountId: number) => `tp2:avisos-vistos:${accountId}`;
+
+function readSeen(accountId: number) {
+  try {
+    return Number(localStorage.getItem(seenKey(accountId))) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Sino do cabeçalho com a caixa de avisos da conta. Atualiza a cada 30 s e ao
+ * focar a janela; o último aviso visto fica no `localStorage` por conta.
+ */
 export function NotificationBell({ accountId }: { accountId: number }) {
-  const [items, setItems] = useState<InboxItem[] | null>(null);
-  const [clearing, setClearing] = useState(false);
-  const [clearFailed, setClearFailed] = useState(false);
-  const clearedThrough = useRef(0);
-  const [failed, setFailed] = useState(false);
-  const [unread, setUnread] = useState(false);
+  const [items, setItems] = useState<Notice[] | null>(null);
+  const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
-  const expanded = useRef(false);
+  const [seen, setSeen] = useState(0);
+  const [clearing, setClearing] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const request = useRef(0);
-  const seen = useRef(0);
-  const storageKey = `tp2:avisos-vistos:${accountId}`;
-  const markSeen = useCallback(
-    (list: InboxItem[]) => {
-      seen.current = Math.max(seen.current, list[0]?.id ?? 0);
-      try {
-        localStorage.setItem(storageKey, String(seen.current));
-      } catch {
-        /* Mantém a leitura nesta sessão. */
-      }
-      setUnread(false);
-    },
-    [storageKey],
-  );
+  const latest = items?.[0]?.id ?? 0;
+  const unread = !open && latest > seen;
+
   const refresh = useCallback(async () => {
-    const sequence = ++request.current;
-    const result = await loadInbox(accountId).catch(() => null);
-    if (sequence !== request.current) return;
-    const list = result?.filter((item) => item.id > clearedThrough.current) ?? null;
-    setFailed(list === null);
-    if (!list) return;
-    try {
-      seen.current = Math.max(
-        seen.current,
-        Number(localStorage.getItem(storageKey)) || 0,
-      );
-    } catch {
-      /* Armazenamento indisponível. */
-    }
-    setItems(list);
-    if (expanded.current) markSeen(list);
-    else setUnread(list.some((item) => item.id > seen.current));
-  }, [accountId, storageKey, markSeen]);
+    const list = await loadNotifications().catch(() => null);
+    setError(list ? "" : "Não foi possível atualizar as notificações.");
+    if (list) setItems(list);
+  }, []);
+
   useEffect(() => {
-    const update = () => {
-      void refresh();
-    };
-    const initial = window.setTimeout(update, 0);
+    const update = () => void refresh();
+    const initial = window.setTimeout(() => {
+      setSeen(readSeen(accountId));
+      update();
+    }, 0);
     const timer = window.setInterval(() => {
-      if (!document.hidden) void refresh();
-    }, 30000);
+      if (!document.hidden) update();
+    }, 30_000);
     window.addEventListener("focus", update);
     return () => {
       clearTimeout(initial);
       clearInterval(timer);
       window.removeEventListener("focus", update);
     };
-  }, [refresh]);
+  }, [accountId, refresh]);
+
+  const toggle = useCallback(() => {
+    setOpen(!open);
+    setSeen(latest);
+    try {
+      localStorage.setItem(seenKey(accountId), String(latest));
+    } catch {
+      // Sem armazenamento, a leitura vale só nesta página.
+    }
+    if (!open) void refresh();
+  }, [open, latest, accountId, refresh]);
+
   useEffect(() => {
     if (!open) return;
-    function close() {
-      expanded.current = false;
-      setOpen(false);
-    }
-    function outside(event: PointerEvent) {
-      if (!root.current?.contains(event.target as Node)) close();
-    }
-    function escape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        close();
-        root.current?.querySelector("button")?.focus();
-      }
-    }
+    const outside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) toggle();
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      toggle();
+      root.current?.querySelector("button")?.focus();
+    };
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
     return () => {
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", escape);
     };
-  }, [open]);
-  async function clearDisplayed() {
-    if (!items?.length || clearing) return;
-    const lastId = items[0].id;
+  }, [open, toggle]);
+
+  async function clear() {
     setClearing(true);
-    setClearFailed(false);
-    if (await clearInbox(accountId, lastId).catch(() => false)) {
-      clearedThrough.current = lastId;
-      setItems((current) => current?.filter((item) => item.id > lastId) ?? []);
-    } else setClearFailed(true);
+    const cleared = await clearNotifications(latest).then(
+      (result) => !result.error,
+      () => false,
+    );
+    setError(cleared ? "" : "Não foi possível limpar as notificações.");
+    if (cleared) setItems([]);
     setClearing(false);
   }
+
   return (
     <div ref={root} className="notification-bell">
       <button
         type="button"
-        className={unread ? "has-unread" : undefined}
+        className={unread ? "unread" : undefined}
         aria-label={unread ? "Novas notificações" : "Notificações"}
         aria-expanded={open}
         aria-controls={open ? "account-inbox" : undefined}
-        onClick={() => {
-          expanded.current = !open;
-          setOpen(!open);
-          if (!open) {
-            if (items) markSeen(items);
-            void refresh();
-          }
-        }}
+        onClick={toggle}
       >
         <svg
           aria-hidden="true"
@@ -130,27 +120,22 @@ export function NotificationBell({ accountId }: { accountId: number }) {
           <h2>Notificações</h2>
           <button
             type="button"
-            disabled={!items?.length || clearing}
-            onClick={() => void clearDisplayed()}
+            disabled={!latest || clearing}
+            onClick={() => void clear()}
           >
             {clearing ? "Limpando…" : "Limpar notificações"}
           </button>
-          {clearFailed && <p role="alert">Não foi possível limpar as notificações.</p>}
-          {failed && <p role="alert">Não foi possível atualizar as notificações.</p>}
+          {error && <p role="alert">{error}</p>}
           {items?.length ? (
-            <ul
-              tabIndex={0}
-              aria-label="Ocorrências de interesse"
-              className="occurrence-list inbox-results"
-            >
+            <ul className="list scroll" aria-label="Avisos" tabIndex={0}>
               {items.map((item) => (
-                <li className="occurrence-card" key={item.id}>
+                <li className="card" key={item.id}>
                   {item.mensagem}
                 </li>
               ))}
             </ul>
           ) : (
-            !failed && (
+            !error && (
               <p>{items ? "Nenhuma notificação." : "Carregando notificações…"}</p>
             )
           )}

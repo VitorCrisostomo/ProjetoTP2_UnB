@@ -10,7 +10,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
-vi.mock("@/features/conta/session", () => ({
+vi.mock("@/features/conta/data", async (original) => ({
+  ...(await original<typeof import("@/features/conta/data")>()),
   readSession: () =>
     Promise.resolve({ id: 1, nome: "Ana", email: "ana@example.org", papel: "usuario" }),
 }));
@@ -89,7 +90,7 @@ it.each([
       expect.objectContaining({ cache: "no-store", headers: sessao }),
     );
     fireEvent.click(controle(nome));
-    await waitFor(() => expect(revalidatePath).toHaveBeenCalledWith("/conta"));
+    await waitFor(() => expect(revalidatePath).toHaveBeenCalledWith("/", "layout"));
     expect(api).toHaveBeenCalledWith(
       expect.stringContaining(`${base}/${id}/tipos/4`),
       expect.objectContaining({ method: metodo, headers: sessao }),

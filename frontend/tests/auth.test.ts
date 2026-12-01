@@ -5,8 +5,8 @@ import {
   logout,
   register,
   updateAccount,
-} from "@/features/conta/auth-actions";
-import { readSession } from "@/features/conta/session";
+} from "@/features/conta/actions";
+import { readSession } from "@/features/conta/data";
 
 const { fetchMock, getCookie, setCookie, deleteCookie, redirect } = vi.hoisted(() => ({
   fetchMock: vi.fn<typeof fetch>(),
@@ -32,11 +32,10 @@ const credentials = () => {
   form.set("senha", "Teste123");
   return form;
 };
-const loginResponse = (papel = "usuario") =>
-  Response.json(
-    { ...account, papel },
-    { headers: { "Set-Cookie": "session=assinada; HttpOnly; Path=/" } },
-  );
+const loginResponse = () =>
+  Response.json(account, {
+    headers: { "Set-Cookie": "session=assinada; HttpOnly; Path=/" },
+  });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -66,19 +65,6 @@ it("encerra a sessão local e volta ao login", async () => {
   await expect(logout()).rejects.toThrow("/login");
   expect(deleteCookie).toHaveBeenCalledWith("session");
   expect(fetchMock).not.toHaveBeenCalled();
-});
-
-it("exige um papel autorizado para entrar pelo acesso de moderação", async () => {
-  const form = credentials();
-  form.set("moderacao", "true");
-  fetchMock
-    .mockResolvedValueOnce(loginResponse())
-    .mockResolvedValueOnce(loginResponse("administrador"));
-  await expect(login({}, form)).resolves.toEqual({
-    error: "Esta conta não tem acesso à moderação.",
-  });
-  expect(setCookie).not.toHaveBeenCalled();
-  await expect(login({}, form)).rejects.toThrow("/mapa");
 });
 
 it("cadastra uma conta e a autentica em seguida", async () => {

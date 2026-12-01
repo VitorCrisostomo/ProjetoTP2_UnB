@@ -1,4 +1,4 @@
-import { readSession } from "@/features/conta/session";
+import { readSession } from "@/features/conta/data";
 import { OccurrenceList } from "@/features/ocorrencias/components/occurrence-list";
 import { loadOccurrences } from "@/features/ocorrencias/load-occurrences";
 

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import MapPage from "@/app/mapa/page";
 
-vi.mock("@/features/conta/session", () => ({
+vi.mock("@/features/conta/data", () => ({
   readSession: () => Promise.resolve(null),
 }));
 

@@ -1,5 +1,5 @@
 import { PageTabs } from "@/components/page-tabs";
-import { readSession } from "@/features/conta/session";
+import { readSession } from "@/features/conta/data";
 import { loadTypes } from "@/features/ocorrencias/create-occurrence";
 import { OccurrenceMap } from "@/features/mapa/components/occurrence-map";
 import { loadOccurrences } from "@/features/ocorrencias/load-occurrences";

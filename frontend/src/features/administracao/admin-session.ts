@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { readSession } from "@/features/conta/session";
+import { readSession } from "@/features/conta/data";
 
 export async function requireAdmin() {
   const account = await readSession();

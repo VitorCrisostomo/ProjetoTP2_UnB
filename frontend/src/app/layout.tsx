@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { logout } from "@/features/conta/auth-actions";
-import { readSession } from "@/features/conta/session";
+import { logout } from "@/features/conta/actions";
+import { readSession } from "@/features/conta/data";
 import { NotificationBell } from "@/features/conta/components/notification-bell";
 import "./globals.css";
 

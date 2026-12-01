@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import StatisticsPage from "@/app/estatisticas/page";
 
-vi.mock("@/features/conta/session", () => ({
+vi.mock("@/features/conta/data", () => ({
   readSession: () => Promise.resolve(null),
 }));
 

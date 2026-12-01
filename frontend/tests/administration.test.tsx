@@ -2,9 +2,9 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, expect, it, vi } from "vitest";
 import UsersPage from "@/app/administracao/usuarios/page";
 import RegionsPage from "@/app/administracao/regioes/page";
-import { readSession } from "@/features/conta/session";
+import { readSession } from "@/features/conta/data";
 
-vi.mock("@/features/conta/session", () => ({ readSession: vi.fn() }));
+vi.mock("@/features/conta/data", () => ({ readSession: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({
   cookies: () => Promise.resolve({ get: () => ({ value: "teste" }) }),
@@ -20,7 +20,13 @@ vi.mock("@/features/mapa/components/occurrence-map", () => ({
   ),
 }));
 
-const admin = { id: 1, nome: "Ana", email: "ana@example.org", papel: "administrador" };
+const admin = {
+  id: 1,
+  nome: "Ana",
+  email: "ana@example.org",
+  papel: "administrador" as const,
+  restrita: false,
+};
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -30,7 +36,7 @@ afterEach(() => {
 it("bloqueia as rotas administrativas para visitantes e usuários comuns", async () => {
   vi.mocked(readSession)
     .mockResolvedValueOnce(null)
-    .mockResolvedValueOnce({ ...admin, papel: "usuario" });
+    .mockResolvedValueOnce({ ...admin, papel: "usuario" as const });
   await expect(UsersPage()).rejects.toThrow("/login");
   await expect(RegionsPage()).rejects.toThrow("/mapa");
 });

@@ -2,11 +2,10 @@
   "$schema": "https://typedoc.org/schema.json",
   "name": "ProjetoTP2 - Frontend",
   "entryPoints": [
-    "src/features/ocorrencias/components/occurrence-list.tsx",
-    "src/features/conta/components/notification-bell.tsx",
-    "src/features/conta/components/notification-preferences.tsx",
-    "src/features/conta/load-inbox.ts",
-    "src/features/conta/notification-preferences.ts"
+    "src/lib",
+    "src/components",
+    "src/features/conta",
+    "src/features/ocorrencias/components/occurrence-list.tsx"
   ],
   "entryPointStrategy": "expand",
   "tsconfig": "tsconfig.json",

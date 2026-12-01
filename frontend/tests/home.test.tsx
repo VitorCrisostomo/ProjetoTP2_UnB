@@ -2,9 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/ocorrencias/page";
 
-import { readSession } from "@/features/conta/session";
+import { readSession } from "@/features/conta/data";
 
-vi.mock("@/features/conta/session", () => ({ readSession: vi.fn() }));
+vi.mock("@/features/conta/data", () => ({ readSession: vi.fn() }));
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -94,7 +94,7 @@ describe("listagem de ocorrências", () => {
   });
 });
 
-it.each(["usuario", "administrador"])(
+it.each(["usuario", "administrador"] as const)(
   "restringe o botão de exclusão para o perfil %s",
   async (papel) => {
     vi.mocked(readSession).mockResolvedValue({
@@ -102,6 +102,7 @@ it.each(["usuario", "administrador"])(
       nome: "Ana",
       email: "ana@example.org",
       papel,
+      restrita: false,
     });
     vi.stubGlobal(
       "fetch",
