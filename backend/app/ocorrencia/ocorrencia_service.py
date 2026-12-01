@@ -7,8 +7,8 @@ from datetime import UTC, date, datetime
 from app.conta.conta_model import ADMINISTRADOR, Conta
 from app.erros import DadosInvalidosError
 from app.notificacao.notificacao_service import (
-    notificar_alteracao,
-    notificar_nova_ocorrencia,
+    notificar_acompanhantes,
+    notificar_interessados,
 )
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
@@ -109,7 +109,7 @@ def registrar_ocorrencia(
         autor_nome=conta.nome,
     )
 
-    notificar_nova_ocorrencia(conexao, registrada)
+    notificar_interessados(conexao, registrada)
 
     return registrada
 
@@ -165,7 +165,7 @@ def editar_ocorrencia(
         descricao,
     )
 
-    notificar_alteracao(conexao, alterada, "alterada")
+    notificar_acompanhantes(conexao, alterada, "alterada")
 
     return alterada
 
@@ -191,7 +191,7 @@ def excluir_ocorrencia(
     if campos.get("confirmar") is not True:
         raise DadosInvalidosError("Confirmação obrigatória.")
 
-    notificar_alteracao(conexao, ocorrencia, "excluída")
+    notificar_acompanhantes(conexao, ocorrencia, "excluída")
 
     remover_ocorrencia(
         conexao,

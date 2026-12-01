@@ -1,4 +1,4 @@
-"""Modelo de dados da entidade Notificacao."""
+"""Entidade Notificacao."""
 
 from dataclasses import dataclass
 
@@ -8,10 +8,9 @@ INTERESSE = "interesse"
 
 @dataclass(frozen=True)
 class Notificacao:
-    """Aviso gravado na caixa de notificações de uma conta."""
+    """Aviso na caixa de uma conta, de acompanhamento (HU16) ou interesse (HU10)."""
 
     id: int
-    conta_id: int
     tipo: str
     ocorrencia_id: int
     mensagem: str
