@@ -4,12 +4,6 @@ Módulos da aplicação
 Referência gerada a partir das docstrings. Cada módulo de negócio segue as camadas
 modelo, repositório, serviço e rota. O módulo ``app.db`` está em *Backend executável*.
 
-Autenticação
-------------
-
-.. automodule:: app.auth
-   :members:
-
 Contas
 ------
 
