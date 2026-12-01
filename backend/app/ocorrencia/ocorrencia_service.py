@@ -4,11 +4,8 @@ import sqlite3
 from collections import Counter
 from datetime import UTC, date, datetime
 
-from app.conta.conta_model import (
-    ADMINISTRADOR,
-    Conta,
-    DadosInvalidosError,
-)
+from app.conta.conta_model import ADMINISTRADOR, Conta
+from app.erros import DadosInvalidosError
 from app.notificacao.notificacao_service import (
     notificar_alteracao,
     notificar_nova_ocorrencia,

@@ -9,11 +9,9 @@ from app.auth import (
     conta_autenticada,
     nao_autenticado,
 )
-from app.conta.conta_model import (
-    ADMINISTRADOR,
-    DadosInvalidosError,
-)
+from app.conta.conta_model import ADMINISTRADOR
 from app.db import get_db
+from app.erros import DadosInvalidosError
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,

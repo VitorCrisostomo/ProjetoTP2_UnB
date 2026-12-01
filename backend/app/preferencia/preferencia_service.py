@@ -2,7 +2,8 @@
 
 import sqlite3
 
-from app.conta.conta_model import Conta, DadosInvalidosError
+from app.conta.conta_model import Conta
+from app.erros import DadosInvalidosError
 from app.ocorrencia.ocorrencia_service import validar_tipo_ativo
 from app.preferencia.preferencia_model import (
     Preferencia,

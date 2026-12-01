@@ -3,8 +3,8 @@
 from flask import Blueprint, Response, jsonify, request
 
 from app.auth import conta_autenticada, nao_autenticado
-from app.conta.conta_model import DadosInvalidosError
 from app.db import get_db
+from app.erros import DadosInvalidosError
 from app.preferencia.preferencia_model import (
     Preferencia,
     PreferenciaNaoEncontradaError,
