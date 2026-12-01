@@ -2,21 +2,18 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { login, register } from "../auth-actions";
+import { login, register } from "../actions";
 
-export function AuthForm({ mode }: { mode: "login" | "register" | "moderation" }) {
+/** Formulário de login (HU01) ou de cadastro (HU02). */
+export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const registering = mode === "register";
-  const moderation = mode === "moderation";
   const [state, submit, pending] = useActionState(registering ? register : login, {});
 
   return (
     <main className="auth-page">
-      <section className="auth-card" aria-labelledby="auth-title">
-        <h1 id="auth-title">
-          {registering ? "Criar conta" : moderation ? "Acesso à moderação" : "Entrar"}
-        </h1>
-        <form className="auth-form" action={submit}>
-          {moderation && <input type="hidden" name="moderacao" value="true" />}
+      <section className="card" aria-labelledby="auth-title">
+        <h1 id="auth-title">{registering ? "Criar conta" : "Entrar"}</h1>
+        <form className="form" action={submit}>
           {registering && (
             <label>
               Nome
@@ -44,22 +41,17 @@ export function AuthForm({ mode }: { mode: "login" | "register" | "moderation" }
             </small>
           )}
           {state.error && <p role="alert">{state.error}</p>}
-          <button type="submit" disabled={pending}>
+          <button type="submit" className="primary" disabled={pending}>
             {pending ? "Aguarde…" : registering ? "Criar conta" : "Entrar"}
           </button>
         </form>
-        <div className="auth-links">
-          {registering || moderation ? (
+        <p>
+          {registering ? (
             <Link href="/login">Voltar ao login</Link>
           ) : (
-            <>
-              <Link href="/cadastro">Criar conta</Link>
-              <Link href="/login?moderacao=1" className="auth-moderation">
-                Entrar como moderador
-              </Link>
-            </>
+            <Link href="/cadastro">Criar conta</Link>
           )}
-        </div>
+        </p>
       </section>
     </main>
   );

@@ -6,7 +6,7 @@ from flask import Flask
 from flask.testing import FlaskClient
 
 from app.db import get_db
-from app.ocorrencia.ocorrencia_repository import inserir_atividade
+from app.estatistica.estatistica_repository import inserir_atividade
 
 
 def test_relatorio_sem_autenticacao_retorna_401(

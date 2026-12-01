@@ -1,372 +1,325 @@
 "use client";
 
-import { OccurrenceDeleteDialog } from "@/features/ocorrencias/components/occurrence-delete-dialog";
-import { RegionEditor } from "@/features/administracao/region-editor";
 import Script from "next/script";
-import { markerVotes } from "./marker-votes";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { RegionEditor } from "@/features/administracao/components/region-editor";
+import { OccurrenceDeleteDialog } from "@/features/ocorrencias/components/occurrence-delete-dialog";
 import {
-  OccurrenceCreator,
-  type SelectableMap,
-} from "@/features/ocorrencias/components/occurrence-creator";
-import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
-import { useEffect, useRef, useState } from "react";
-import type { Occurrence } from "@/features/ocorrencias/components/occurrence-list";
-
-import type { Region } from "../load-regions";
+  filterOccurrences,
+  noFilters,
+  OccurrenceFilters,
+} from "@/features/ocorrencias/components/occurrence-filters";
+import { formatDate } from "@/lib/format";
+import type { Occurrence, OccurrenceType, Region } from "@/lib/types";
+import {
+  boundsOf,
+  importMaps,
+  mapsWindow,
+  type GoogleMap,
+  type InfoWindow,
+  type MapsLibraries,
+  type Marker,
+  type Overlay,
+} from "../google-maps";
+import { markerVotes } from "./marker-votes";
+import { OccurrenceCreator } from "./occurrence-creator";
 
 const regionColors = ["#c4b5fd", "#67e8f9", "#6ee7b7", "#fda4af", "#fcd34d", "#93c5fd"];
+const brasilia = { lat: -15.7942, lng: -47.8822 };
 
-type Position = { lat: number; lng: number };
-type MapInstance = SelectableMap & {
-  addListener(
-    event: "mousemove",
-    handler: (event: { latLng: { toJSON(): Position } | null }) => void,
-  ): { remove(): void };
-  fitBounds(bounds: object, padding: number): void;
-};
-type MarkerInstance = {
-  map: MapInstance | null;
-  addEventListener(event: "gmp-click", listener: () => void): void;
-};
-type Overlay = { setMap(map: MapInstance | null): void };
-type ShapeOptions = { map: MapInstance; clickable: boolean; strokeOpacity: number };
-type MapsSdk = {
-  importLibrary(name: "core"): Promise<{ ColorScheme: { DARK: "DARK" } }>;
-  importLibrary(name: "maps"): Promise<{
-    Map: new (
-      element: HTMLElement,
-      options: { center: Position; zoom: number; mapId: string; colorScheme: "DARK" },
-    ) => MapInstance;
-    Polygon: new (
-      options: ShapeOptions & {
-        paths: Position[];
-        fillColor: string;
-        fillOpacity: number;
-      },
-    ) => Overlay;
-    Polyline: new (
-      options: ShapeOptions & {
-        path: Position[];
-        icons: {
-          icon: {
-            path: string;
-            scale: number;
-            strokeColor: string;
-            strokeOpacity: number;
-            strokeWeight: number;
-          };
-          offset: string;
-          repeat: string;
-        }[];
-      },
-    ) => Overlay;
-    InfoWindow: new () => {
-      setContent(content: HTMLElement): void;
-      open(options: { map: MapInstance; anchor: MarkerInstance }): void;
-      close(): void;
-    };
-  }>;
-  importLibrary(name: "marker"): Promise<{
-    AdvancedMarkerElement: new (options: {
-      map: MapInstance;
-      position: Position;
-      title: string;
-      gmpClickable: boolean;
-      content?: HTMLElement;
-      anchorTop?: string;
-      zIndex?: number;
-    }) => MarkerInstance;
-  }>;
-};
-const mapsWindow = () =>
-  window as Window & {
-    google?: { maps: MapsSdk };
-    gm_authFailure?: () => void;
-  };
+type Loaded = { map: GoogleMap; maps: MapsLibraries; details: InfoWindow };
 
-const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "short",
-  timeZone: "America/Sao_Paulo",
-});
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  props: Partial<HTMLElementTagNameMap[K]> = {},
+) {
+  return Object.assign(document.createElement(tag), props);
+}
 
+/** Balão de detalhes do marcador (HU08), com votos (HU12) e exclusão (HU13). */
+function markerDetails(occurrence: Occurrence, onDelete?: () => void) {
+  const content = element("article", { className: "marker-details" });
+  content.append(element("h2", { textContent: occurrence.tipo }));
+  if (occurrence.descricao)
+    content.append(element("p", { textContent: occurrence.descricao }));
+  content.append(
+    element("p", {
+      textContent: `Autor: ${occurrence.autor_nome ?? "Nome não disponível"}`,
+    }),
+    element("time", {
+      dateTime: occurrence.criada_em,
+      textContent: formatDate(occurrence.criada_em),
+    }),
+    markerVotes(occurrence.id),
+  );
+  if (onDelete) {
+    const remove = element("button", {
+      type: "button",
+      className: "danger",
+      textContent: "Excluir",
+    });
+    remove.addEventListener("click", onDelete);
+    content.append(remove);
+  }
+  return content;
+}
+
+/**
+ * Mapa do Google com as regiões permitidas e os marcadores das ocorrências
+ * (HU08). Com `types`, permite registrar ocorrências (HU05); com
+ * `manageRegions`, vira o editor de regiões da administração (HU18).
+ */
 export function OccurrenceMap({
   apiKey,
   occurrences,
   regions,
-  canDelete = false,
-  fitRegions = false,
-  manageRegions = false,
   types,
+  canModerate = false,
+  manageRegions = false,
 }: {
   apiKey: string;
   occurrences: Occurrence[];
   regions: Region[];
-  canDelete?: boolean;
-  fitRegions?: boolean;
-  manageRegions?: boolean;
   types?: OccurrenceType[] | null;
+  canModerate?: boolean;
+  manageRegions?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
-  const [mapInstance, setMapInstance] = useState<MapInstance | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [sdkReady, setSdkReady] = useState(false);
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [filters, setFilters] = useState(noFilters);
   const [deleting, setDeleting] = useState<Occurrence | null>(null);
   const [deletingRegion, setDeletingRegion] = useState<Region | null>(null);
-  const [sdkReady, setSdkReady] = useState(false);
+  const visible = useMemo(
+    () => filterOccurrences(occurrences, filters),
+    [occurrences, filters],
+  );
 
+  // Falha de autenticação da chave, avisada pelo SDK em window.gm_authFailure.
   useEffect(() => {
     const host = mapsWindow();
     const previous = host.gm_authFailure;
-    const reportFailure = () => {
-      setStatus("error");
+    const report = () => {
+      setFailed(true);
       previous?.();
     };
-    host.gm_authFailure = reportFailure;
+    host.gm_authFailure = report;
     return () => {
-      if (host.gm_authFailure === reportFailure) host.gm_authFailure = previous;
+      if (host.gm_authFailure === report) host.gm_authFailure = previous;
     };
   }, []);
 
+  // Cria o mapa quando o script do SDK termina de carregar.
   useEffect(() => {
-    const element = container.current;
-    if (!sdkReady || !element) return;
-
+    const node = container.current;
+    if (!sdkReady || !node) return;
     let active = true;
-    let dispose = () => {};
-    async function initialize(node: HTMLDivElement) {
-      const sdk = mapsWindow().google?.maps;
-      if (!sdk) throw new Error("SDK indisponível");
-      const [
-        { Map, InfoWindow, Polygon, Polyline },
-        { AdvancedMarkerElement },
-        { ColorScheme },
-      ] = await Promise.all([
-        sdk.importLibrary("maps"),
-        sdk.importLibrary("marker"),
-        sdk.importLibrary("core"),
-      ]);
-      if (!active) return;
-
-      const positions = occurrences.map(({ latitude, longitude }) => ({
-        lat: latitude,
-        lng: longitude,
-      }));
-      const map = new Map(node, {
-        center: positions[0] ?? { lat: -15.7942, lng: -47.8822 },
-        zoom: 12,
-        mapId: "DEMO_MAP_ID",
-        colorScheme: ColorScheme.DARK,
-      });
-      const details = new InfoWindow();
-      setMapInstance(map);
-      const markers: MarkerInstance[] = [];
-      const overlays: Overlay[] = [];
-      const controls: { region: Region; button: HTMLButtonElement }[] = [];
-      const hover = manageRegions
-        ? map.addListener("mousemove", ({ latLng }) => {
-            const point = latLng?.toJSON();
-            for (const { region, button } of controls) {
-              button.classList.toggle(
-                "region-hover",
-                Boolean(
-                  point &&
-                  point.lat >= region.lat_min &&
-                  point.lat <= region.lat_max &&
-                  point.lng >= region.lon_min &&
-                  point.lng <= region.lon_max,
-                ),
-              );
-            }
-          })
-        : null;
-      dispose = () => {
-        hover?.remove();
-        for (const overlay of overlays) overlay.setMap(null);
-        details.close();
-        for (const marker of markers) marker.map = null;
-        node.replaceChildren();
-      };
-
-      for (const [index, region] of regions.entries()) {
-        const color = regionColors[(index * 5 + regions[0].id) % regionColors.length];
-        const label = document.createElement("span");
-        label.className = "region-label";
-        label.style.borderColor = color;
-        label.textContent = region.nome;
-        markers.push(
-          new AdvancedMarkerElement({
-            map,
-            position: {
-              lat: (region.lat_min + region.lat_max) / 2,
-              lng: (region.lon_min + region.lon_max) / 2,
-            },
-            content: label,
-            anchorTop: "-50%",
-            title: region.nome,
-            gmpClickable: false,
-            zIndex: -1,
-          }),
-        );
-        if (manageRegions) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.textContent = "×";
-          button.className = "region-remove";
-          button.setAttribute("aria-label", `Excluir região ${region.nome}`);
-          button.addEventListener("click", (event) => {
-            event.stopPropagation();
-            setDeletingRegion(region);
-          });
-          controls.push({ region, button });
-          markers.push(
-            new AdvancedMarkerElement({
-              map,
-              position: { lat: region.lat_max, lng: region.lon_max },
-              content: button,
-              anchorTop: "-50%",
-              title: `Excluir ${region.nome}`,
-              gmpClickable: false,
-              zIndex: 2,
-            }),
-          );
-        }
-        const southwest = { lat: region.lat_min, lng: region.lon_min };
-        const path = [
-          southwest,
-          { lat: region.lat_min, lng: region.lon_max },
-          { lat: region.lat_max, lng: region.lon_max },
-          { lat: region.lat_max, lng: region.lon_min },
-        ];
-        const options = { map, clickable: false, strokeOpacity: 0 };
-        overlays.push(
-          new Polygon({ ...options, paths: path, fillColor: color, fillOpacity: 0.13 }),
-        );
-        overlays.push(
-          new Polyline({
-            ...options,
-            path: [...path, southwest],
-            icons: [
-              {
-                icon: {
-                  path: "M 0,-0.5 0,0.5",
-                  scale: 2,
-                  strokeColor: color,
-                  strokeOpacity: 0.95,
-                  strokeWeight: 3,
-                },
-                offset: "0",
-                repeat: "8px",
-              },
-            ],
-          }),
-        );
-      }
-
-      for (const [index, occurrence] of occurrences.entries()) {
-        const marker = new AdvancedMarkerElement({
-          map,
-          position: positions[index],
-          title: occurrence.tipo,
-          gmpClickable: true,
+    importMaps()
+      .then((maps) => {
+        if (!active) return;
+        const map = new maps.Map(node, {
+          center: brasilia,
+          zoom: 12,
+          mapId: "DEMO_MAP_ID",
+          colorScheme: maps.ColorScheme.DARK,
         });
-        markers.push(marker);
-        marker.addEventListener("gmp-click", () => {
-          const content = document.createElement("article");
-          content.className = "marker-details";
-          const title = document.createElement("h2");
-          title.textContent = occurrence.tipo;
-          const description = document.createElement("p");
-          description.textContent = occurrence.descricao ?? "";
-          const date = document.createElement("time");
-          date.dateTime = occurrence.criada_em;
-          date.textContent = dateFormatter.format(new Date(occurrence.criada_em));
-          content.append(title);
-          if (description.textContent) content.append(description);
-          const author = document.createElement("p");
-          author.textContent = `Autor: ${occurrence.autor_nome ?? "Nome não disponível"}`;
-          content.append(author, date, markerVotes(occurrence.id));
-          if (canDelete) {
-            const remove = document.createElement("button");
-            remove.type = "button";
-            remove.className = "occurrence-delete";
-            remove.textContent = "Excluir";
-            remove.addEventListener("click", () => setDeleting(occurrence));
-            content.append(remove);
-          }
-          details.setContent(content);
-          details.open({ map, anchor: marker });
-        });
-      }
-      if (fitRegions && regions.length > 0) {
-        map.fitBounds(
-          {
-            north: Math.max(...regions.map((region) => region.lat_max)),
-            south: Math.min(...regions.map((region) => region.lat_min)),
-            east: Math.max(...regions.map((region) => region.lon_max)),
-            west: Math.min(...regions.map((region) => region.lon_min)),
-          },
-          48,
-        );
-      } else if (positions.length > 1) {
-        map.fitBounds(
-          positions.reduce(
-            (bounds, { lat, lng }) => ({
-              north: Math.max(bounds.north, lat),
-              south: Math.min(bounds.south, lat),
-              east: Math.max(bounds.east, lng),
-              west: Math.min(bounds.west, lng),
-            }),
-            { north: -90, south: 90, east: -180, west: 180 },
-          ),
-          48,
-        );
-      }
-      setStatus((current) => (current === "error" ? current : "ready"));
-    }
-
-    void initialize(element).catch(() => {
-      if (active) setStatus("error");
-    });
+        setLoaded({ map, maps, details: new maps.InfoWindow() });
+      })
+      .catch(() => active && setFailed(true));
     return () => {
       active = false;
-      dispose();
+      node.replaceChildren();
     };
-  }, [sdkReady, occurrences, regions, canDelete, fitRegions, manageRegions]);
+  }, [sdkReady]);
+
+  // Regiões: área colorida, borda tracejada, nome e, na administração, botão de excluir.
+  useEffect(() => {
+    if (!loaded) return;
+    const { map, maps } = loaded;
+    const overlays: Overlay[] = [];
+    const markers: Marker[] = [];
+    const removers: { region: Region; button: HTMLButtonElement }[] = [];
+    for (const [index, region] of regions.entries()) {
+      const color = regionColors[(index * 5 + regions[0].id) % regionColors.length];
+      const corners = [
+        { lat: region.lat_min, lng: region.lon_min },
+        { lat: region.lat_min, lng: region.lon_max },
+        { lat: region.lat_max, lng: region.lon_max },
+        { lat: region.lat_max, lng: region.lon_min },
+      ];
+      const shape = { map, clickable: false, strokeOpacity: 0 };
+      overlays.push(
+        new maps.Polygon({
+          ...shape,
+          paths: corners,
+          fillColor: color,
+          fillOpacity: 0.13,
+        }),
+        new maps.Polyline({
+          ...shape,
+          path: [...corners, corners[0]],
+          icons: [
+            {
+              icon: {
+                path: "M 0,-0.5 0,0.5",
+                scale: 2,
+                strokeColor: color,
+                strokeOpacity: 0.95,
+                strokeWeight: 3,
+              },
+              offset: "0",
+              repeat: "8px",
+            },
+          ],
+        }),
+      );
+      const label = element("span", {
+        className: "region-label",
+        textContent: region.nome,
+      });
+      label.style.borderColor = color;
+      markers.push(
+        new maps.AdvancedMarkerElement({
+          map,
+          position: {
+            lat: (region.lat_min + region.lat_max) / 2,
+            lng: (region.lon_min + region.lon_max) / 2,
+          },
+          content: label,
+          anchorTop: "-50%",
+          title: region.nome,
+          gmpClickable: false,
+          zIndex: -1,
+        }),
+      );
+      if (manageRegions) {
+        const button = element("button", {
+          type: "button",
+          className: "region-remove",
+          textContent: "×",
+        });
+        button.setAttribute("aria-label", `Excluir região ${region.nome}`);
+        button.addEventListener("click", (event) => {
+          event.stopPropagation();
+          setDeletingRegion(region);
+        });
+        removers.push({ region, button });
+        markers.push(
+          new maps.AdvancedMarkerElement({
+            map,
+            position: { lat: region.lat_max, lng: region.lon_max },
+            content: button,
+            anchorTop: "-50%",
+            title: `Excluir ${region.nome}`,
+            gmpClickable: false,
+            zIndex: 2,
+          }),
+        );
+      }
+    }
+    // O botão de excluir aparece ao passar o mouse sobre a região.
+    const hover = manageRegions
+      ? map.addListener("mousemove", ({ latLng }) => {
+          const point = latLng?.toJSON();
+          for (const { region, button } of removers) {
+            const inside =
+              !!point &&
+              point.lat >= region.lat_min &&
+              point.lat <= region.lat_max &&
+              point.lng >= region.lon_min &&
+              point.lng <= region.lon_max;
+            button.classList.toggle("region-hover", inside);
+          }
+        })
+      : null;
+    if (manageRegions && regions.length > 0)
+      map.fitBounds(
+        boundsOf(
+          regions.flatMap((r) => [
+            { lat: r.lat_min, lng: r.lon_min },
+            { lat: r.lat_max, lng: r.lon_max },
+          ]),
+        ),
+        48,
+      );
+    return () => {
+      hover?.remove();
+      for (const overlay of overlays) overlay.setMap(null);
+      for (const marker of markers) marker.map = null;
+    };
+  }, [loaded, regions, manageRegions]);
+
+  // Marcadores das ocorrências visíveis com os filtros atuais.
+  useEffect(() => {
+    if (!loaded) return;
+    const { map, maps, details } = loaded;
+    const positions = visible.map(({ latitude, longitude }) => ({
+      lat: latitude,
+      lng: longitude,
+    }));
+    const markers = visible.map((occurrence, index) => {
+      const marker = new maps.AdvancedMarkerElement({
+        map,
+        position: positions[index],
+        title: occurrence.tipo,
+        gmpClickable: true,
+      });
+      marker.addEventListener("gmp-click", () => {
+        const onDelete = canModerate ? () => setDeleting(occurrence) : undefined;
+        details.setContent(markerDetails(occurrence, onDelete));
+        details.open({ map, anchor: marker });
+      });
+      return marker;
+    });
+    if (!manageRegions && positions.length > 1) map.fitBounds(boundsOf(positions), 48);
+    return () => {
+      details.close();
+      for (const marker of markers) marker.map = null;
+    };
+  }, [loaded, visible, canModerate, manageRegions]);
 
   return (
     <>
-      {manageRegions && status === "ready" && mapInstance && (
-        <RegionEditor
-          map={mapInstance}
-          deleting={deletingRegion}
-          clearDeletion={() => setDeletingRegion(null)}
-        />
-      )}
-      {canDelete && deleting && (
-        <OccurrenceDeleteDialog
-          occurrence={deleting}
-          onClose={() => setDeleting(null)}
+      {occurrences.length > 0 && (
+        <OccurrenceFilters
+          occurrences={occurrences}
+          value={filters}
+          onChange={setFilters}
         />
       )}
       <Script
         src={`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&language=pt-BR`}
         onReady={() => setSdkReady(true)}
-        onError={() => setStatus("error")}
+        onError={() => setFailed(true)}
       />
-      {status === "loading" && <p role="status">Carregando mapa…</p>}
-      {status === "ready" && mapInstance && types !== undefined && (
-        <OccurrenceCreator map={mapInstance} types={types} />
-      )}
-      {status === "error" && (
+      {failed ? (
         <p className="state-message" role="alert">
           Não foi possível carregar o Google Maps.
         </p>
+      ) : !loaded ? (
+        <p role="status">Carregando mapa…</p>
+      ) : manageRegions ? (
+        <RegionEditor
+          map={loaded.map}
+          deleting={deletingRegion}
+          clearDeletion={() => setDeletingRegion(null)}
+        />
+      ) : (
+        types !== undefined && <OccurrenceCreator map={loaded.map} types={types} />
+      )}
+      {deleting && (
+        <OccurrenceDeleteDialog
+          occurrence={deleting}
+          onClose={() => setDeleting(null)}
+        />
       )}
       <div
         ref={container}
-        className="occurrence-map"
+        className="map"
         role="region"
         aria-label="Google Maps"
-        hidden={status === "error"}
+        hidden={failed}
       />
     </>
   );

@@ -1,9 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import RootLayout from "@/app/layout";
-import { readSession } from "@/features/conta/session";
+import { readSession } from "@/features/conta/data";
 
-vi.mock("@/features/conta/session", () => ({ readSession: vi.fn() }));
+vi.mock("@/features/conta/data", () => ({ readSession: vi.fn() }));
 
 it("define o idioma e apresenta acesso para visitantes", async () => {
   vi.mocked(readSession).mockResolvedValueOnce(null);
@@ -23,6 +23,7 @@ it("mostra o nome da conta restaurada", async () => {
     nome: "Ana",
     email: "ana@example.invalid",
     papel: "usuario",
+    restrita: false,
   });
   const html = renderToStaticMarkup(await RootLayout({ children: null }));
   expect(html).toContain("Ana");

@@ -1,46 +1,51 @@
-import Link from "next/link";
+"use client";
 
-export function PageTabs({
-  active,
-  admin = false,
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const pages = [
+  ["/mapa", "Mapa"],
+  ["/ocorrencias", "Lista de Ocorrências"],
+  ["/estatisticas", "Estatísticas"],
+  ["/conta", "Gerenciar conta"],
+];
+const adminPages = [
+  ["/administracao/usuarios", "Gerenciamento de Usuários"],
+  ["/administracao/regioes", "Regiões Habilitadas"],
+];
+
+function Tabs({
+  label,
+  links,
+  className,
 }: {
-  active: string;
-  admin?: boolean;
+  label: string;
+  links: string[][];
+  className: string;
 }) {
+  const current = usePathname();
   return (
-    <div className="page-navigation">
-      <nav className="page-tabs" aria-label="Navegação principal">
-        {[
-          ["/mapa", "Mapa"],
-          ["/ocorrencias", "Lista de Ocorrências"],
-          ["/estatisticas", "Estatísticas"],
-          ["/conta", "Gerenciar conta"],
-        ].map(([href, label]) => (
-          <Link
-            key={href}
-            href={href}
-            prefetch={href === "/estatisticas" ? false : undefined}
-            aria-current={active === href ? "page" : undefined}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+    <nav className={className} aria-label={label}>
+      {links.map(([href, text]) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={current === href ? "page" : undefined}
+        >
+          {text}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Abas de navegação; as de administração só aparecem para administradores. */
+export function PageTabs({ admin }: { admin: boolean }) {
+  return (
+    <div className="navigation">
+      <Tabs label="Navegação principal" links={pages} className="tabs" />
       {admin && (
-        <nav className="page-tabs admin-tabs" aria-label="Administração">
-          <Link
-            href="/administracao/usuarios"
-            aria-current={active === "/administracao/usuarios" ? "page" : undefined}
-          >
-            Gerenciamento de Usuários
-          </Link>
-          <Link
-            href="/administracao/regioes"
-            aria-current={active === "/administracao/regioes" ? "page" : undefined}
-          >
-            Regiões Habilitadas
-          </Link>
-        </nav>
+        <Tabs label="Administração" links={adminPages} className="tabs admin" />
       )}
     </div>
   );

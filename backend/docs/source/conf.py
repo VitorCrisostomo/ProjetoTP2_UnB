@@ -30,6 +30,7 @@ nitpick_ignore = [
     ("py:class", "flask.app.Flask"),
     ("py:class", "flask.wrappers.Response"),
     ("py:class", "sqlite3.Connection"),
+    ("py:class", "sqlite3.Row"),
     ("py:class", "datetime.date"),
 ]
 

@@ -286,7 +286,7 @@ def test_login_sem_corpo_json_retorna_400(client: FlaskClient) -> None:
     response = client.post("/login", data="texto puro")
 
     assert response.status_code == 400
-    assert response.get_json() == {"erro": "Dados inválidos."}
+    assert response.get_json() == {"erro": "Campos obrigatórios."}
 
 
 def test_cadastro_sem_senha_informa_campos_obrigatorios(client: FlaskClient) -> None:

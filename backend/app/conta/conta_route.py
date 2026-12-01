@@ -1,213 +1,106 @@
-"""Endpoints relacionados ao gerenciamento de contas."""
+"""Endpoints de contas: cadastro, login, conta própria e administração."""
 
-from flask import Blueprint, Response, jsonify, request, session
+from flask import Blueprint, Response, jsonify, session
 
-from app.auth import conta_autenticada, nao_autenticado, verificar_acesso
-from app.conta.conta_model import (
-    ADMINISTRADOR,
-    Conta,
-    ContaNaoEncontradaError,
-    DadosInvalidosError,
-    EmailJaCadastradoError,
-    SemRestricaoError,
-)
+from app.conta.conta_repository import listar_contas
 from app.conta.conta_service import (
     atualizar_conta,
     autenticar_conta,
     cadastrar_conta,
     definir_restricao,
     excluir_conta,
-    obter_conta,
+    excluir_outra_conta,
 )
 from app.db import get_db
+from app.erros import NaoAutenticadoError
+from app.requisicao import (
+    corpo_json,
+    exigir_administrador,
+    exigir_confirmacao,
+    exigir_conta,
+)
 
 conta_bp = Blueprint("conta", __name__)
 
 
-def _dados_publicos(conta: Conta) -> dict[str, object]:
-    """Dados da conta que a API pode devolver (nunca a senha nem o hash)."""
-
-    return {
-        "id": conta.id,
-        "nome": conta.nome,
-        "email": conta.email,
-        "papel": conta.papel,
-    }
-
-
-@conta_bp.get("/contas")
-def listar_contas_administracao() -> tuple[Response, int]:
-    """Lista dados administrativos das contas para o administrador."""
-    negado = verificar_acesso(ADMINISTRADOR)
-    if negado is not None:
-        return negado
-
-    contas = (
-        get_db()
-        .execute(
-            "SELECT id, nome, email, papel, restrita FROM contas ORDER BY nome, id"
-        )
-        .fetchall()
-    )
-    return jsonify(
-        [{**dict(conta), "restrita": bool(conta["restrita"])} for conta in contas]
-    ), 200
-
-
 @conta_bp.post("/contas")
 def criar_conta() -> tuple[Response, int]:
-    """Recebe uma solicitação de cadastro de conta."""
+    """Cadastra uma conta de usuário (HU02)."""
 
-    dados = request.get_json(silent=True)
-
-    if not isinstance(dados, dict):
-        return jsonify({"erro": "Dados inválidos."}), 400
-
-    try:
-        conta = cadastrar_conta(
-            get_db(),
-            dados.get("nome"),
-            dados.get("email"),
-            dados.get("senha"),
-        )
-
-    except DadosInvalidosError as erro:
-        return jsonify({"erro": str(erro)}), 400
-
-    except EmailJaCadastradoError:
-        return jsonify({"erro": "E-mail já cadastrado."}), 409
-
-    return jsonify(_dados_publicos(conta)), 201
+    dados = corpo_json()
+    conta = cadastrar_conta(
+        get_db(), dados.get("nome"), dados.get("email"), dados.get("senha")
+    )
+    return jsonify(conta.dados_publicos()), 201
 
 
 @conta_bp.post("/login")
-def login() -> tuple[Response, int]:
-    """Autentica o usuário e estabelece uma sessão."""
+def login() -> Response:
+    """Autentica e abre uma sessão de 15 minutos (HU01)."""
 
-    dados = request.get_json(silent=True)
-
-    if not isinstance(dados, dict):
-        return jsonify({"erro": "Dados inválidos."}), 400
-
-    try:
-        conta = autenticar_conta(
-            get_db(),
-            dados.get("email"),
-            dados.get("senha"),
-        )
-
-    except DadosInvalidosError as erro:
-        return jsonify({"erro": str(erro)}), 400
-
+    dados = corpo_json()
+    conta = autenticar_conta(get_db(), dados.get("email"), dados.get("senha"))
     if conta is None:
-        return jsonify({"erro": "Credenciais inválidas."}), 401
-
+        raise NaoAutenticadoError("Credenciais inválidas.")
     session.clear()
     session.permanent = True
     session["conta_id"] = conta.id
-
-    return jsonify(_dados_publicos(conta)), 200
-
-
-@conta_bp.delete("/conta")
-def excluirconta_autenticada() -> tuple[Response, int]:
-    """Exclui a conta do usuário autenticado após confirmação."""
-
-    conta = conta_autenticada()
-    if conta is None:
-        return nao_autenticado()
-
-    dados = request.get_json(silent=True)
-    if isinstance(dados, dict) and dados.get("confirmar") is True:
-        excluir_conta(get_db(), conta.id)
-        session.clear()
-        return Response(), 204
-
-    return jsonify({"excluida": False}), 200
+    return jsonify(conta.dados_publicos())
 
 
 @conta_bp.get("/conta")
-def consultar_conta() -> tuple[Response, int]:
-    """Devolve os dados da conta do usuário autenticado."""
+def consultar_conta() -> Response:
+    """Dados da conta autenticada."""
 
-    conta = conta_autenticada()
-    if conta is None:
-        return nao_autenticado()
-
-    return jsonify(_dados_publicos(conta)), 200
+    return jsonify(exigir_conta().dados_publicos())
 
 
 @conta_bp.put("/conta")
-def editarconta_autenticada() -> tuple[Response, int]:
-    """Atualiza os dados da conta do usuário autenticado."""
+def editar_conta() -> Response:
+    """Altera nome, e-mail e senha da conta autenticada (HU04)."""
 
-    conta = conta_autenticada()
-    if conta is None:
-        return nao_autenticado()
+    conta = exigir_conta()
+    exigir_confirmacao()
+    dados = corpo_json()
+    atualizada = atualizar_conta(
+        get_db(), conta, dados.get("nome"), dados.get("email"), dados.get("senha")
+    )
+    return jsonify(atualizada.dados_publicos())
 
-    dados = request.get_json(silent=True)
-    if not isinstance(dados, dict) or dados.get("confirmar") is not True:
-        return jsonify({"atualizada": False}), 200
 
-    try:
-        atualizada = atualizar_conta(
-            get_db(),
-            conta,
-            dados.get("nome"),
-            dados.get("email"),
-            dados.get("senha"),
-        )
-    except DadosInvalidosError as erro:
-        return jsonify({"erro": str(erro)}), 400
-    except EmailJaCadastradoError:
-        return jsonify({"erro": "E-mail já cadastrado."}), 409
+@conta_bp.delete("/conta")
+def excluir_propria_conta() -> tuple[str, int]:
+    """Exclui a conta autenticada e encerra a sessão (HU03)."""
 
-    return jsonify(_dados_publicos(atualizada)), 200
+    conta = exigir_conta()
+    exigir_confirmacao()
+    excluir_conta(get_db(), conta.id)
+    session.clear()
+    return "", 204
+
+
+@conta_bp.get("/contas")
+def listar() -> Response:
+    """Lista as contas para o administrador."""
+
+    exigir_administrador()
+    return jsonify([conta.dados_publicos() for conta in listar_contas(get_db())])
 
 
 @conta_bp.delete("/contas/<int:conta_id>")
-def excluir_conta_administracao(conta_id: int) -> tuple[Response, int]:
-    """Exclui outra conta após confirmação do administrador."""
-    negado = verificar_acesso(ADMINISTRADOR)
-    if negado is not None:
-        return negado
+def excluir_conta_de_usuario(conta_id: int) -> tuple[str, int]:
+    """Exclui a conta de outro usuário após confirmação."""
 
-    if conta_id == session.get("conta_id"):
-        return jsonify({"erro": "Use Gerenciar conta para alterar sua conta."}), 403
-
-    dados = request.get_json(silent=True)
-    if not isinstance(dados, dict) or dados.get("confirmar") is not True:
-        return jsonify({"erro": "Confirmação obrigatória."}), 400
-
-    conexao = get_db()
-    if obter_conta(conexao, conta_id) is None:
-        return jsonify({"erro": "Conta inexistente."}), 404
-    excluir_conta(conexao, conta_id)
-    return Response(), 204
+    admin = exigir_administrador()
+    exigir_confirmacao()
+    excluir_outra_conta(get_db(), admin, conta_id)
+    return "", 204
 
 
 @conta_bp.put("/contas/<int:conta_id>/restricao")
-def definir_restricao_conta(conta_id: int) -> tuple[Response, int]:
-    """Aplica ou remove a restrição de acesso de uma conta (administradores)."""
+def alterar_restricao(conta_id: int) -> Response:
+    """Aplica ou remove a restrição de uma conta (HU14)."""
 
-    negado = verificar_acesso(ADMINISTRADOR)
-    if negado is not None:
-        return negado
-
-    dados = request.get_json(silent=True)
-    restrita = dados.get("restrita") if isinstance(dados, dict) else None
-
-    if not isinstance(restrita, bool):
-        return jsonify({"erro": "Dados inválidos."}), 400
-
-    if conta_id == session.get("conta_id"):
-        return jsonify({"erro": "Use Gerenciar conta para alterar sua conta."}), 403
-
-    try:
-        conta = definir_restricao(get_db(), conta_id, restrita)
-    except ContaNaoEncontradaError as erro:
-        return jsonify({"erro": str(erro)}), 404
-    except SemRestricaoError as erro:
-        return jsonify({"erro": str(erro)}), 409
-
-    return jsonify({"id": conta.id, "restrita": conta.restrita}), 200
+    admin = exigir_administrador()
+    conta = definir_restricao(get_db(), admin, conta_id, corpo_json().get("restrita"))
+    return jsonify({"id": conta.id, "restrita": conta.restrita})

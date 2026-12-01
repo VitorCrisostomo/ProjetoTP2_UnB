@@ -1,76 +1,48 @@
-"""Operações de persistência das notificações."""
+"""Persistência das notificações."""
 
 import sqlite3
 
 from app.notificacao.notificacao_model import Notificacao
 
 
-def criar_tabela_notificacoes(conexao: sqlite3.Connection) -> None:
-    """Cria a tabela de notificações, caso ela ainda não exista."""
-
-    conexao.execute(
-        """
-        CREATE TABLE IF NOT EXISTS notificacoes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            conta_id INTEGER NOT NULL,
-            tipo TEXT NOT NULL,
-            ocorrencia_id INTEGER NOT NULL,
-            mensagem TEXT NOT NULL,
-            criada_em TEXT NOT NULL,
-            FOREIGN KEY (conta_id)
-                REFERENCES contas(id) ON DELETE CASCADE
-        )
-        """
-    )
-    conexao.commit()
-
-
-def inserir_notificacao(
+def inserir_notificacoes(
     conexao: sqlite3.Connection,
-    conta_id: int,
+    contas_ids: list[int],
     tipo: str,
     ocorrencia_id: int,
     mensagem: str,
     criada_em: str,
 ) -> None:
-    """Grava uma notificação na caixa da conta."""
+    """Grava o mesmo aviso na caixa de cada conta."""
 
-    conexao.execute(
-        """
-        INSERT INTO notificacoes (
-            conta_id, tipo, ocorrencia_id, mensagem, criada_em
+    with conexao:
+        conexao.executemany(
+            "INSERT INTO notificacoes (conta_id, tipo, ocorrencia_id, mensagem, "
+            "criada_em) VALUES (?, ?, ?, ?, ?)",
+            [(conta, tipo, ocorrencia_id, mensagem, criada_em) for conta in contas_ids],
         )
-        VALUES (?, ?, ?, ?, ?)
-        """,
-        (conta_id, tipo, ocorrencia_id, mensagem, criada_em),
-    )
-    conexao.commit()
 
 
 def listar_notificacoes(
-    conexao: sqlite3.Connection,
-    conta_id: int,
+    conexao: sqlite3.Connection, conta_id: int
 ) -> list[Notificacao]:
-    """Lista as notificações de uma conta."""
+    """Avisos da conta, do mais recente ao mais antigo."""
 
     registros = conexao.execute(
-        """
-        SELECT id, conta_id, tipo, ocorrencia_id, mensagem, criada_em
-        FROM notificacoes
-        WHERE conta_id = ?
-        ORDER BY id DESC
-        """,
+        "SELECT id, tipo, ocorrencia_id, mensagem, criada_em FROM notificacoes "
+        "WHERE conta_id = ? ORDER BY id DESC",
         (conta_id,),
-    ).fetchall()
+    )
+    return [Notificacao(**dict(registro)) for registro in registros]
 
-    return [
-        Notificacao(
-            id=registro["id"],
-            conta_id=registro["conta_id"],
-            tipo=registro["tipo"],
-            ocorrencia_id=registro["ocorrencia_id"],
-            mensagem=registro["mensagem"],
-            criada_em=registro["criada_em"],
+
+def remover_notificacoes(
+    conexao: sqlite3.Connection, conta_id: int, ate_id: int
+) -> None:
+    """Apaga os avisos da conta até o identificador informado."""
+
+    with conexao:
+        conexao.execute(
+            "DELETE FROM notificacoes WHERE conta_id = ? AND id <= ?",
+            (conta_id, ate_id),
         )
-        for registro in registros
-    ]

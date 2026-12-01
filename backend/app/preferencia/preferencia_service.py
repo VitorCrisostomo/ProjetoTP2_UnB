@@ -1,72 +1,48 @@
-"""Regras de negócio das preferências de notificação."""
+"""Regras das preferências de notificação por região e tipo (HU10)."""
 
 import sqlite3
 
-from app.conta.conta_model import Conta, DadosInvalidosError
-from app.ocorrencia.ocorrencia_service import validar_tipo_ativo
-from app.preferencia.preferencia_model import (
-    Preferencia,
-    PreferenciaNaoEncontradaError,
-)
+from app.erros import DadosInvalidosError
 from app.preferencia.preferencia_repository import (
-    buscar_preferencia,
-    remover_preferencia,
-    salvar_preferencia,
+    desabilitar_preferencia,
+    habilitar_preferencia,
+    listar_preferencias,
 )
-from app.regiao.regiao_repository import buscar_regiao_por_id
 
 
-def definir_preferencia(
+def preferencias_por_regiao(
+    conexao: sqlite3.Connection, conta_id: int
+) -> list[dict[str, object]]:
+    """Agrupa as preferências como ``[{id, nome, tipos: [{id, nome, habilitado}]}]``."""
+
+    grupos: dict[int, tuple[str, list[dict[str, object]]]] = {}
+    for linha in listar_preferencias(conexao, conta_id):
+        _, tipos = grupos.setdefault(linha["id"], (linha["nome"], []))
+        if linha["tipo_id"] is not None:
+            habilitado = bool(linha["habilitado"])
+            tipos.append(
+                {
+                    "id": linha["tipo_id"],
+                    "nome": linha["tipo"],
+                    "habilitado": habilitado,
+                }
+            )
+    return [
+        {"id": regiao_id, "nome": nome, "tipos": tipos}
+        for regiao_id, (nome, tipos) in grupos.items()
+    ]
+
+
+def alterar_preferencia(
     conexao: sqlite3.Connection,
-    conta: Conta,
-    dados: object,
-) -> Preferencia:
-    """Valida e grava as preferências de notificação da conta."""
-
-    campos: dict[str, object] = dados if isinstance(dados, dict) else {}
-
-    tipos = campos.get("tipos_ids")
-
-    if not isinstance(tipos, list) or not tipos:
-        raise DadosInvalidosError("Tipos inválidos.")
-
-    tipos_ids = [validar_tipo_ativo(conexao, tipo) for tipo in tipos]
-
-    regiao_id = campos.get("regiao_id")
-
-    if (
-        isinstance(regiao_id, bool)
-        or not isinstance(regiao_id, int)
-        or buscar_regiao_por_id(conexao, regiao_id) is None
-    ):
-        raise DadosInvalidosError("Região inválida.")
-
-    salvar_preferencia(conexao, conta.id, tipos_ids, regiao_id)
-
-    return Preferencia(conta.id, tuple(tipos_ids), regiao_id)
-
-
-def obter_preferencia(
-    conexao: sqlite3.Connection,
-    conta: Conta,
-) -> Preferencia:
-    """Devolve a preferência de notificação da conta."""
-
-    preferencia = buscar_preferencia(conexao, conta.id)
-
-    if preferencia is None:
-        raise PreferenciaNaoEncontradaError("Preferências não cadastradas.")
-
-    return preferencia
-
-
-def cancelar_preferencia(
-    conexao: sqlite3.Connection,
-    conta: Conta,
+    conta_id: int,
+    regiao_id: int,
+    tipo_id: int,
+    habilitar: bool,
 ) -> None:
-    """Cancela a preferência de notificação da conta."""
+    """Habilita ou desabilita os avisos de um tipo em uma região."""
 
-    removida = remover_preferencia(conexao, conta.id)
-
-    if not removida:
-        raise PreferenciaNaoEncontradaError("Preferências não cadastradas.")
+    if not habilitar:
+        desabilitar_preferencia(conexao, conta_id, regiao_id, tipo_id)
+    elif not habilitar_preferencia(conexao, conta_id, regiao_id, tipo_id):
+        raise DadosInvalidosError("Tipo de ocorrência indisponível nesta região.")

@@ -2,10 +2,6 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import StatisticsPage from "@/app/estatisticas/page";
 
-vi.mock("@/features/conta/session", () => ({
-  readSession: () => Promise.resolve(null),
-}));
-
 afterEach(() => vi.unstubAllGlobals());
 
 it("exibe os totais, tipos e meses e preserva os cartões quando uma região falha", async () => {
@@ -27,6 +23,8 @@ it("exibe os totais, tipos e meses e preserva os cartões quando uma região fal
       .mockResolvedValueOnce(
         Response.json({
           total: 2,
+          upvotes: 3,
+          downvotes: 1,
           por_tipo: [{ tipo_id: 1, tipo: "Buraco na via", total: 2 }],
           evolucao: [{ mes: "2026-11", total: 2 }],
         }),
@@ -35,14 +33,11 @@ it("exibe os totais, tipos e meses e preserva os cartões quando uma região fal
       .mockResolvedValueOnce(new Response(null, { status: 404 })),
   );
   render(await StatisticsPage());
-  expect(screen.getByRole("link", { name: "Estatísticas" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
   const list = screen.getByRole("list", { name: "Estatísticas por região" });
   expect(within(list).getByRole("heading", { name: "Plano Piloto" })).toBeVisible();
   expect(within(list).getByText("Buraco na via · 2")).toBeInTheDocument();
   expect(within(list).getByText("novembro de 2026")).toBeInTheDocument();
+  expect(within(list).getAllByText("3")[0]).toBeVisible();
   expect(
     within(list).getByText("Nenhuma ocorrência registrada nesta região."),
   ).toBeVisible();

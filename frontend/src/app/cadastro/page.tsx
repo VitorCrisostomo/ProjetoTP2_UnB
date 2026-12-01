@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/features/conta/components/auth-form";
-import { readSession } from "@/features/conta/session";
+import { readSession } from "@/features/conta/data";
 
 export default async function RegistrationPage() {
   if (await readSession()) redirect("/mapa");
