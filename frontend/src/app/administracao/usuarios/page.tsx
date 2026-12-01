@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { UserActions } from "@/features/administracao/user-actions";
-import { PageTabs } from "@/components/page-tabs";
 import { requireAdmin } from "@/features/administracao/admin-session";
 import { loadUsers } from "@/features/administracao/load-users";
 
@@ -10,7 +9,6 @@ export default async function UsersPage() {
   return (
     <main className="occurrences-page">
       <h1>Gerenciamento de Usuários</h1>
-      <PageTabs active="/administracao/usuarios" admin />
       {users === null ? (
         <p className="state-message" role="alert">
           Não foi possível carregar os usuários.

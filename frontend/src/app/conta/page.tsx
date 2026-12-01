@@ -1,7 +1,6 @@
 import { AccountActions } from "@/features/conta/components/account-actions";
 import { NotificationPreferences } from "@/features/conta/components/notification-preferences";
 import { redirect } from "next/navigation";
-import { PageTabs } from "@/components/page-tabs";
 import { loadNotificationPreferences, readSession } from "@/features/conta/data";
 import { loadOccurrences } from "@/features/ocorrencias/load-occurrences";
 import { loadTypes } from "@/features/ocorrencias/create-occurrence";
@@ -18,7 +17,6 @@ export default async function AccountPage() {
   return (
     <main>
       <h1>Gerenciar conta</h1>
-      <PageTabs active="/conta" admin={account.papel === "administrador"} />
       <dl className="account-data">
         <dt>Nome</dt>
         <dd>{account.nome}</dd>

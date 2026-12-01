@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { PageTabs } from "@/components/page-tabs";
 import { logout } from "@/features/conta/actions";
-import { readSession } from "@/features/conta/data";
 import { NotificationBell } from "@/features/conta/components/notification-bell";
+import { readSession } from "@/features/conta/data";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export default async function RootLayout({
         <header className="site-header">
           <Link href="/mapa">TP2 UnB</Link>
           {account ? (
-            <div className="site-session">
+            <div className="actions">
               <span>{account.nome}</span>
               <NotificationBell key={account.id} accountId={account.id} />
               <form action={logout}>
@@ -32,6 +33,7 @@ export default async function RootLayout({
             <Link href="/login">Entrar</Link>
           )}
         </header>
+        <PageTabs admin={account?.papel === "administrador"} />
         {children}
       </body>
     </html>

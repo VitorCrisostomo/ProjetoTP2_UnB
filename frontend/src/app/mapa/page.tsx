@@ -1,4 +1,3 @@
-import { PageTabs } from "@/components/page-tabs";
 import { readSession } from "@/features/conta/data";
 import { loadTypes } from "@/features/ocorrencias/create-occurrence";
 import { OccurrenceMap } from "@/features/mapa/components/occurrence-map";
@@ -20,7 +19,6 @@ export default async function MapPage() {
       <div className="page-heading">
         <p className="eyebrow">Técnicas de Programação 2 · UnB</p>
         <h1>Mapa de ocorrências</h1>
-        <PageTabs active="/mapa" admin={account?.papel === "administrador"} />
       </div>
       {apiKey ? (
         <>

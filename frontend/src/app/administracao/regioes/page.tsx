@@ -1,4 +1,3 @@
-import { PageTabs } from "@/components/page-tabs";
 import { requireAdmin } from "@/features/administracao/admin-session";
 import { OccurrenceMap } from "@/features/mapa/components/occurrence-map";
 import { loadRegions } from "@/features/mapa/load-regions";
@@ -16,7 +15,6 @@ export default async function RegionsPage() {
   return (
     <main>
       <h1>Regiões Habilitadas</h1>
-      <PageTabs active="/administracao/regioes" admin />
       {apiKey ? (
         <>
           {regions === null && (

@@ -4,7 +4,6 @@ import { OccurrenceDeleteDialog } from "./occurrence-delete-dialog";
 import { OccurrenceCreator } from "@/features/ocorrencias/components/occurrence-creator";
 import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
 import { useState } from "react";
-import { PageTabs } from "@/components/page-tabs";
 
 export type { OccurrenceType };
 
@@ -85,7 +84,6 @@ export function OccurrenceList({
       <div className="page-heading">
         {!managed && <p className="eyebrow">Técnicas de Programação 2 · UnB</p>}
         {managed ? <h2>Minhas ocorrências</h2> : <h1>Ocorrências</h1>}
-        {!managed && <PageTabs active="/ocorrencias" admin={canDelete} />}
       </div>
 
       {availableTypes.length > 0 && (

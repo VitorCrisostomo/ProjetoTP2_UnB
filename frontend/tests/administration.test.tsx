@@ -62,9 +62,6 @@ it("lista dados e status das contas para o administrador", async () => {
   expect(screen.getByText("bruno@example.org")).toBeVisible();
   expect(screen.getByText(/Conta restrita/)).toBeVisible();
   expect(screen.getByText(/Conta ativa/)).toBeVisible();
-  expect(
-    screen.getByRole("link", { name: "Gerenciamento de Usuários" }),
-  ).toHaveAttribute("aria-current", "page");
 });
 
 it.each([false, true])(
@@ -108,10 +105,6 @@ it("carrega as regiões no mapa administrativo", async () => {
   );
   render(await RegionsPage());
   expect(screen.getByText("Plano Piloto")).toBeVisible();
-  expect(screen.getByRole("link", { name: "Regiões Habilitadas" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
 });
 
 it("avisa quando falta a chave do mapa", async () => {
