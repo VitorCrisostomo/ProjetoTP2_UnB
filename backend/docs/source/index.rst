@@ -16,7 +16,6 @@ acompanhamentos e notificações. A referência de cada módulo está em
    :caption: Conteúdo:
 
    desenvolvimento
-   api
    backend
    modulos
 

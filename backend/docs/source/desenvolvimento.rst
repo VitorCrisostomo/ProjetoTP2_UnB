@@ -31,7 +31,6 @@ Verificações
 
 Os testes medem linhas e ramificações do código Python do backend, com limite
 mínimo de 80%. Testes, documentação e ambiente virtual não entram na medição.
-A cobertura dos exemplos não demonstra atendimento às historietas do projeto.
 
 Para gerar também um relatório HTML de cobertura:
 
