@@ -36,7 +36,7 @@ from app.ocorrencia.ocorrencia_repository import (
 from app.regiao.regiao_model import RegiaoNaoEncontradaError
 from app.regiao.regiao_repository import buscar_regiao_por_id
 from app.regiao.regiao_service import listar_regioes
-from app.tipo.tipo_repository import buscar_tipo_por_id
+from app.tipo.tipo_repository import buscar_tipo
 
 
 def validar_tipo_ativo(
@@ -48,7 +48,7 @@ def validar_tipo_ativo(
     if isinstance(tipo_id, bool) or not isinstance(tipo_id, int):
         raise DadosInvalidosError("Tipo inválido.")
 
-    tipo = buscar_tipo_por_id(conexao, tipo_id)
+    tipo = buscar_tipo(conexao, tipo_id)
 
     if tipo is None or not tipo.ativo:
         raise DadosInvalidosError("Tipo inválido.")
