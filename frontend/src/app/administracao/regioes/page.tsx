@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/features/administracao/admin-session";
+import { requireAdmin } from "@/features/administracao/data";
 import { OccurrenceMap } from "@/features/mapa/components/occurrence-map";
 import { loadRegions } from "@/features/mapa/data";
 

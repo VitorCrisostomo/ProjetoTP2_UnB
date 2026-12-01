@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { TypeList } from "@/features/administracao/type-list";
 import RegionsPage from "@/app/administracao/regioes/page";
 
-vi.mock("@/features/administracao/admin-session", () => ({ requireAdmin: vi.fn() }));
+vi.mock("@/features/administracao/data", () => ({ requireAdmin: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({
   cookies: () => Promise.resolve({ get: () => ({ value: "teste" }) }),

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { UserActions } from "@/features/administracao/user-actions";
-import { requireAdmin } from "@/features/administracao/admin-session";
-import { loadUsers } from "@/features/administracao/load-users";
+import { loadUsers, requireAdmin } from "@/features/administracao/data";
 
 export default async function UsersPage() {
   const account = await requireAdmin();
