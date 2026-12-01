@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
+import type { OccurrenceType } from "@/lib/types";
 import { manageType } from "./manage-type";
 
 export function TypeList({ types }: { types: OccurrenceType[] | null }) {

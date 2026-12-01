@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { SelectableMap } from "@/features/ocorrencias/components/occurrence-creator";
+import type { ClickableMap } from "@/features/mapa/google-maps";
 import type { Region } from "@/features/mapa/load-regions";
 import { manageRegion } from "./manage-region";
 
@@ -13,7 +13,7 @@ export function RegionEditor({
   deleting,
   clearDeletion,
 }: {
-  map: SelectableMap;
+  map: ClickableMap;
   deleting: Region | null;
   clearDeletion: () => void;
 }) {

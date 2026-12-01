@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import { RegionEditor } from "@/features/administracao/region-editor";
 import { manageRegion } from "@/features/administracao/manage-region";
-import type { SelectableMap } from "@/features/ocorrencias/components/occurrence-creator";
+import type { ClickableMap } from "@/features/mapa/google-maps";
 import type { Region } from "@/features/mapa/load-regions";
 
 const { cookie, invalidate } = vi.hoisted(() => ({
@@ -33,7 +33,7 @@ function setup(deleting: Region | null = null) {
   };
   cookie.mockReturnValue({ value: "teste" });
   const listener = vi
-    .fn<SelectableMap["addListener"]>()
+    .fn<ClickableMap["addListener"]>()
     .mockReturnValue({ remove: vi.fn() });
   const close = vi.fn();
   render(

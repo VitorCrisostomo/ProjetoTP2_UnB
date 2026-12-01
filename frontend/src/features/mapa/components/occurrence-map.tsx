@@ -4,20 +4,17 @@ import { OccurrenceDeleteDialog } from "@/features/ocorrencias/components/occurr
 import { RegionEditor } from "@/features/administracao/region-editor";
 import Script from "next/script";
 import { markerVotes } from "./marker-votes";
-import {
-  OccurrenceCreator,
-  type SelectableMap,
-} from "@/features/ocorrencias/components/occurrence-creator";
-import type { OccurrenceType } from "@/features/ocorrencias/create-occurrence";
+import { OccurrenceCreator } from "./occurrence-creator";
+import type { ClickableMap } from "../google-maps";
 import { useEffect, useRef, useState } from "react";
-import type { Occurrence } from "@/features/ocorrencias/components/occurrence-list";
+import type { Occurrence, OccurrenceType } from "@/lib/types";
 
 import type { Region } from "../load-regions";
 
 const regionColors = ["#c4b5fd", "#67e8f9", "#6ee7b7", "#fda4af", "#fcd34d", "#93c5fd"];
 
 type Position = { lat: number; lng: number };
-type MapInstance = SelectableMap & {
+type MapInstance = ClickableMap & {
   addListener(
     event: "mousemove",
     handler: (event: { latLng: { toJSON(): Position } | null }) => void,

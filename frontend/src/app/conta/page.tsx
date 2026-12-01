@@ -1,6 +1,6 @@
+import { redirect } from "next/navigation";
 import { AccountActions } from "@/features/conta/components/account-actions";
 import { NotificationPreferences } from "@/features/conta/components/notification-preferences";
-import { redirect } from "next/navigation";
 import { loadNotificationPreferences, readSession } from "@/features/conta/data";
 import { OccurrenceList } from "@/features/ocorrencias/components/occurrence-list";
 import { loadOccurrences, loadTypes } from "@/features/ocorrencias/data";
@@ -8,7 +8,7 @@ import { loadOccurrences, loadTypes } from "@/features/ocorrencias/data";
 export default async function AccountPage() {
   const account = await readSession();
   if (!account) redirect("/login");
-  const [all, types, preferences] = await Promise.all([
+  const [occurrences, types, preferences] = await Promise.all([
     loadOccurrences(),
     loadTypes(),
     loadNotificationPreferences(),
@@ -16,7 +16,7 @@ export default async function AccountPage() {
   return (
     <main>
       <h1>Gerenciar conta</h1>
-      <dl className="account-data">
+      <dl className="card account-data">
         <dt>Nome</dt>
         <dd>{account.nome}</dd>
         <dt>E-mail</dt>
@@ -26,11 +26,14 @@ export default async function AccountPage() {
       </dl>
       <AccountActions account={account} />
       <NotificationPreferences regions={preferences} />
-      <OccurrenceList
-        managed
-        catalog={types}
-        occurrences={all?.filter((o) => o.autor_id === account.id) ?? null}
-      />
+      <section aria-labelledby="mine-title">
+        <h2 id="mine-title">Minhas ocorrências</h2>
+        <OccurrenceList
+          mine
+          types={types}
+          occurrences={occurrences?.filter((o) => o.autor_id === account.id) ?? null}
+        />
+      </section>
     </main>
   );
 }

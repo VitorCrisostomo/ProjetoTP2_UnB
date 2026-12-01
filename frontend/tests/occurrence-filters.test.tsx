@@ -1,12 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { OccurrenceList } from "@/features/ocorrencias/components/occurrence-list";
+import { occurrence } from "./helpers";
 
 const occurrences = [
   { id: 1, tipo: "Iluminação", criada_em: "2026-11-29T02:59:59Z" },
   { id: 2, tipo: "Calçada", criada_em: "2026-11-29T03:00:00Z" },
   { id: 3, tipo: "Resíduos", criada_em: "2026-11-30T03:00:00Z" },
-].map((occurrence) => ({ ...occurrence, latitude: -15.8, longitude: -47.9 }));
+].map(occurrence);
 
 describe("filtros de ocorrências", () => {
   it("limita a lista ao painel e busca por tipo ou descrição sem exigir acentos", () => {
