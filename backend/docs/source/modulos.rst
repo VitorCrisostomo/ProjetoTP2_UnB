@@ -76,9 +76,6 @@ Ocorrências
 Acompanhamento (HU16)
 ---------------------
 
-.. automodule:: app.acompanhamento.acompanhamento_model
-   :members:
-
 .. automodule:: app.acompanhamento.acompanhamento_repository
    :members:
 
