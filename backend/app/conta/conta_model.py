@@ -1,4 +1,4 @@
-"""Modelo de dados da entidade Conta."""
+"""Entidade Conta e papéis de acesso."""
 
 from dataclasses import dataclass
 
@@ -9,7 +9,7 @@ PAPEIS = (USUARIO, ADMINISTRADOR)
 
 @dataclass(frozen=True)
 class Conta:
-    """Representa uma conta cadastrada no sistema."""
+    """Conta cadastrada. O administrador também exerce a moderação."""
 
     id: int
     nome: str
@@ -18,18 +18,13 @@ class Conta:
     papel: str = USUARIO
     restrita: bool = False
 
+    def dados_publicos(self) -> dict[str, object]:
+        """Dados que a API pode devolver (nunca o hash da senha)."""
 
-class ContaNaoEncontradaError(Exception):
-    """Indica que a conta procurada não existe."""
-
-
-class SemRestricaoError(Exception):
-    """Indica que a conta não possui restrição a ser removida."""
-
-
-class EmailJaCadastradoError(Exception):
-    """Indica que o e-mail informado já está cadastrado."""
-
-
-class DadosInvalidosError(Exception):
-    """Indica que os dados fornecidos são inválidos."""
+        return {
+            "id": self.id,
+            "nome": self.nome,
+            "email": self.email,
+            "papel": self.papel,
+            "restrita": self.restrita,
+        }

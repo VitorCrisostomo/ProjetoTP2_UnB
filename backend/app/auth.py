@@ -3,7 +3,7 @@
 from flask import Response, jsonify, session
 
 from app.conta.conta_model import Conta
-from app.conta.conta_service import obter_conta
+from app.conta.conta_repository import buscar_conta_por_id
 from app.db import get_db
 
 
@@ -14,7 +14,7 @@ def conta_autenticada() -> Conta | None:
     if conta_id is None:
         return None
 
-    return obter_conta(get_db(), conta_id)
+    return buscar_conta_por_id(get_db(), conta_id)
 
 
 def nao_autenticado() -> tuple[Response, int]:

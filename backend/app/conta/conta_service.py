@@ -1,56 +1,41 @@
-"""Regras de negócio relacionadas às contas."""
+"""Regras de negócio das contas (HU01–HU04 e HU14)."""
 
 import re
 import sqlite3
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app.conta.conta_model import (
-    PAPEIS,
-    USUARIO,
-    Conta,
-    ContaNaoEncontradaError,
-    DadosInvalidosError,
-    EmailJaCadastradoError,
-    SemRestricaoError,
-)
+from app.conta.conta_model import PAPEIS, USUARIO, Conta
 from app.conta.conta_repository import (
-    alterar_conta,
-    alterar_papel,
-    alterar_restricao,
+    atualizar_campos,
     buscar_conta_por_email,
     buscar_conta_por_id,
     inserir_conta,
     remover_conta,
 )
+from app.erros import (
+    ConflitoError,
+    DadosInvalidosError,
+    NaoEncontradoError,
+    SemPermissaoError,
+)
 
 
-def definir_restricao(
-    conexao: sqlite3.Connection,
-    conta_id: int,
-    restrita: bool,
-) -> Conta:
-    """Aplica (True) ou remove (False) a restrição de acesso de uma conta."""
+def _texto(*valores: object) -> list[str]:
+    """Exige textos preenchidos e os devolve sem espaços nas pontas."""
 
-    conta = obter_conta(conexao, conta_id)
-    if conta is None:
-        raise ContaNaoEncontradaError("Conta inexistente.")
-
-    if not restrita and not conta.restrita:
-        raise SemRestricaoError("Conta não possui restrição.")
-
-    return alterar_restricao(conexao, conta_id, restrita)
+    if not all(isinstance(valor, str) and valor.strip() for valor in valores):
+        raise DadosInvalidosError("Campos obrigatórios.")
+    return [str(valor).strip() for valor in valores]
 
 
-def validar_email(email: str) -> None:
-    """Exige que o e-mail tenha o formato nome@dominio.extensao."""
-
+def _validar_email(email: str) -> None:
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise DadosInvalidosError("E-mail inválido.")
 
 
-def validar_senha(senha: object) -> str:
-    """Exige ao menos 8 caracteres, com pelo menos uma letra e um número."""
+def _hash_senha(senha: object) -> str:
+    """Exige 8+ caracteres com letra e número e devolve o hash."""
 
     if (
         not isinstance(senha, str)
@@ -59,32 +44,22 @@ def validar_senha(senha: object) -> str:
         or not any(c.isalpha() for c in senha)
     ):
         raise DadosInvalidosError("Senha inválida.")
+    return generate_password_hash(senha)
 
-    return senha
+
+def _email_livre(conexao: sqlite3.Connection, email: str, conta_id: int = 0) -> None:
+    existente = buscar_conta_por_email(conexao, email)
+    if existente is not None and existente.id != conta_id:
+        raise ConflitoError("E-mail já cadastrado.")
 
 
-def validar_dados(
-    nome: object,
-    email: object,
-    senha: object,
-) -> tuple[str, str, str]:
-    """Valida os dados fornecidos para uma conta."""
+def obter_conta(conexao: sqlite3.Connection, conta_id: int) -> Conta:
+    """Devolve a conta ou responde 404."""
 
-    if (
-        not isinstance(nome, str)
-        or not isinstance(email, str)
-        or not isinstance(senha, str)
-        or not nome.strip()
-        or not email.strip()
-        or not senha.strip()
-    ):
-        raise DadosInvalidosError("Campos obrigatórios.")
-
-    validar_email(email)
-
-    validar_senha(senha)
-
-    return nome, email, senha
+    conta = buscar_conta_por_id(conexao, conta_id)
+    if conta is None:
+        raise NaoEncontradoError("Conta inexistente.")
+    return conta
 
 
 def cadastrar_conta(
@@ -92,60 +67,28 @@ def cadastrar_conta(
     nome: object,
     email: object,
     senha: object,
-    *,
     papel: str = USUARIO,
 ) -> Conta:
-    """Valida e cadastra uma conta armazenando o hash da senha."""
+    """Valida os dados e cadastra a conta guardando só o hash da senha."""
 
-    nome_validado, email_validado, senha_validada = validar_dados(nome, email, senha)
-
-    senha_hash = generate_password_hash(senha_validada)
-
-    return inserir_conta(
-        conexao,
-        nome_validado,
-        email_validado,
-        senha_hash,
-        papel=papel,
-    )
-
-
-def autenticar_conta(
-    conexao: sqlite3.Connection,
-    email: object,
-    senha: object,
-) -> Conta | None:
-    """Autentica uma conta utilizando e-mail e senha."""
-
-    if (
-        not isinstance(email, str)
-        or not isinstance(senha, str)
-        or not email.strip()
-        or not senha.strip()
-    ):
-        raise DadosInvalidosError("Campos obrigatórios.")
-
-    conta = buscar_conta_por_email(conexao, email)
-
+    nome, email, _ = _texto(nome, email, senha)
+    _validar_email(email)
+    conta = inserir_conta(conexao, nome, email, _hash_senha(senha), papel)
     if conta is None:
-        return None
-
-    if not check_password_hash(conta.senha_hash, senha):
-        return None
-
+        raise ConflitoError("E-mail já cadastrado.")
     return conta
 
 
-def excluir_conta(conexao: sqlite3.Connection, conta_id: int) -> None:
-    """Exclui a conta com o identificador informado."""
+def autenticar_conta(
+    conexao: sqlite3.Connection, email: object, senha: object
+) -> Conta | None:
+    """Devolve a conta se e-mail e senha conferirem."""
 
-    remover_conta(conexao, conta_id)
-
-
-def obter_conta(conexao: sqlite3.Connection, conta_id: int) -> Conta | None:
-    """Busca uma conta pelo identificador."""
-
-    return buscar_conta_por_id(conexao, conta_id)
+    email, _ = _texto(email, senha)
+    conta = buscar_conta_por_email(conexao, email)
+    if conta is None or not check_password_hash(conta.senha_hash, str(senha)):
+        return None
+    return conta
 
 
 def atualizar_conta(
@@ -155,27 +98,50 @@ def atualizar_conta(
     email: object,
     senha: object,
 ) -> Conta:
-    """Valida e atualiza os dados da conta do usuário."""
+    """Altera nome, e-mail e, se informada, a senha da própria conta."""
 
-    if (
-        not isinstance(nome, str)
-        or not isinstance(email, str)
-        or not nome.strip()
-        or not email.strip()
-    ):
-        raise DadosInvalidosError("Campos obrigatórios.")
+    nome, email = _texto(nome, email)
+    _validar_email(email)
+    senha_hash = conta.senha_hash if senha is None else _hash_senha(senha)
+    _email_livre(conexao, email, conta.id)
+    atualizar_campos(conexao, conta.id, nome=nome, email=email, senha_hash=senha_hash)
+    return obter_conta(conexao, conta.id)
 
-    validar_email(email)
 
-    senha_hash = conta.senha_hash
-    if senha is not None:
-        senha_hash = generate_password_hash(validar_senha(senha))
+def excluir_conta(conexao: sqlite3.Connection, conta_id: int) -> None:
+    """Exclui a conta informada, que precisa existir."""
 
-    existente = buscar_conta_por_email(conexao, email)
-    if existente is not None and existente.id != conta.id:
-        raise EmailJaCadastradoError("E-mail já cadastrado.")
+    remover_conta(conexao, obter_conta(conexao, conta_id).id)
 
-    return alterar_conta(conexao, conta.id, nome, email, senha_hash)
+
+def _outra_conta(conexao: sqlite3.Connection, admin: Conta, conta_id: int) -> Conta:
+    """Conta gerenciada pelo administrador, que não pode ser a dele."""
+
+    if conta_id == admin.id:
+        raise SemPermissaoError("Use Gerenciar conta para alterar sua conta.")
+    return obter_conta(conexao, conta_id)
+
+
+def excluir_outra_conta(
+    conexao: sqlite3.Connection, admin: Conta, conta_id: int
+) -> None:
+    """Exclui a conta de outro usuário (administração)."""
+
+    remover_conta(conexao, _outra_conta(conexao, admin, conta_id).id)
+
+
+def definir_restricao(
+    conexao: sqlite3.Connection, admin: Conta, conta_id: int, restrita: object
+) -> Conta:
+    """Aplica (True) ou remove (False) a restrição de outra conta (HU14)."""
+
+    if not isinstance(restrita, bool):
+        raise DadosInvalidosError("Dados inválidos.")
+    conta = _outra_conta(conexao, admin, conta_id)
+    if not restrita and not conta.restrita:
+        raise ConflitoError("Conta não possui restrição.")
+    atualizar_campos(conexao, conta_id, restrita=int(restrita))
+    return obter_conta(conexao, conta_id)
 
 
 def definir_papel(conexao: sqlite3.Connection, email: str, papel: str) -> None:
@@ -183,5 +149,7 @@ def definir_papel(conexao: sqlite3.Connection, email: str, papel: str) -> None:
 
     if papel not in PAPEIS:
         raise DadosInvalidosError("Papel inválido.")
-
-    alterar_papel(conexao, email, papel)
+    conta = buscar_conta_por_email(conexao, email)
+    if conta is None:
+        raise NaoEncontradoError("Conta não encontrada.")
+    atualizar_campos(conexao, conta.id, papel=papel)
