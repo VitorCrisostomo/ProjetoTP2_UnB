@@ -1,7 +1,7 @@
 "use client";
 
 import { OccurrenceDeleteDialog } from "@/features/ocorrencias/components/occurrence-delete-dialog";
-import { RegionEditor } from "@/features/administracao/region-editor";
+import { RegionEditor } from "@/features/administracao/components/region-editor";
 import Script from "next/script";
 import { markerVotes } from "./marker-votes";
 import { OccurrenceCreator } from "./occurrence-creator";

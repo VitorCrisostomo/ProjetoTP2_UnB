@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, expect, it, vi } from "vitest";
 import UsersPage from "@/app/administracao/usuarios/page";
 import RegionsPage from "@/app/administracao/regioes/page";
+import { TypeList } from "@/features/administracao/components/type-list";
 import { readSession } from "@/features/conta/data";
 
 vi.mock("@/features/conta/data", () => ({ readSession: vi.fn() }));
@@ -36,7 +37,7 @@ afterEach(() => {
 it("bloqueia as rotas administrativas para visitantes e usuários comuns", async () => {
   vi.mocked(readSession)
     .mockResolvedValueOnce(null)
-    .mockResolvedValueOnce({ ...admin, papel: "usuario" as const });
+    .mockResolvedValueOnce({ ...admin, papel: "usuario" });
   await expect(UsersPage()).rejects.toThrow("/login");
   await expect(RegionsPage()).rejects.toThrow("/mapa");
 });
@@ -47,7 +48,7 @@ it("lista dados e status das contas para o administrador", async () => {
     "fetch",
     vi.fn().mockResolvedValue(
       Response.json([
-        { ...admin, restrita: false },
+        admin,
         {
           id: 2,
           nome: "Bruno",
@@ -126,65 +127,72 @@ it("destaca a própria conta e confirma ações somente para outra conta", async
   };
   const fetchMock = vi
     .fn<typeof fetch>()
-    .mockResolvedValueOnce(Response.json([{ ...admin, restrita: false }, other]))
+    .mockResolvedValueOnce(Response.json([admin, other]))
     .mockResolvedValueOnce(Response.json({ id: 2, restrita: true }))
     .mockResolvedValueOnce(new Response(null, { status: 204 }));
   vi.stubGlobal("fetch", fetchMock);
-  const show = Object.getOwnPropertyDescriptor(
-    HTMLDialogElement.prototype,
-    "showModal",
-  );
-  const close = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
-  Object.defineProperties(HTMLDialogElement.prototype, {
-    showModal: {
-      configurable: true,
-      value(this: HTMLDialogElement) {
-        this.open = true;
-      },
-    },
-    close: {
-      configurable: true,
-      value(this: HTMLDialogElement) {
-        this.open = false;
-      },
-    },
+  render(await UsersPage());
+  const [own, target] = screen.getAllByRole("listitem");
+  expect(own).toHaveClass("highlight");
+  expect(
+    within(own).getByRole("link", { name: "Gerenciar minha conta" }),
+  ).toHaveAttribute("href", "/conta");
+  expect(within(own).queryByRole("button")).toBeNull();
+  fireEvent.click(within(target).getByRole("button", { name: "Restringir conta" }));
+  fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  fireEvent.click(within(target).getByRole("button", { name: "Restringir conta" }));
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(fetchMock.mock.calls[1][1]).toMatchObject({
+    method: "PUT",
+    body: '{"restrita":true}',
   });
-  try {
-    render(await UsersPage());
-    const [own, target] = screen.getAllByRole("listitem");
-    expect(own).toHaveClass("own-account");
-    expect(
-      within(own).getByRole("link", { name: "Gerenciar minha conta" }),
-    ).toHaveAttribute("href", "/conta");
-    expect(within(own).queryByRole("button")).toBeNull();
-    fireEvent.click(within(target).getByRole("button", { name: "Restringir conta" }));
-    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    fireEvent.click(within(target).getByRole("button", { name: "Restringir conta" }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(fetchMock.mock.calls[1][1]).toMatchObject({
-      method: "PUT",
-      body: '{"restrita":true}',
-    });
-    fireEvent.click(within(target).getByRole("button", { name: "Excluir conta" }));
-    expect(screen.getByRole("dialog", { name: "Excluir conta" })).toHaveTextContent(
-      other.email,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(fetchMock.mock.calls[2][1]).toMatchObject({
-      method: "DELETE",
-      body: '{"confirmar":true}',
-    });
-  } finally {
-    for (const [key, descriptor] of [
-      ["showModal", show],
-      ["close", close],
-    ] as const) {
-      if (descriptor)
-        Object.defineProperty(HTMLDialogElement.prototype, key, descriptor);
-      else Reflect.deleteProperty(HTMLDialogElement.prototype, key);
-    }
+  fireEvent.click(within(target).getByRole("button", { name: "Excluir conta" }));
+  expect(screen.getByRole("dialog", { name: "Excluir conta" })).toHaveTextContent(
+    other.email,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(fetchMock.mock.calls[2][1]).toMatchObject({
+    method: "DELETE",
+    body: '{"confirmar":true}',
+  });
+});
+
+it.each([
+  ["Adicionar tipo de ocorrência", "POST", "/tipos", "Salvar"],
+  ["Editar", "PUT", "/tipos/5", "Salvar"],
+  ["Excluir", "POST", "/tipos/5/desativar", "Confirmar exclusão"],
+])("permite %s um tipo de ocorrência", async (label, method, path, confirm) => {
+  const api = vi.fn().mockResolvedValue(Response.json({ id: 5, nome: "Alagamento" }));
+  vi.stubGlobal("fetch", api);
+  render(<TypeList types={[{ id: 5, nome: "Buraco" }]} />);
+  const list = screen.getByRole("region", { name: "Lista de tipos de ocorrência" });
+  const add = screen.getByRole("button", { name: "Adicionar tipo de ocorrência" });
+  expect(list).not.toContainElement(add);
+  fireEvent.click(screen.getByRole("button", { name: label }));
+  const dialog = within(screen.getByRole("dialog"));
+  if (label !== "Excluir") {
+    const input = dialog.getByLabelText("Nome do tipo");
+    expect(input).toHaveValue(label === "Editar" ? "Buraco" : "");
+    fireEvent.change(input, { target: { value: " " } });
+    fireEvent.click(dialog.getByRole("button", { name: confirm }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent("Informe o nome");
+    fireEvent.change(input, { target: { value: "Alagamento" } });
   }
+  fireEvent.click(dialog.getByRole("button", { name: confirm }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(api).toHaveBeenCalledOnce();
+  const [url, options] = api.mock.calls[0] as [string, RequestInit];
+  expect(url).toMatch(new RegExp(`${path}$`));
+  expect(options).toMatchObject({ method });
+  expect(options.body).toBe(
+    label === "Excluir" ? undefined : JSON.stringify({ nome: "Alagamento" }),
+  );
+});
+
+it("informa falha ao carregar os tipos", () => {
+  render(<TypeList types={null} />);
+  expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar");
 });
