@@ -140,16 +140,25 @@ def remover_ocorrencia(
 def listar_ocorrencias(
     conexao: sqlite3.Connection,
     tipos_ids: list[int] | None = None,
+    acompanhadas_por: int | None = None,
 ) -> list[Ocorrencia]:
-    """Lista ocorrências, opcionalmente filtradas por um ou mais tipos."""
+    """Lista as mais recentes primeiro, filtrando por tipos ou por acompanhamento."""
 
-    filtro = ""
-    parametros: tuple[int, ...] = ()
+    filtros: list[str] = []
+    parametros: list[int] = []
 
     if tipos_ids:
         marcadores = ", ".join("?" for _ in tipos_ids)
-        filtro = f"WHERE o.tipo_id IN ({marcadores})"
-        parametros = tuple(tipos_ids)
+        filtros.append(f"o.tipo_id IN ({marcadores})")
+        parametros += tipos_ids
+
+    if acompanhadas_por is not None:
+        filtros.append(
+            "o.id IN (SELECT ocorrencia_id FROM acompanhamentos WHERE conta_id = ?)"
+        )
+        parametros.append(acompanhadas_por)
+
+    filtro = f"WHERE {' AND '.join(filtros)}" if filtros else ""
 
     registros = conexao.execute(
         f"""
