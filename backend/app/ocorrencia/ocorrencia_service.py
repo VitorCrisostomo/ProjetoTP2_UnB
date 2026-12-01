@@ -4,7 +4,7 @@ import sqlite3
 from datetime import UTC, datetime
 
 from app.conta.conta_model import ADMINISTRADOR, Conta
-from app.erros import DadosInvalidosError
+from app.erros import DadosInvalidosError, SemPermissaoError
 from app.notificacao.notificacao_service import (
     notificar_acompanhantes,
     notificar_interessados,
@@ -14,17 +14,13 @@ from app.ocorrencia.ocorrencia_model import (
     Ocorrencia,
     OcorrenciaNaoEncontradaError,
     SemPermissaoOcorrenciaError,
-    VotoDuplicadoError,
-    VotoNaoEncontradoError,
 )
 from app.ocorrencia.ocorrencia_repository import (
     alterar_ocorrencia,
     buscar_ocorrencia_por_id,
     inserir_ocorrencia,
-    inserir_voto,
     listar_ocorrencias,
     remover_ocorrencia,
-    remover_voto,
 )
 from app.regiao.regiao_repository import listar_regioes
 from app.tipo.tipo_repository import buscar_tipo
@@ -126,6 +122,17 @@ def obter_ocorrencia(
     return ocorrencia
 
 
+def obter_ocorrencia_de_outro(
+    conexao: sqlite3.Connection, conta: Conta, ocorrencia_id: int, acao: str
+) -> Ocorrencia:
+    """Ocorrência de outro autor, usada para votar e acompanhar."""
+
+    ocorrencia = obter_ocorrencia(conexao, ocorrencia_id)
+    if ocorrencia.autor_id == conta.id:
+        raise SemPermissaoError(f"Não é permitido {acao} própria ocorrência.")
+    return ocorrencia
+
+
 def editar_ocorrencia(
     conexao: sqlite3.Connection,
     conta: Conta,
@@ -201,37 +208,3 @@ def obter_ocorrencias(
     """Devolve ocorrências, opcionalmente filtradas por um ou mais tipos."""
 
     return listar_ocorrencias(conexao, tipos_ids)
-
-
-def registrar_voto(
-    conexao: sqlite3.Connection,
-    conta: Conta,
-    ocorrencia_id: int,
-    valor: int = 1,
-) -> None:
-    """Valida e registra um voto em uma ocorrência."""
-    ocorrencia = obter_ocorrencia(conexao, ocorrencia_id)
-
-    if ocorrencia.autor_id == conta.id:
-        raise SemPermissaoOcorrenciaError(
-            "Não é permitido votar na própria ocorrência."
-        )
-
-    inserido = inserir_voto(conexao, ocorrencia_id, conta.id, valor)
-
-    if not inserido:
-        raise VotoDuplicadoError("Voto já registrado.")
-
-
-def retirar_voto(
-    conexao: sqlite3.Connection,
-    conta: Conta,
-    ocorrencia_id: int,
-) -> None:
-    """Retira um voto anteriormente registrado pela conta."""
-    obter_ocorrencia(conexao, ocorrencia_id)
-
-    removido = remover_voto(conexao, ocorrencia_id, conta.id)
-
-    if not removido:
-        raise VotoNaoEncontradoError("Voto não encontrado.")

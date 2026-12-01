@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from app.erros import NaoEncontradoError
+
 
 @dataclass(frozen=True)
 class Ocorrencia:
@@ -23,17 +25,9 @@ class LocalizacaoNaoPermitidaError(Exception):
     """Indica que a localização não está em uma região permitida."""
 
 
-class OcorrenciaNaoEncontradaError(Exception):
+class OcorrenciaNaoEncontradaError(NaoEncontradoError):
     """Indica que a ocorrência informada não existe."""
 
 
 class SemPermissaoOcorrenciaError(Exception):
     """Indica que a conta não pode gerenciar a ocorrência."""
-
-
-class VotoDuplicadoError(Exception):
-    """Indica que a conta já votou na ocorrência."""
-
-
-class VotoNaoEncontradoError(Exception):
-    """Indica que a conta não possui voto na ocorrência."""

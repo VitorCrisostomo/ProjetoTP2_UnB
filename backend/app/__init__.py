@@ -18,6 +18,7 @@ from app.ocorrencia.ocorrencia_route import ocorrencia_bp
 from app.preferencia.preferencia_route import preferencia_bp
 from app.regiao.regiao_route import regiao_bp
 from app.tipo.tipo_route import tipo_bp
+from app.voto.voto_route import voto_bp
 
 
 def responder_erro(erro: ErroApi) -> tuple[Response, int]:
@@ -49,6 +50,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     app.register_blueprint(regiao_bp)
     app.register_blueprint(tipo_bp)
     app.register_blueprint(estatistica_bp)
+    app.register_blueprint(voto_bp)
     app.register_error_handler(ErroApi, responder_erro)
     app.cli.add_command(definir_papel_command)
     app.cli.add_command(criar_moderador_command)

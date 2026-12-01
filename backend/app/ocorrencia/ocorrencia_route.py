@@ -15,8 +15,6 @@ from app.ocorrencia.ocorrencia_model import (
     Ocorrencia,
     OcorrenciaNaoEncontradaError,
     SemPermissaoOcorrenciaError,
-    VotoDuplicadoError,
-    VotoNaoEncontradoError,
 )
 from app.ocorrencia.ocorrencia_service import (
     editar_ocorrencia,
@@ -24,8 +22,6 @@ from app.ocorrencia.ocorrencia_service import (
     obter_ocorrencia,
     obter_ocorrencias,
     registrar_ocorrencia,
-    registrar_voto,
-    retirar_voto,
 )
 
 ocorrencia_bp = Blueprint("ocorrencia", __name__)
@@ -179,83 +175,3 @@ def listar_ocorrencias() -> tuple[Response, int]:
     registrar_atividade(get_db(), conta.id if conta else None, "pesquisa")
 
     return jsonify([_dados_ocorrencia(ocorrencia) for ocorrencia in ocorrencias]), 200
-
-
-@ocorrencia_bp.get("/ocorrencias/<int:ocorrencia_id>/votos")
-def consultar_votos(ocorrencia_id: int) -> tuple[Response, int]:
-    """Devolve os totais e o voto da conta autenticada, quando houver."""
-    conexao = get_db()
-    try:
-        ocorrencia = obter_ocorrencia(conexao, ocorrencia_id)
-    except OcorrenciaNaoEncontradaError as erro:
-        return jsonify({"erro": str(erro)}), 404
-
-    conta = conta_autenticada()
-    conta_id = conta.id if conta else None
-    votos = conexao.execute(
-        """
-        SELECT COUNT(*) FILTER (WHERE valor = 1) AS upvotes,
-               COUNT(*) FILTER (WHERE valor = -1) AS downvotes,
-               MAX(CASE WHEN conta_id = ? THEN valor END) AS meu_voto
-        FROM votos WHERE ocorrencia_id = ?
-        """,
-        (conta_id, ocorrencia_id),
-    ).fetchone()
-    return jsonify(
-        {
-            **dict(votos),
-            "pode_votar": conta is not None
-            and not conta.restrita
-            and ocorrencia.autor_id != conta_id,
-        }
-    ), 200
-
-
-@ocorrencia_bp.post("/ocorrencias/<int:ocorrencia_id>/votos")
-def votar_ocorrencia(
-    ocorrencia_id: int,
-) -> tuple[Response, int]:
-    """Registra o voto de uma conta em uma ocorrência."""
-    conta = conta_autenticada()
-
-    if conta is None:
-        return nao_autenticado()
-
-    if conta.restrita:
-        return jsonify({"erro": "Conta restrita."}), 403
-
-    dados = request.get_json(silent=True)
-    valor = dados.get("valor", 1) if isinstance(dados, dict) else 1
-    if type(valor) is not int or valor not in (-1, 1):
-        return jsonify({"erro": "Voto inválido."}), 400
-
-    try:
-        registrar_voto(get_db(), conta, ocorrencia_id, valor)
-    except OcorrenciaNaoEncontradaError as erro:
-        return jsonify({"erro": str(erro)}), 404
-    except SemPermissaoOcorrenciaError as erro:
-        return jsonify({"erro": str(erro)}), 403
-    except VotoDuplicadoError as erro:
-        return jsonify({"erro": str(erro)}), 409
-
-    return jsonify({"mensagem": "Voto registrado com sucesso."}), 201
-
-
-@ocorrencia_bp.delete("/ocorrencias/<int:ocorrencia_id>/votos")
-def retirar_voto_ocorrencia(
-    ocorrencia_id: int,
-) -> tuple[Response, int]:
-    """Remove o voto da conta autenticada."""
-    conta = conta_autenticada()
-
-    if conta is None:
-        return nao_autenticado()
-
-    try:
-        retirar_voto(get_db(), conta, ocorrencia_id)
-    except OcorrenciaNaoEncontradaError as erro:
-        return jsonify({"erro": str(erro)}), 404
-    except VotoNaoEncontradoError as erro:
-        return jsonify({"erro": str(erro)}), 404
-
-    return jsonify({"mensagem": "Voto removido com sucesso."}), 200
