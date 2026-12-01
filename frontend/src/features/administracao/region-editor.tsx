@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ClickableMap } from "@/features/mapa/google-maps";
-import type { Region } from "@/features/mapa/load-regions";
+import type { Region } from "@/lib/types";
 import { manageRegion } from "./manage-region";
 
 type Position = { lat: number; lng: number };

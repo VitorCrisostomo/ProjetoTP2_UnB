@@ -1,7 +1,7 @@
 import { readSession } from "@/features/conta/data";
 import { OccurrenceMap } from "@/features/mapa/components/occurrence-map";
 
-import { loadRegions } from "@/features/mapa/load-regions";
+import { loadRegions } from "@/features/mapa/data";
 import { loadOccurrences, loadTypes } from "@/features/ocorrencias/data";
 
 export default async function MapPage() {

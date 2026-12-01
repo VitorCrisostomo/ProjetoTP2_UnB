@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { RegionEditor } from "@/features/administracao/region-editor";
 import { manageRegion } from "@/features/administracao/manage-region";
 import type { ClickableMap } from "@/features/mapa/google-maps";
-import type { Region } from "@/features/mapa/load-regions";
+import type { Region } from "@/lib/types";
 
 const { cookie, invalidate } = vi.hoisted(() => ({
   cookie: vi.fn(),

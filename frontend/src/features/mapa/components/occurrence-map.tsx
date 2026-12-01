@@ -9,7 +9,7 @@ import type { ClickableMap } from "../google-maps";
 import { useEffect, useRef, useState } from "react";
 import type { Occurrence, OccurrenceType } from "@/lib/types";
 
-import type { Region } from "../load-regions";
+import type { Region } from "@/lib/types";
 
 const regionColors = ["#c4b5fd", "#67e8f9", "#6ee7b7", "#fda4af", "#fcd34d", "#93c5fd"];
 

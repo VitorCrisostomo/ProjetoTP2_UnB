@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { backendUrl } from "@/lib/api/backend";
-import type { Region } from "@/features/mapa/load-regions";
+import type { Region } from "@/lib/types";
 
 export async function manageRegion(
   region: Omit<Region, "id"> | number,

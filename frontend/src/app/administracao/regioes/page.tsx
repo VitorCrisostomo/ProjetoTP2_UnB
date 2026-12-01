@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/features/administracao/admin-session";
 import { OccurrenceMap } from "@/features/mapa/components/occurrence-map";
-import { loadRegions } from "@/features/mapa/load-regions";
+import { loadRegions } from "@/features/mapa/data";
 
 import { TypeList } from "@/features/administracao/type-list";
 import { loadTypes } from "@/features/ocorrencias/data";

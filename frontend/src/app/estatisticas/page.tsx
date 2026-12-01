@@ -1,4 +1,4 @@
-import { loadRegions } from "@/features/mapa/load-regions";
+import { loadRegions } from "@/features/mapa/data";
 import { loadStatistics } from "@/features/estatisticas/load-statistics";
 
 const monthFormat = new Intl.DateTimeFormat("pt-BR", {
