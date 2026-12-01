@@ -12,6 +12,7 @@ from app.acompanhamento.acompanhamento_route import acompanhamento_bp
 from app.conta.conta_cli import criar_moderador_command, definir_papel_command
 from app.conta.conta_route import conta_bp
 from app.erros import ErroApi
+from app.estatistica.estatistica_route import estatistica_bp
 from app.notificacao.notificacao_route import notificacao_bp
 from app.ocorrencia.ocorrencia_route import ocorrencia_bp
 from app.preferencia.preferencia_route import preferencia_bp
@@ -47,6 +48,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     app.register_blueprint(ocorrencia_bp)
     app.register_blueprint(regiao_bp)
     app.register_blueprint(tipo_bp)
+    app.register_blueprint(estatistica_bp)
     app.register_error_handler(ErroApi, responder_erro)
     app.cli.add_command(definir_papel_command)
     app.cli.add_command(criar_moderador_command)

@@ -186,68 +186,6 @@ def listar_ocorrencias(
     ]
 
 
-def inserir_atividade(
-    conexao: sqlite3.Connection,
-    conta_id: int | None,
-    tipo: str,
-    criada_em: str,
-) -> None:
-    """Registra uma atividade realizada no sistema."""
-
-    conexao.execute(
-        """
-        INSERT INTO atividades (
-            conta_id,
-            tipo,
-            criada_em
-        )
-        VALUES (?, ?, ?)
-        """,
-        (conta_id, tipo, criada_em),
-    )
-
-    conexao.commit()
-
-
-def contar_pesquisas(
-    conexao: sqlite3.Connection,
-    inicio: str,
-    fim: str,
-) -> int:
-    """Contabiliza pesquisas realizadas no período."""
-
-    registro = conexao.execute(
-        """
-        SELECT COUNT(*)
-        FROM atividades
-        WHERE tipo = ?
-        AND substr(criada_em, 1, 10) BETWEEN ? AND ?
-        """,
-        ("pesquisa", inicio, fim),
-    ).fetchone()
-
-    return int(registro[0])
-
-
-def contar_usuarios_ativos(
-    conexao: sqlite3.Connection,
-    inicio: str,
-    fim: str,
-) -> int:
-    """Contabiliza usuários distintos que utilizaram o sistema."""
-
-    registro = conexao.execute(
-        """
-        SELECT COUNT(DISTINCT conta_id)
-        FROM atividades
-        WHERE substr(criada_em, 1, 10) BETWEEN ? AND ?
-        """,
-        (inicio, fim),
-    ).fetchone()
-
-    return int(registro[0])
-
-
 def inserir_voto(
     conexao: sqlite3.Connection,
     ocorrencia_id: int,

@@ -1,8 +1,7 @@
 """Regras de negócio das ocorrências."""
 
 import sqlite3
-from collections import Counter
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 
 from app.conta.conta_model import ADMINISTRADOR, Conta
 from app.erros import DadosInvalidosError
@@ -21,9 +20,6 @@ from app.ocorrencia.ocorrencia_model import (
 from app.ocorrencia.ocorrencia_repository import (
     alterar_ocorrencia,
     buscar_ocorrencia_por_id,
-    contar_pesquisas,
-    contar_usuarios_ativos,
-    inserir_atividade,
     inserir_ocorrencia,
     inserir_voto,
     listar_ocorrencias,
@@ -31,7 +27,6 @@ from app.ocorrencia.ocorrencia_repository import (
     remover_voto,
 )
 from app.regiao.regiao_repository import listar_regioes
-from app.regiao.regiao_service import obter_regiao
 from app.tipo.tipo_repository import buscar_tipo
 
 
@@ -206,170 +201,6 @@ def obter_ocorrencias(
     """Devolve ocorrências, opcionalmente filtradas por um ou mais tipos."""
 
     return listar_ocorrencias(conexao, tipos_ids)
-
-
-def _distribuicao_por_tipo(
-    ocorrencias: list[Ocorrencia],
-) -> list[dict[str, object]]:
-    """Agrupa as ocorrências por tipo."""
-
-    contagem = Counter(
-        (ocorrencia.tipo_id, ocorrencia.tipo) for ocorrencia in ocorrencias
-    )
-
-    return [
-        {
-            "tipo_id": tipo_id,
-            "tipo": tipo,
-            "total": total,
-        }
-        for (tipo_id, tipo), total in sorted(contagem.items())
-    ]
-
-
-def obter_estatisticas(
-    conexao: sqlite3.Connection,
-    regiao_id: int,
-) -> dict[str, object]:
-    """Calcula estatísticas de uma região geográfica."""
-
-    regiao = obter_regiao(conexao, regiao_id)
-
-    ocorrencias = [
-        ocorrencia
-        for ocorrencia in listar_ocorrencias(conexao)
-        if regiao.contem(ocorrencia.latitude, ocorrencia.longitude)
-    ]
-
-    por_tipo = _distribuicao_por_tipo(ocorrencias)
-
-    contagem_por_mes = Counter(ocorrencia.criada_em[:7] for ocorrencia in ocorrencias)
-
-    evolucao = [
-        {
-            "mes": mes,
-            "total": total,
-        }
-        for mes, total in sorted(contagem_por_mes.items())
-    ]
-
-    votos = conexao.execute(
-        """
-        SELECT COUNT(*) FILTER (WHERE v.valor = 1) AS upvotes,
-               COUNT(*) FILTER (WHERE v.valor = -1) AS downvotes
-        FROM votos v JOIN ocorrencias o ON o.id = v.ocorrencia_id
-        WHERE o.latitude BETWEEN ? AND ? AND o.longitude BETWEEN ? AND ?
-        """,
-        (regiao.lat_min, regiao.lat_max, regiao.lon_min, regiao.lon_max),
-    ).fetchone()
-    return {
-        "upvotes": votos["upvotes"],
-        "downvotes": votos["downvotes"],
-        "total": len(ocorrencias),
-        "por_tipo": por_tipo,
-        "evolucao": evolucao,
-    }
-
-
-def _distribuicao_por_regiao(
-    conexao: sqlite3.Connection,
-    ocorrencias: list[Ocorrencia],
-) -> list[dict[str, object]]:
-    """Agrupa as ocorrências pelas regiões geográficas."""
-
-    distribuicao: list[dict[str, object]] = []
-
-    regioes = sorted(
-        listar_regioes(conexao),
-        key=lambda regiao: regiao.id,
-    )
-
-    for regiao in regioes:
-        total = sum(
-            1
-            for ocorrencia in ocorrencias
-            if regiao.contem(ocorrencia.latitude, ocorrencia.longitude)
-        )
-
-        if total > 0:
-            distribuicao.append(
-                {
-                    "regiao_id": regiao.id,
-                    "regiao": regiao.nome,
-                    "total": total,
-                }
-            )
-
-    return distribuicao
-
-
-def obter_relatorio(
-    conexao: sqlite3.Connection,
-    inicio: date,
-    fim: date,
-) -> dict[str, object]:
-    """Apresenta o relatório administrativo do período."""
-
-    ocorrencias = [
-        ocorrencia
-        for ocorrencia in listar_ocorrencias(conexao)
-        if inicio <= datetime.fromisoformat(ocorrencia.criada_em).date() <= fim
-    ]
-
-    return {
-        "inicio": inicio.isoformat(),
-        "fim": fim.isoformat(),
-        "total_ocorrencias": len(ocorrencias),
-        "total_usuarios": contar_usuarios_ativos(
-            conexao,
-            inicio.isoformat(),
-            fim.isoformat(),
-        ),
-        "total_pesquisas": contar_pesquisas(
-            conexao,
-            inicio.isoformat(),
-            fim.isoformat(),
-        ),
-        "por_tipo": _distribuicao_por_tipo(ocorrencias),
-        "por_regiao": _distribuicao_por_regiao(
-            conexao,
-            ocorrencias,
-        ),
-    }
-
-
-def registrar_pesquisa(
-    conexao: sqlite3.Connection,
-    conta: Conta | None,
-) -> None:
-    """Registra uma pesquisa autenticada ou anônima."""
-
-    conta_id = conta.id if conta is not None else None
-
-    criada_em = datetime.now(UTC).isoformat(timespec="seconds")
-
-    inserir_atividade(
-        conexao,
-        conta_id,
-        "pesquisa",
-        criada_em,
-    )
-
-
-def registrar_acesso(
-    conexao: sqlite3.Connection,
-    conta: Conta,
-) -> None:
-    """Registra uma utilização autenticada do sistema."""
-
-    criada_em = datetime.now(UTC).isoformat(timespec="seconds")
-
-    inserir_atividade(
-        conexao,
-        conta.id,
-        "acesso",
-        criada_em,
-    )
 
 
 def registrar_voto(

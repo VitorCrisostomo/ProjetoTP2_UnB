@@ -1,7 +1,5 @@
 """Endpoints de registro e consulta de ocorrências."""
 
-from datetime import date
-
 from flask import Blueprint, Response, jsonify, request
 
 from app.auth import (
@@ -9,9 +7,9 @@ from app.auth import (
     conta_autenticada,
     nao_autenticado,
 )
-from app.conta.conta_model import ADMINISTRADOR
 from app.db import get_db
 from app.erros import DadosInvalidosError
+from app.estatistica.estatistica_service import registrar_atividade
 from app.ocorrencia.ocorrencia_model import (
     LocalizacaoNaoPermitidaError,
     Ocorrencia,
@@ -23,13 +21,9 @@ from app.ocorrencia.ocorrencia_model import (
 from app.ocorrencia.ocorrencia_service import (
     editar_ocorrencia,
     excluir_ocorrencia,
-    obter_estatisticas,
     obter_ocorrencia,
     obter_ocorrencias,
-    obter_relatorio,
-    registrar_acesso,
     registrar_ocorrencia,
-    registrar_pesquisa,
     registrar_voto,
     retirar_voto,
 )
@@ -181,85 +175,10 @@ def listar_ocorrencias() -> tuple[Response, int]:
         tipos_ids,
     )
 
-    registrar_pesquisa(
-        get_db(),
-        conta_autenticada(),
-    )
+    conta = conta_autenticada()
+    registrar_atividade(get_db(), conta.id if conta else None, "pesquisa")
 
     return jsonify([_dados_ocorrencia(ocorrencia) for ocorrencia in ocorrencias]), 200
-
-
-@ocorrencia_bp.get("/ocorrencias/estatisticas")
-def consultar_estatisticas() -> tuple[Response, int]:
-    """Apresenta estatísticas de ocorrências por região."""
-
-    if "regiao_id" not in request.args:
-        return jsonify({"erro": "Região obrigatória."}), 400
-
-    regiao_id = request.args.get("regiao_id", type=int)
-
-    if regiao_id is None:
-        return jsonify({"erro": "Região inválida."}), 400
-
-    estatisticas = obter_estatisticas(get_db(), regiao_id)
-
-    return jsonify(estatisticas), 200
-
-
-@ocorrencia_bp.get("/ocorrencias/relatorio")
-def consultar_relatorio() -> tuple[Response, int]:
-    """Apresenta um relatório administrativo."""
-
-    conta = conta_autenticada()
-
-    if conta is None:
-        return nao_autenticado()
-
-    if conta.papel != ADMINISTRADOR:
-        return acesso_negado()
-
-    inicio = request.args.get("inicio")
-    fim = request.args.get("fim")
-
-    if not inicio or not fim:
-        return jsonify({"erro": "Período obrigatório."}), 400
-
-    try:
-        data_inicio = date.fromisoformat(inicio)
-        data_fim = date.fromisoformat(fim)
-
-    except ValueError:
-        return jsonify({"erro": "Data inválida."}), 400
-
-    if data_inicio > data_fim:
-        return jsonify({"erro": "Período inválido."}), 400
-
-    relatorio = obter_relatorio(
-        get_db(),
-        data_inicio,
-        data_fim,
-    )
-
-    return jsonify(relatorio), 200
-
-
-@ocorrencia_bp.after_app_request
-def registrar_utilizacao(resposta: Response) -> Response:
-    """Registra utilizações autenticadas bem-sucedidas."""
-
-    if (
-        200 <= resposta.status_code < 300
-        and request.endpoint != "ocorrencia.consultar_relatorio"
-    ):
-        conta = conta_autenticada()
-
-        if conta is not None:
-            registrar_acesso(
-                get_db(),
-                conta,
-            )
-
-    return resposta
 
 
 @ocorrencia_bp.get("/ocorrencias/<int:ocorrencia_id>/votos")
