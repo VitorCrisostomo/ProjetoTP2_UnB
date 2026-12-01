@@ -1,12 +1,7 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "name": "ProjetoTP2 - Frontend",
-  "entryPoints": [
-    "src/lib",
-    "src/components",
-    "src/features/conta",
-    "src/features/ocorrencias/components/occurrence-list.tsx"
-  ],
+  "entryPoints": ["src/lib", "src/components", "src/features"],
   "entryPointStrategy": "expand",
   "tsconfig": "tsconfig.json",
   "out": "docs/api",
