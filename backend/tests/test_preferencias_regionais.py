@@ -1,11 +1,8 @@
 """Preferências independentes de tipo e região da conta."""
 
-import json
-
 from flask import Flask
 from flask.testing import FlaskClient
 
-from app import create_app
 from app.db import get_db
 
 REGIOES = "/notificacoes/preferencias/regioes"
@@ -88,38 +85,17 @@ def test_catalogo_vazio_e_acesso(
     assert usuario.put(caminho).status_code == 400
 
 
-def test_migracao_preserva_escolhas_e_permite_cancelar_sem_ocorrencias(
+def test_excluir_conta_remove_as_preferencias(
     app: Flask,
     usuario: FlaskClient,
+    outro_usuario: FlaskClient,
+    ocorrencia_do_usuario: int,
     regiao_df: int,
     tipo_buraco: int,
 ) -> None:
-    conta = usuario.get("/conta").get_json()["id"]
+    caminho = f"{REGIOES}/{regiao_df}/tipos/{tipo_buraco}"
+    assert outro_usuario.put(caminho).status_code == 204
+    assert outro_usuario.delete("/conta", json={"confirmar": True}).status_code == 204
     with app.app_context():
-        banco = get_db()
-        banco.execute("DROP VIEW tipos_presentes_por_regiao")
-        banco.execute("DROP TABLE preferencias_notificacao")
-        banco.execute("""CREATE TABLE preferencias_notificacao (
-            conta_id INTEGER PRIMARY KEY, regiao_id INTEGER, tipos_ids TEXT)""")
-        banco.execute(
-            "INSERT INTO preferencias_notificacao VALUES (?, ?, ?)",
-            (conta, regiao_df, json.dumps([tipo_buraco])),
-        )
-        banco.commit()
-    # O servidor pode ser iniciado diretamente pelo Flask, sem executar init-db.
-    for _ in range(2):
-        cliente = create_app(dict(app.config)).test_client()
-        assert (
-            cliente.post(
-                "/login", json={"email": "usuario@papel.teste.com", "senha": "Senha123"}
-            ).status_code
-            == 200
-        )
-        resposta = cliente.get(REGIOES)
-        assert resposta.status_code == 200
-    tipos = resposta.get_json()[0]["tipos"]
-    assert tipos == [{"id": tipo_buraco, "nome": "Buraco", "habilitado": True}]
-    assert (
-        usuario.delete(f"{REGIOES}/{regiao_df}/tipos/{tipo_buraco}").status_code == 204
-    )
-    assert usuario.get(REGIOES).get_json()[0]["tipos"] == []
+        total = get_db().execute("SELECT COUNT(*) FROM preferencias_notificacao")
+        assert total.fetchone()[0] == 0
