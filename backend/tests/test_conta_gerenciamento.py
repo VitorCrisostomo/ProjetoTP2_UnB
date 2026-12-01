@@ -21,8 +21,8 @@ def test_excluir_conta_sem_confirmacao_mantem_a_conta(
     """HU03 C2: sem confirmação, a conta não é excluída."""
     response = client.delete("/conta")
 
-    assert response.status_code == 200
-    assert response.get_json() == {"excluida": False}
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Confirmação obrigatória."}
     login = client.post(
         "/login",
         json={"email": conta_logada["email"], "senha": conta_logada["senha"]},
@@ -117,8 +117,8 @@ def test_editar_conta_sem_confirmacao_mantem_os_dados(
         json={"nome": "Nome Novo", "email": "novo@teste.com"},
     )
 
-    assert response.status_code == 200
-    assert response.get_json() == {"atualizada": False}
+    assert response.status_code == 400
+    assert response.get_json() == {"erro": "Confirmação obrigatória."}
     consulta = client.get("/conta").get_json()
     assert consulta["nome"] == conta_logada["nome"]
     assert consulta["email"] == conta_logada["email"]
@@ -216,6 +216,7 @@ def test_editar_conta_valida_atualiza_e_persiste_os_dados(
         "nome": "Nome Novo",
         "email": "novo@teste.com",
         "papel": "usuario",
+        "restrita": False,
     }
     consulta = client.get("/conta").get_json()
     assert consulta["nome"] == "Nome Novo"
