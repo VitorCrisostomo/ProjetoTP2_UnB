@@ -2,9 +2,8 @@ import { AccountActions } from "@/features/conta/components/account-actions";
 import { NotificationPreferences } from "@/features/conta/components/notification-preferences";
 import { redirect } from "next/navigation";
 import { loadNotificationPreferences, readSession } from "@/features/conta/data";
-import { loadOccurrences } from "@/features/ocorrencias/load-occurrences";
-import { loadTypes } from "@/features/ocorrencias/create-occurrence";
 import { OccurrenceList } from "@/features/ocorrencias/components/occurrence-list";
+import { loadOccurrences, loadTypes } from "@/features/ocorrencias/data";
 
 export default async function AccountPage() {
   const account = await readSession();

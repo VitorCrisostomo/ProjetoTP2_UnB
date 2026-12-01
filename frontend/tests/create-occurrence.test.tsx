@@ -4,7 +4,8 @@ import {
   OccurrenceCreator,
   type SelectableMap,
 } from "@/features/ocorrencias/components/occurrence-creator";
-import { createOccurrence, loadTypes } from "@/features/ocorrencias/create-occurrence";
+import { createOccurrence } from "@/features/ocorrencias/create-occurrence";
+import { loadTypes } from "@/features/ocorrencias/data";
 
 const { cookie, invalidate } = vi.hoisted(() => ({
   cookie: vi.fn(),

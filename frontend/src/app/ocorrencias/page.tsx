@@ -1,6 +1,6 @@
 import { readSession } from "@/features/conta/data";
 import { OccurrenceList } from "@/features/ocorrencias/components/occurrence-list";
-import { loadOccurrences } from "@/features/ocorrencias/load-occurrences";
+import { loadOccurrences } from "@/features/ocorrencias/data";
 
 export default async function OccurrencesPage() {
   const [occurrences, account] = await Promise.all([loadOccurrences(), readSession()]);

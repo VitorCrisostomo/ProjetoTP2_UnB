@@ -1,9 +1,8 @@
 import { readSession } from "@/features/conta/data";
-import { loadTypes } from "@/features/ocorrencias/create-occurrence";
 import { OccurrenceMap } from "@/features/mapa/components/occurrence-map";
-import { loadOccurrences } from "@/features/ocorrencias/load-occurrences";
 
 import { loadRegions } from "@/features/mapa/load-regions";
+import { loadOccurrences, loadTypes } from "@/features/ocorrencias/data";
 
 export default async function MapPage() {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();

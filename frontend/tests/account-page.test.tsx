@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, it, expect, vi } from "vitest";
 import { revalidatePath } from "next/cache";
 import AccountPage from "@/app/conta/page";
+import { occurrence } from "./helpers";
 vi.mock("next/headers", () => ({
   cookies: () => Promise.resolve({ get: () => ({ value: "sessao-da-ana" }) }),
 }));
@@ -13,23 +14,26 @@ afterEach(() => {
 vi.mock("@/features/conta/data", async (original) => ({
   ...(await original<typeof import("@/features/conta/data")>()),
   readSession: () =>
-    Promise.resolve({ id: 1, nome: "Ana", email: "ana@example.org", papel: "usuario" }),
+    Promise.resolve({
+      id: 1,
+      nome: "Ana",
+      email: "ana@example.org",
+      papel: "usuario",
+      restrita: false,
+    }),
 }));
-vi.mock("@/features/ocorrencias/create-occurrence", () => ({
+vi.mock("@/features/ocorrencias/data", () => ({
   loadTypes: () => Promise.resolve([]),
-}));
-vi.mock("@/features/ocorrencias/load-occurrences", () => ({
   loadOccurrences: () =>
     Promise.resolve(
-      [1, 2].map((id) => ({
-        id,
-        autor_id: id,
-        autor_nome: id === 1 ? "Ana" : "Bruno",
-        tipo: "Tipo " + id,
-        latitude: 0,
-        longitude: 0,
-        criada_em: "2026-01-01",
-      })),
+      [1, 2].map((id) =>
+        occurrence({
+          id,
+          autor_id: id,
+          autor_nome: id === 1 ? "Ana" : "Bruno",
+          tipo: `Tipo ${id}`,
+        }),
+      ),
     ),
 }));
 it("mostra os dados da conta e apenas os registros do autor", async () => {

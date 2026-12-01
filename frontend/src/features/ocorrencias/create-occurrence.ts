@@ -5,19 +5,6 @@ import { cookies } from "next/headers";
 import { backendUrl } from "@/lib/api/backend";
 
 export type OccurrenceType = { id: number; nome: string };
-export async function loadTypes(): Promise<OccurrenceType[] | null> {
-  try {
-    const response = await fetch(backendUrl("/tipos"), { cache: "no-store" });
-    if (response.ok) {
-      const data: unknown = await response.json();
-      if (Array.isArray(data)) return data as OccurrenceType[];
-    }
-  } catch {
-    // O mapa público continua disponível quando o catálogo não responde.
-  }
-  return null;
-}
-
 export async function createOccurrence({
   tipo_id,
   descricao,
