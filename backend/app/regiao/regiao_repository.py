@@ -1,93 +1,56 @@
-"""Operações de persistência das regiões permitidas."""
+"""Persistência das regiões permitidas."""
 
 import sqlite3
 
 from app.regiao.regiao_model import Regiao
 
-
-def _para_regiao(registro: sqlite3.Row) -> Regiao:
-    """Converte uma linha da tabela de regiões em um objeto Regiao."""
-
-    return Regiao(
-        registro["id"],
-        registro["nome"],
-        registro["lat_min"],
-        registro["lat_max"],
-        registro["lon_min"],
-        registro["lon_max"],
-    )
+_COLUNAS = "id, nome, lat_min, lat_max, lon_min, lon_max"
+_CAMPOS = "nome = ?, lat_min = ?, lat_max = ?, lon_min = ?, lon_max = ?"
 
 
-def inserir_regiao(
-    conexao: sqlite3.Connection,
-    nome: str,
-    lat_min: float,
-    lat_max: float,
-    lon_min: float,
-    lon_max: float,
-) -> Regiao:
-    """Insere uma nova região permitida."""
-
-    cursor = conexao.execute(
-        """
-        INSERT INTO regioes (nome, lat_min, lat_max, lon_min, lon_max)
-        VALUES (?, ?, ?, ?, ?)
-        """,
-        (nome, lat_min, lat_max, lon_min, lon_max),
-    )
-    conexao.commit()
-
-    assert cursor.lastrowid is not None
-
-    return Regiao(cursor.lastrowid, nome, lat_min, lat_max, lon_min, lon_max)
-
-
-def listar_regioes_do_banco(conexao: sqlite3.Connection) -> list[Regiao]:
-    """Lista todas as regiões permitidas, da mais antiga à mais recente."""
-
-    registros = conexao.execute(
-        "SELECT id, nome, lat_min, lat_max, lon_min, lon_max FROM regioes ORDER BY id"
-    ).fetchall()
-
-    return [_para_regiao(registro) for registro in registros]
-
-
-def buscar_regiao_por_id(
-    conexao: sqlite3.Connection,
-    regiao_id: int,
-) -> Regiao | None:
-    """Busca uma região permitida pelo identificador."""
+def buscar_regiao(conexao: sqlite3.Connection, regiao_id: int) -> Regiao | None:
+    """Busca uma região pelo identificador."""
 
     registro = conexao.execute(
-        "SELECT id, nome, lat_min, lat_max, lon_min, lon_max FROM regioes WHERE id = ?",
-        (regiao_id,),
+        f"SELECT {_COLUNAS} FROM regioes WHERE id = ?", (regiao_id,)
     ).fetchone()
+    return None if registro is None else Regiao(**dict(registro))
 
-    if registro is None:
-        return None
 
-    return _para_regiao(registro)
+def listar_regioes(conexao: sqlite3.Connection) -> list[Regiao]:
+    """Lista as regiões na ordem de cadastro."""
+
+    registros = conexao.execute(f"SELECT {_COLUNAS} FROM regioes ORDER BY id")
+    return [Regiao(**dict(registro)) for registro in registros]
+
+
+def inserir_regiao(conexao: sqlite3.Connection, dados: tuple[object, ...]) -> int:
+    """Insere ``(nome, lat_min, lat_max, lon_min, lon_max)``."""
+
+    with conexao:
+        cursor = conexao.execute(
+            "INSERT INTO regioes (nome, lat_min, lat_max, lon_min, lon_max) "
+            "VALUES (?, ?, ?, ?, ?)",
+            dados,
+        )
+    assert cursor.lastrowid is not None
+    return cursor.lastrowid
 
 
 def alterar_regiao(
-    conexao: sqlite3.Connection,
-    regiao_id: int,
-    nome: str,
-    lat_min: float,
-    lat_max: float,
-    lon_min: float,
-    lon_max: float,
-) -> Regiao:
-    """Altera o nome e os limites de uma região permitida."""
+    conexao: sqlite3.Connection, regiao_id: int, dados: tuple[object, ...]
+) -> None:
+    """Substitui nome e limites da região."""
 
-    conexao.execute(
-        """
-        UPDATE regioes
-        SET nome = ?, lat_min = ?, lat_max = ?, lon_min = ?, lon_max = ?
-        WHERE id = ?
-        """,
-        (nome, lat_min, lat_max, lon_min, lon_max, regiao_id),
-    )
-    conexao.commit()
+    with conexao:
+        conexao.execute(
+            f"UPDATE regioes SET {_CAMPOS} WHERE id = ?", (*dados, regiao_id)
+        )
 
-    return Regiao(regiao_id, nome, lat_min, lat_max, lon_min, lon_max)
+
+def remover_regiao(conexao: sqlite3.Connection, regiao_id: int) -> bool:
+    """Remove a região; devolve False se ela não existir."""
+
+    with conexao:
+        cursor = conexao.execute("DELETE FROM regioes WHERE id = ?", (regiao_id,))
+    return cursor.rowcount > 0

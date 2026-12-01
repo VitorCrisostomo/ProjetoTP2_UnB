@@ -13,7 +13,7 @@ from app.preferencia.preferencia_repository import (
     remover_preferencia,
     salvar_preferencia,
 )
-from app.regiao.regiao_repository import buscar_regiao_por_id
+from app.regiao.regiao_repository import buscar_regiao
 
 
 def definir_preferencia(
@@ -37,7 +37,7 @@ def definir_preferencia(
     if (
         isinstance(regiao_id, bool)
         or not isinstance(regiao_id, int)
-        or buscar_regiao_por_id(conexao, regiao_id) is None
+        or buscar_regiao(conexao, regiao_id) is None
     ):
         raise DadosInvalidosError("Região inválida.")
 

@@ -1,4 +1,4 @@
-"""Modelo de dados da entidade Regiao."""
+"""Entidade Regiao."""
 
 from dataclasses import dataclass
 
@@ -21,7 +21,3 @@ class Regiao:
             self.lat_min <= latitude <= self.lat_max
             and self.lon_min <= longitude <= self.lon_max
         )
-
-
-class RegiaoNaoEncontradaError(Exception):
-    """Indica que a região informada não existe."""

@@ -33,9 +33,8 @@ from app.ocorrencia.ocorrencia_repository import (
     remover_ocorrencia,
     remover_voto,
 )
-from app.regiao.regiao_model import RegiaoNaoEncontradaError
-from app.regiao.regiao_repository import buscar_regiao_por_id
-from app.regiao.regiao_service import listar_regioes
+from app.regiao.regiao_repository import listar_regioes
+from app.regiao.regiao_service import obter_regiao
 from app.tipo.tipo_repository import buscar_tipo
 
 
@@ -237,13 +236,7 @@ def obter_estatisticas(
 ) -> dict[str, object]:
     """Calcula estatísticas de uma região geográfica."""
 
-    regiao = buscar_regiao_por_id(
-        conexao,
-        regiao_id,
-    )
-
-    if regiao is None:
-        raise RegiaoNaoEncontradaError("Região inexistente.")
+    regiao = obter_regiao(conexao, regiao_id)
 
     ocorrencias = [
         ocorrencia
