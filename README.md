@@ -9,10 +9,8 @@ Consulte o [guia de desenvolvimento do backend](backend/README.md) para instalar
 Python 3.14, criar o ambiente virtual, baixar as dependências e executar testes,
 cobertura, análise estática e documentação.
 
-O backend contém o app Flask, inicialização do banco SQLite e funcionalidades
-da API. Para iniciar o serviço local no Windows, consulte o
-[guia do backend](backend/README.md#iniciar-a-api-local) e execute
-`backend/iniciar-backend.ps1`.
+O backend é uma API Flask com banco SQLite. No Windows, inicie com
+`backend/iniciar-backend.ps1` (veja [Iniciar a API](backend/README.md#iniciar-a-api)).
 
 ## Desenvolvimento do frontend
 
@@ -20,7 +18,7 @@ Consulte o [guia de desenvolvimento do frontend](frontend/README.md) para instal
 Node.js e as dependências, iniciar o Next.js e executar testes, cobertura,
 formatação, análise estática, verificação de tipos e documentação TypeDoc.
 
-O frontend inclui uma página inicial executável para validar o ambiente.
-As funcionalidades das historietas e a integração com o backend serão implementadas.
+O frontend é uma aplicação Next.js que consome a API e mostra as ocorrências
+em lista e no mapa do Google Maps.
 
 Repositório oficial: [VitorCrisostomo/ProjetoTP2_UnB](https://github.com/VitorCrisostomo/ProjetoTP2_UnB).
