@@ -1,48 +1,44 @@
 import { readSession } from "@/features/conta/data";
 import { OccurrenceMap } from "@/features/mapa/components/occurrence-map";
-
 import { loadRegions } from "@/features/mapa/data";
 import { loadOccurrences, loadTypes } from "@/features/ocorrencias/data";
 
 export default async function MapPage() {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
-  const [occurrences, account, regions] = await Promise.all([
-    apiKey ? loadOccurrences() : null,
-    readSession(),
-    apiKey ? loadRegions() : [],
-  ]);
-  const types = apiKey && account ? await loadTypes() : undefined;
-
-  return (
-    <main>
-      <div className="page-heading">
-        <p className="eyebrow">Técnicas de Programação 2 · UnB</p>
+  if (!apiKey)
+    return (
+      <main>
         <h1>Mapa de ocorrências</h1>
-      </div>
-      {apiKey ? (
-        <>
-          {occurrences === null && (
-            <p className="state-message" role="alert">
-              Não foi possível carregar as ocorrências do mapa.
-            </p>
-          )}
-          {occurrences?.length === 0 && (
-            <p className="state-message">Nenhuma ocorrência registrada até agora.</p>
-          )}
-          <OccurrenceMap
-            apiKey={apiKey}
-            occurrences={occurrences ?? []}
-            types={types}
-            canDelete={account?.papel === "administrador"}
-            regions={regions ?? []}
-          />
-        </>
-      ) : (
         <p className="state-message" role="alert">
           Configure a chave do Google Maps em frontend/.env.local para visualizar o
           mapa.
         </p>
+      </main>
+    );
+
+  const [occurrences, regions, account] = await Promise.all([
+    loadOccurrences(),
+    loadRegions(),
+    readSession(),
+  ]);
+  return (
+    <main>
+      <h1>Mapa de ocorrências</h1>
+      {occurrences === null && (
+        <p className="state-message" role="alert">
+          Não foi possível carregar as ocorrências do mapa.
+        </p>
       )}
+      {occurrences?.length === 0 && (
+        <p className="state-message">Nenhuma ocorrência registrada até agora.</p>
+      )}
+      <OccurrenceMap
+        apiKey={apiKey}
+        occurrences={occurrences ?? []}
+        regions={regions ?? []}
+        types={account ? await loadTypes() : undefined}
+        canModerate={account?.papel === "administrador"}
+      />
     </main>
   );
 }
