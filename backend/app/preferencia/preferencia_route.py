@@ -2,36 +2,30 @@
 
 from flask import Blueprint, Response, jsonify, request
 
-from app.auth import conta_autenticada, nao_autenticado
 from app.db import get_db
-from app.preferencia.preferencia_repository import (
-    alterar_escolha,
-    listar_grupos_regionais,
+from app.preferencia.preferencia_service import (
+    alterar_preferencia,
+    preferencias_por_regiao,
+)
+from app.requisicao import exigir_conta
+
+preferencia_bp = Blueprint(
+    "preferencia", __name__, url_prefix="/notificacoes/preferencias/regioes"
 )
 
-preferencia_bp = Blueprint("preferencia", __name__)
+
+@preferencia_bp.get("")
+def listar() -> Response:
+    """Tipos de cada região e as escolhas da conta autenticada."""
+
+    return jsonify(preferencias_por_regiao(get_db(), exigir_conta().id))
 
 
-@preferencia_bp.get("/notificacoes/preferencias/regioes")
-def listar_preferencias_regionais() -> tuple[Response, int]:
-    """Mostra os tipos de cada região e as escolhas da conta autenticada."""
-    conta = conta_autenticada()
-    if conta is None:
-        return nao_autenticado()
-    return jsonify(listar_grupos_regionais(get_db(), conta.id)), 200
+@preferencia_bp.route("/<int:regiao_id>/tipos/<int:tipo_id>", methods=["PUT", "DELETE"])
+def alterar(regiao_id: int, tipo_id: int) -> tuple[str, int]:
+    """Habilita (PUT) ou desabilita (DELETE) os avisos de um tipo na região."""
 
-
-@preferencia_bp.route(
-    "/notificacoes/preferencias/regioes/<int:regiao_id>/tipos/<int:tipo_id>",
-    methods=["PUT", "DELETE"],
-)
-def alterar_preferencia_regional(regiao_id: int, tipo_id: int) -> tuple[Response, int]:
-    """Habilita ou desabilita os avisos de um único tipo na região."""
-    conta = conta_autenticada()
-    if conta is None:
-        return nao_autenticado()
-    if not alterar_escolha(
-        get_db(), conta.id, regiao_id, tipo_id, request.method == "PUT"
-    ):
-        return jsonify({"erro": "Tipo de ocorrência indisponível nesta região."}), 400
-    return Response(), 204
+    conta_id = exigir_conta().id
+    habilitar = request.method == "PUT"
+    alterar_preferencia(get_db(), conta_id, regiao_id, tipo_id, habilitar)
+    return "", 204

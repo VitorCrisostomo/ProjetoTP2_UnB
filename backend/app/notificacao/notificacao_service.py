@@ -55,13 +55,7 @@ def notificar_nova_ocorrencia(
 
     criada_em = datetime.now(UTC).isoformat(timespec="seconds")
 
-    for conta_id in listar_interessados(
-        conexao,
-        ocorrencia.tipo_id,
-        ocorrencia.latitude,
-        ocorrencia.longitude,
-        ocorrencia.autor_id,
-    ):
+    for conta_id in listar_interessados(conexao, ocorrencia):
         inserir_notificacao(
             conexao,
             conta_id,
