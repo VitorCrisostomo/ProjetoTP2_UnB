@@ -70,7 +70,7 @@ it.each([
 it("T15-c3: exibe a lista de ocorrências acompanhadas", async () => {
   vi.mocked(readSession).mockResolvedValue(account);
   const api = backend(
-    Response.json([other, occurrence({ id: 9, tipo: "Alagamento" })]),
+    Response.json([other, occurrence({ id: 9, tipo: "Alagamento", autor_id: 43 })]),
   );
   render(await FollowedPage());
   expect(api).toHaveBeenCalledWith("http://127.0.0.1:5000/acompanhamentos", {
@@ -187,7 +187,7 @@ it("T15-c8: a ocorrência sai da página de acompanhadas", async () => {
   );
   render(await FollowedPage());
   fireEvent.click(screen.getByRole("button", { name: "Deixar de acompanhar" }));
-  await waitFor(() => expect(screen.queryByText("Iluminação")).toBeNull());
+  await waitFor(() => expect(screen.queryAllByRole("listitem")).toHaveLength(0));
   expect(screen.getByRole("status")).toHaveTextContent(
     "Acompanhamento removido com sucesso.",
   );
@@ -200,7 +200,9 @@ it("T15-c5/c8: o balão do marcador alterna o acompanhamento", async () => {
     .mockResolvedValueOnce(new Response(null, { status: 201 }))
     .mockResolvedValueOnce(new Response(null, { status: 200 }));
   vi.stubGlobal("fetch", api);
-  const panel = within(markerFollow(8, false, onChange));
+  const balloon = markerFollow(8, false, onChange);
+  document.body.append(balloon);
+  const panel = within(balloon);
   fireEvent.click(panel.getByRole("button", { name: "Acompanhar" }));
   expect(
     await panel.findByRole("button", { name: "Deixar de acompanhar" }),
@@ -217,4 +219,5 @@ it("T15-c5/c8: o balão do marcador alterna o acompanhamento", async () => {
     "DELETE",
   ]);
   expect(invalidate).not.toHaveBeenCalled();
+  balloon.remove();
 });
