@@ -586,7 +586,8 @@ main.fullscreen {
   white-space: pre-wrap;
 }
 .marker-details time,
-.marker-votes p {
+.marker-votes p,
+.marker-follow p {
   color: var(--muted);
   font-size: 0.78rem;
 }
@@ -614,8 +615,17 @@ main.fullscreen {
   flex-basis: 100%;
   margin: 0;
 }
-.marker-votes p:empty {
+.marker-votes p:empty,
+.marker-follow p:empty {
   display: none;
+}
+.marker-follow {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.marker-follow p {
+  margin: 0;
 }
 .region-label,
 .region-remove {

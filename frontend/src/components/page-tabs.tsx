@@ -7,6 +7,7 @@ const pages = [
   ["/mapa", "Mapa"],
   ["/ocorrencias", "Lista de Ocorrências"],
   ["/estatisticas", "Estatísticas"],
+  ["/acompanhamentos", "Acompanhadas"],
   ["/conta", "Gerenciar conta"],
 ];
 const adminPages = [
