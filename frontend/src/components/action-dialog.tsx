@@ -64,7 +64,10 @@ export function ActionDialog({
             const result = await onConfirm(form).catch(() => ({
               error: "Não foi possível concluir a operação. Tente novamente.",
             }));
-            if (result.error) setError(result.error);
+            const { error } = result;
+            // Atualizações após `await` saem da transição; reabri-la faz o erro
+            // aparecer junto com o botão reabilitado, e não enquanto `pending`.
+            if (error) startTransition(() => setError(error));
             else onClose();
           });
         }}
