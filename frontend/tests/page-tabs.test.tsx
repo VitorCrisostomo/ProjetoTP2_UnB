@@ -16,6 +16,10 @@ it("marca a página atual e mostra a administração só para administradores", 
     "aria-current",
     "page",
   );
+  expect(screen.getByRole("link", { name: "Relatório" })).toHaveAttribute(
+    "href",
+    "/administracao/relatorio",
+  );
   expect(screen.getByRole("link", { name: "Mapa" })).not.toHaveAttribute(
     "aria-current",
   );
