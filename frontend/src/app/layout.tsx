@@ -8,7 +8,7 @@ import { readSession } from "@/features/conta/data";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sistema de ocorrências | TP2 UnB",
+  title: "Sistema de registro de ocorrência",
   description: "Projeto de Técnicas de Programação 2 da Universidade de Brasília.",
 };
 
@@ -19,10 +19,13 @@ export default async function RootLayout({
   return (
     <html lang="pt-BR">
       <body>
-        <header className="site-header">
-          <Link href="/mapa">TP2 UnB</Link>
+        <header className="topbar">
+          <Link className="brand" href="/mapa">
+            Sistema de registro de ocorrência
+          </Link>
+          <PageTabs admin={account?.papel === "administrador"} />
           {account ? (
-            <div className="actions">
+            <div className="account">
               <span>{account.nome}</span>
               <NotificationBell key={account.id} accountId={account.id} />
               <form action={logout}>
@@ -30,10 +33,11 @@ export default async function RootLayout({
               </form>
             </div>
           ) : (
-            <Link href="/login">Entrar</Link>
+            <div className="account">
+              <Link href="/login">Entrar</Link>
+            </div>
           )}
         </header>
-        <PageTabs admin={account?.papel === "administrador"} />
         {children}
       </body>
     </html>
