@@ -39,7 +39,10 @@ function Tabs({
   );
 }
 
-/** Abas de navegação; as de administração só aparecem para administradores. */
+/**
+ * Abas de navegação exibidas na barra superior; as de administração só
+ * aparecem para administradores.
+ */
 export function PageTabs({ admin }: { admin: boolean }) {
   return (
     <div className="navigation">
