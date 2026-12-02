@@ -22,23 +22,24 @@ export default async function MapPage() {
     readSession(),
   ]);
   return (
-    <main>
-      <h1>Mapa de ocorrências</h1>
-      {occurrences === null && (
-        <p className="state-message" role="alert">
-          Não foi possível carregar as ocorrências do mapa.
-        </p>
-      )}
-      {occurrences?.length === 0 && (
-        <p className="state-message">Nenhuma ocorrência registrada até agora.</p>
-      )}
+    <main className="fullscreen">
+      <h1 className="visually-hidden">Mapa de ocorrências</h1>
       <OccurrenceMap
         apiKey={apiKey}
         occurrences={occurrences ?? []}
         regions={regions ?? []}
         types={account ? await loadTypes() : undefined}
         canModerate={account?.papel === "administrador"}
-      />
+      >
+        {occurrences === null && (
+          <p className="state-message" role="alert">
+            Não foi possível carregar as ocorrências do mapa.
+          </p>
+        )}
+        {occurrences?.length === 0 && (
+          <p className="state-message">Nenhuma ocorrência registrada até agora.</p>
+        )}
+      </OccurrenceMap>
     </main>
   );
 }

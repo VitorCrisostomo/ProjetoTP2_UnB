@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RegionEditor } from "@/features/administracao/components/region-editor";
 import { OccurrenceDeleteDialog } from "@/features/ocorrencias/components/occurrence-delete-dialog";
 import {
@@ -24,7 +24,7 @@ import {
 import { markerVotes } from "./marker-votes";
 import { OccurrenceCreator } from "./occurrence-creator";
 
-const regionColors = ["#c4b5fd", "#67e8f9", "#6ee7b7", "#fda4af", "#fcd34d", "#93c5fd"];
+const regionColors = ["#ffffff", "#d4d4d4", "#a3a3a3", "#e5e5e5", "#bdbdbd", "#8f8f8f"];
 const brasilia = { lat: -15.7942, lng: -47.8822 };
 
 type Loaded = { map: GoogleMap; maps: MapsLibraries; details: InfoWindow };
@@ -67,7 +67,8 @@ function markerDetails(occurrence: Occurrence, onDelete?: () => void) {
 /**
  * Mapa do Google com as regiões permitidas e os marcadores das ocorrências
  * (HU08). Com `types`, permite registrar ocorrências (HU05); com
- * `manageRegions`, vira o editor de regiões da administração (HU18).
+ * `manageRegions`, vira o editor de regiões da administração (HU18). Os
+ * `children` aparecem no painel sobreposto, junto dos filtros.
  */
 export function OccurrenceMap({
   apiKey,
@@ -76,6 +77,7 @@ export function OccurrenceMap({
   types,
   canModerate = false,
   manageRegions = false,
+  children,
 }: {
   apiKey: string;
   occurrences: Occurrence[];
@@ -83,6 +85,7 @@ export function OccurrenceMap({
   types?: OccurrenceType[] | null;
   canModerate?: boolean;
   manageRegions?: boolean;
+  children?: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [sdkReady, setSdkReady] = useState(false);
@@ -280,34 +283,37 @@ export function OccurrenceMap({
   }, [loaded, visible, canModerate, manageRegions]);
 
   return (
-    <>
-      {occurrences.length > 0 && (
-        <OccurrenceFilters
-          occurrences={occurrences}
-          value={filters}
-          onChange={setFilters}
-        />
-      )}
+    <div className="map-view">
       <Script
         src={`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&language=pt-BR`}
         onReady={() => setSdkReady(true)}
         onError={() => setFailed(true)}
       />
-      {failed ? (
-        <p className="state-message" role="alert">
-          Não foi possível carregar o Google Maps.
-        </p>
-      ) : !loaded ? (
-        <p role="status">Carregando mapa…</p>
-      ) : manageRegions ? (
-        <RegionEditor
-          map={loaded.map}
-          deleting={deletingRegion}
-          clearDeletion={() => setDeletingRegion(null)}
-        />
-      ) : (
-        types !== undefined && <OccurrenceCreator map={loaded.map} types={types} />
-      )}
+      <div className="map-panel">
+        {children}
+        {occurrences.length > 0 && (
+          <OccurrenceFilters
+            occurrences={occurrences}
+            value={filters}
+            onChange={setFilters}
+          />
+        )}
+        {failed ? (
+          <p className="state-message" role="alert">
+            Não foi possível carregar o Google Maps.
+          </p>
+        ) : !loaded ? (
+          <p role="status">Carregando mapa…</p>
+        ) : manageRegions ? (
+          <RegionEditor
+            map={loaded.map}
+            deleting={deletingRegion}
+            clearDeletion={() => setDeletingRegion(null)}
+          />
+        ) : (
+          types !== undefined && <OccurrenceCreator map={loaded.map} types={types} />
+        )}
+      </div>
       {deleting && (
         <OccurrenceDeleteDialog
           occurrence={deleting}
@@ -321,6 +327,6 @@ export function OccurrenceMap({
         aria-label="Google Maps"
         hidden={failed}
       />
-    </>
+    </div>
   );
 }
