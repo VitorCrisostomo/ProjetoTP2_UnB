@@ -128,6 +128,8 @@ it("carrega o SDK, enquadra as ocorrências e abre os detalhes do marcador", asy
       expect.objectContaining({ mapId: "DEMO_MAP_ID", colorScheme: "DARK" }),
     ),
   );
+  // Os marcadores só são criados no efeito que roda após o mapa ser montado.
+  await waitFor(() => expect(AdvancedMarkerElement).toHaveBeenCalledTimes(3));
   expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/ocorrencias$/), {
     cache: "no-store",
   });
