@@ -12,6 +12,7 @@ const pages = [
 const adminPages = [
   ["/administracao/usuarios", "Gerenciamento de Usuários"],
   ["/administracao/regioes", "Regiões Habilitadas"],
+  ["/administracao/relatorio", "Relatório"],
 ];
 
 function Tabs({
