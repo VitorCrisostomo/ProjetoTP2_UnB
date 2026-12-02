@@ -10,11 +10,19 @@ it("marca a página atual e mostra a administração só para administradores", 
     "href",
     "/ocorrencias",
   );
+  expect(screen.getByRole("link", { name: "Acompanhadas" })).toHaveAttribute(
+    "href",
+    "/acompanhamentos",
+  );
   expect(screen.queryByRole("navigation", { name: "Administração" })).toBeNull();
   rerender(<PageTabs admin />);
   expect(screen.getByRole("link", { name: "Regiões Habilitadas" })).toHaveAttribute(
     "aria-current",
     "page",
+  );
+  expect(screen.getByRole("link", { name: "Relatório" })).toHaveAttribute(
+    "href",
+    "/administracao/relatorio",
   );
   expect(screen.getByRole("link", { name: "Mapa" })).not.toHaveAttribute(
     "aria-current",

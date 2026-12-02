@@ -6,3 +6,7 @@ export const loadOccurrences = () => getList<Occurrence>("/ocorrencias");
 
 /** Tipos de ocorrência ativos (HU15). */
 export const loadTypes = () => getList<OccurrenceType>("/tipos");
+
+/** Ocorrências acompanhadas pela conta da sessão (HU16). */
+export const loadFollowed = () =>
+  getList<Occurrence>("/acompanhamentos", { auth: true });

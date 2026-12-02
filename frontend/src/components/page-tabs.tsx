@@ -7,11 +7,13 @@ const pages = [
   ["/mapa", "Mapa"],
   ["/ocorrencias", "Lista de Ocorrências"],
   ["/estatisticas", "Estatísticas"],
+  ["/acompanhamentos", "Acompanhadas"],
   ["/conta", "Gerenciar conta"],
 ];
 const adminPages = [
   ["/administracao/usuarios", "Gerenciamento de Usuários"],
   ["/administracao/regioes", "Regiões Habilitadas"],
+  ["/administracao/relatorio", "Relatório"],
 ];
 
 function Tabs({

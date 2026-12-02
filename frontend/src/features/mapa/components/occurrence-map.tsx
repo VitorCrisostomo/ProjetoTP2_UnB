@@ -21,6 +21,7 @@ import {
   type Marker,
   type Overlay,
 } from "../google-maps";
+import { markerFollow } from "./marker-follow";
 import { markerVotes } from "./marker-votes";
 import { OccurrenceCreator } from "./occurrence-creator";
 
@@ -36,8 +37,15 @@ function element<K extends keyof HTMLElementTagNameMap>(
   return Object.assign(document.createElement(tag), props);
 }
 
-/** Balão de detalhes do marcador (HU08), com votos (HU12) e exclusão (HU13). */
-function markerDetails(occurrence: Occurrence, onDelete?: () => void) {
+/**
+ * Balão de detalhes do marcador (HU08), com votos (HU12), acompanhamento
+ * (HU16, se `follow` for informado) e exclusão (HU13).
+ */
+function markerDetails(
+  occurrence: Occurrence,
+  onDelete?: () => void,
+  follow?: HTMLElement,
+) {
   const content = element("article", { className: "marker-details" });
   content.append(element("h2", { textContent: occurrence.tipo }));
   if (occurrence.descricao)
@@ -52,6 +60,7 @@ function markerDetails(occurrence: Occurrence, onDelete?: () => void) {
     }),
     markerVotes(occurrence.id),
   );
+  if (follow) content.append(follow);
   if (onDelete) {
     const remove = element("button", {
       type: "button",
@@ -66,7 +75,9 @@ function markerDetails(occurrence: Occurrence, onDelete?: () => void) {
 
 /**
  * Mapa do Google com as regiões permitidas e os marcadores das ocorrências
- * (HU08). Com `types`, permite registrar ocorrências (HU05); com
+ * (HU08). Com `followed` (ids acompanhados pela conta `accountId`), o balão
+ * das ocorrências de outros autores permite acompanhar (HU16). Com `types`,
+ * permite registrar ocorrências (HU05); com
  * `manageRegions`, vira o editor de regiões da administração (HU18). Os
  * `children` aparecem no painel sobreposto, junto dos filtros.
  */
@@ -77,6 +88,8 @@ export function OccurrenceMap({
   types,
   canModerate = false,
   manageRegions = false,
+  accountId,
+  followed,
   children,
 }: {
   apiKey: string;
@@ -85,6 +98,8 @@ export function OccurrenceMap({
   types?: OccurrenceType[] | null;
   canModerate?: boolean;
   manageRegions?: boolean;
+  accountId?: number;
+  followed?: number[];
   children?: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -94,6 +109,9 @@ export function OccurrenceMap({
   const [filters, setFilters] = useState(noFilters);
   const [deleting, setDeleting] = useState<Occurrence | null>(null);
   const [deletingRegion, setDeletingRegion] = useState<Region | null>(null);
+  // Acompanhadas: atualizado pelo balão sem recarregar a página.
+  const following = useRef(new Set(followed));
+  const canFollow = followed !== undefined && accountId !== undefined;
   const visible = useMemo(
     () => filterOccurrences(occurrences, filters),
     [occurrences, filters],
@@ -270,7 +288,15 @@ export function OccurrenceMap({
       });
       marker.addEventListener("gmp-click", () => {
         const onDelete = canModerate ? () => setDeleting(occurrence) : undefined;
-        details.setContent(markerDetails(occurrence, onDelete));
+        const { id } = occurrence;
+        const follow =
+          canFollow && occurrence.autor_id !== accountId
+            ? markerFollow(id, following.current.has(id), (state) => {
+                if (state) following.current.add(id);
+                else following.current.delete(id);
+              })
+            : undefined;
+        details.setContent(markerDetails(occurrence, onDelete, follow));
         details.open({ map, anchor: marker });
       });
       return marker;
@@ -280,7 +306,7 @@ export function OccurrenceMap({
       details.close();
       for (const marker of markers) marker.map = null;
     };
-  }, [loaded, visible, canModerate, manageRegions]);
+  }, [loaded, visible, canModerate, manageRegions, canFollow, accountId]);
 
   return (
     <div className="map-view">

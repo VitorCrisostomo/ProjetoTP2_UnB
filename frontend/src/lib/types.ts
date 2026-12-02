@@ -39,6 +39,17 @@ export type RegionStatistics = {
   evolucao: { mes: string; total: number }[];
 };
 
+/** Relatório administrativo de um período (HU17). */
+export type Report = {
+  inicio: string;
+  fim: string;
+  total_ocorrencias: number;
+  total_usuarios: number;
+  total_pesquisas: number;
+  por_tipo: { tipo_id: number; tipo: string; total: number }[];
+  por_regiao: { regiao_id: number; regiao: string; total: number }[];
+};
+
 export type PreferenceRegion = {
   id: number;
   nome: string;

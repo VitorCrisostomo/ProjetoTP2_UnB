@@ -1,7 +1,7 @@
 import { readSession } from "@/features/conta/data";
 import { OccurrenceMap } from "@/features/mapa/components/occurrence-map";
 import { loadRegions } from "@/features/mapa/data";
-import { loadOccurrences, loadTypes } from "@/features/ocorrencias/data";
+import { loadFollowed, loadOccurrences, loadTypes } from "@/features/ocorrencias/data";
 
 export default async function MapPage() {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
@@ -21,6 +21,7 @@ export default async function MapPage() {
     loadRegions(),
     readSession(),
   ]);
+  const followed = account ? await loadFollowed() : null;
   return (
     <main className="fullscreen">
       <h1 className="visually-hidden">Mapa de ocorrências</h1>
@@ -30,6 +31,8 @@ export default async function MapPage() {
         regions={regions ?? []}
         types={account ? await loadTypes() : undefined}
         canModerate={account?.papel === "administrador"}
+        accountId={account?.id}
+        followed={followed?.map((occurrence) => occurrence.id)}
       >
         {occurrences === null && (
           <p className="state-message" role="alert">
