@@ -1,0 +1,147 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{fancyhdr}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\small TP2 -- Relatório de contribuições do grupo}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% PREENCHIMENTO: cada integrante deve editar sua seção.
+% Substitua as linhas vazias por: Descrição da atividade & Código(s) & Horas \\
+% Duplique ou remova linhas conforme necessário. Use -- se não houver código.
+% Atualize o total individual e a soma geral ao final.
+\newcommand{\totalBianca}{38} % preencher com o total em horas
+\newcommand{\totalGabriel}{31} % preencher com o total em horas
+\newcommand{\totalVitor}{32} % preencher com o total em horas
+\newcommand{\totalGrupo}{147} % 46 (Rodrigo) + 38 (Bianca) + 31 (Gabriel) + 32 (Vítor)
+\newcommand{\cabecalhotabela}{\toprule\textbf{Atividade desenvolvida} & \textbf{Tarefas} & \textbf{Horas (h)}\\\midrule}
+\newcommand{\linhavazia}{\rule{0pt}{17pt} & & \\\cline{1-3}}
+\begin{document}
+\begin{center}
+{\large\textbf{Universidade de Brasília}}\\
+Departamento de Ciência da Computação\\
+Técnicas de Programação 2 (CIC0417) -- 2/2026\\[10pt]
+{\Large\textbf{Relatório de contribuições e esforço do grupo}}\\[5pt]
+Sistema de Registro e Acompanhamento de Ocorrências
+\end{center}
+
+Este documento apresenta as atividades realizadas por cada integrante e as respectivas estimativas de esforço individual. Os valores têm como referência o planejamento registrado em \textit{Tarefas.odt} e, para atividades complementares, a complexidade do trabalho realizado. Não representam horas cronometradas. Os testes já estão incluídos nas estimativas das tarefas de implementação, evitando dupla contabilização.
+
+\section*{1. Rodrigo de Oliveira Rodrigues}
+\textbf{Matrícula:} 241022432 \hfill \textbf{Área:} Backend
+
+\begin{tabularx}{\linewidth}{@{}Y p{2.1cm} r@{}}
+\cabecalhotabela
+Autenticação por e-mail e senha, com criação de sessão, expiração e logout & T05--T06 & 4 \\
+Modelagem da tabela de contas, com senha em hash, e implementação do cadastro de conta & T09--T10 & 3 \\
+Modelagem e implementação do registro de ocorrências & T19--T21 & 4 \\
+Consulta, edição e exclusão das próprias ocorrências, com controle de permissões & T25--T28 & 5 \\
+Listagem geral e consulta detalhada das ocorrências & T30--T31 & 2 \\
+Implementação da filtragem de ocorrências por tipo & T37 & 1 \\
+Estatísticas por região, tipo e período & T46--T48 & 5 \\
+Implementação inicial da votação, retirada e contagem de votos & T50--T53 & 5 \\
+Exclusão de ocorrências por moderadores & T60 & 1 \\
+Aplicação das regras de restrição de usuários & T63 & 2 \\
+Registro de pesquisas e relatórios administrativos & T70--T72 & 7 \\
+Validação da localização em regiões permitidas & T75 & 2 \\
+Elaboração do DFD de contexto & -- & 2 \\
+Revisão, correções e integração do código & -- & 3 \\
+\midrule
+\textbf{Total individual} & & \textbf{46} \\
+\bottomrule
+\end{tabularx}
+
+As atividades de backend incluíram a elaboração e execução de testes automatizados utilizando TDD, a verificação dos padrões de codificação, a análise estática e o versionamento com Git e GitHub. Das 46 horas estimadas, 41 correspondem às tarefas do planejamento inicial e 5 às atividades complementares.
+
+\newpage
+\section*{2. Bianca Tavares da Silveira}
+\textbf{Matrícula:} 241022325 \hfill \textbf{Área:} Backend
+
+\begin{tabularx}{\linewidth}{@{}Y p{2.1cm} r@{}}
+\cabecalhotabela
+Validações de login e de cadastro de conta (credenciais inválidas, campos obrigatórios e regras de senha) & T07, T11 & 3 \\
+Consulta, edição e exclusão da própria conta, com confirmação e rejeição de dados inválidos & T13, T15--T17 & 6 \\
+Controle de papéis (usuário e administrador) e verificação de permissão nas rotas & T04 & 3 \\
+Gerenciamento dos tipos de ocorrência: cadastro, listagem, renomeação e desativação & T66--T68 & 4 \\
+Aplicação e remoção de restrição de contas & T62 & 2 \\
+Gerenciamento das regiões permitidas (cadastro, consulta e alteração) & T74 & 2 \\
+Preferências de notificação por tipo e região, geração e listagem de notificações & T40--T43 & 8 \\
+Acompanhamento de ocorrências, listagem das acompanhadas e notificação de alterações e exclusões & T55--T58 & 6 \\
+Revisão e ajustes do código & -- & 4 \\
+\midrule
+\textbf{Total individual} & & \textbf{\totalBianca}\\
+\bottomrule
+\end{tabularx}
+
+As atividades de backend incluíram a elaboração e execução de testes automatizados utilizando TDD, a verificação dos padrões de codificação, a análise estática e o versionamento com Git e GitHub. Das 38 horas estimadas, 34 correspondem às tarefas do planejamento inicial e 4 às atividades complementares.
+
+\newpage
+\section*{3. Gabriel Targino da Silveira Chaves}
+\textbf{Matrícula:} 251021072 \hfill \textbf{Área:} Documentação e Frontend
+
+\begin{tabularx}{\linewidth}{@{}Y p{2.1cm} r@{}}
+\cabecalhotabela
+Especificação do projeto e definição das historietas HU01--HU18 & -- & 3 \\
+Histórias de usuário (US01--US44) e lista de tarefas com estimativas (T01--T77) & -- & 2 \\
+Documento e diagrama de casos de uso & -- & 3 \\
+DFD de nível 1 e consolidação do documento do DFD a partir do diagrama de contexto & -- & 2 \\
+Diagrama de classes e diagrama de atividades do registro de ocorrência & -- & 3 \\
+Tabelas de decisão (22 tabelas) usadas como base dos casos de teste & -- & 3 \\
+Ação de acompanhar ou deixar de acompanhar uma ocorrência na lista e no mapa e tela de ocorrências acompanhadas, com testes derivados da Tabela 15 & T59 & 3 \\
+Tela de relatório administrativo com seleção de período, com testes derivados da Tabela 21 & T73 & 4 \\
+Script único de verificação do backend e correções de formatação, tipagem e testes & T03 & 2 \\
+Reorganização da interface: navegação na barra superior, mapa em tela cheia com filtros sobrepostos e novo estilo visual & -- & 2 \\
+Revisão e refatoração do código do backend e do frontend, com atualização da documentação técnica (README, Sphinx e TypeDoc) & -- & 4 \\
+\midrule
+\textbf{Total individual} & & \textbf{\totalGabriel}\\
+\bottomrule
+\end{tabularx}
+
+As atividades de documentação reuniram os artefatos de análise e projeto exigidos na entrega, e as tabelas de decisão serviram de base para os testes automatizados em Vitest das telas de acompanhamento e de relatório. Parte da documentação e da refatoração foi produzida com apoio de ferramenta de IA, com revisão e ajustes manuais. Essas atividades se concentraram na etapa final do projeto. Das 31 horas estimadas, 9 correspondem às tarefas do planejamento inicial (T59, T73 e parte da T03) e 22 às atividades complementares, principalmente de documentação, que não constavam da lista de tarefas.
+
+\newpage
+\section*{4. Vítor Souza Crisóstomo}
+\textbf{Matrícula:} 241011680 \hfill \textbf{Área:} Frontend
+
+\begin{tabularx}{\linewidth}{@{}Y p{2.1cm} r@{}}
+\cabecalhotabela
+Integração com o Google Maps, exibição das ocorrências por marcadores e apresentação dos detalhes ao selecionar um marcador & T34--T36 & 5 \\
+Implementação do filtro por tipo de ocorrência na lista e no mapa, com indicação de busca sem resultados & T38--T39 & 4 \\
+Gerenciamento das preferências de notificação na área da conta, com controles para ativar ou desativar avisos por tipo de ocorrência em cada região & T44 & 4 \\
+Exibição do indicador e da lista de notificações no cabeçalho da aplicação & T45 & 3 \\
+Implementação dos controles para votar e retirar o voto de uma ocorrência, com atualização da contagem exibida & T54 & 3 \\
+Implementação da ação de acompanhar ou deixar de acompanhar uma ocorrência e da tela de ocorrências acompanhadas & T59 & 3 \\
+Desenvolvimento da interface administrativa para cadastrar, renomear e desativar tipos de ocorrência & T69 & 3 \\
+Desenvolvimento do editor de regiões no mapa, com seleção de dois cantos opostos, validação do nome e confirmação de exclusão & T76 & 3 \\
+Revisão e ajustes do código & -- & 4 \\
+\midrule
+\textbf{Total individual} & & \textbf{\totalVitor} \\
+\bottomrule
+\end{tabularx}
+
+Das 32 horas estimadas, 28 correspondem às tarefas de frontend do
+planejamento e 4 à revisão e aos ajustes do código. As estimativas
+incluem os testes automatizados correspondentes em Vitest. Entre os
+cenários cobertos estão a abertura dos detalhes de uma ocorrência pelo
+marcador, a validação do nome ao editar um tipo de ocorrência e a seleção
+de cantos opostos para cadastrar uma região.
+
+\vspace{9pt}
+\begin{tabularx}{\linewidth}{@{}Yr@{}}
+\toprule
+\textbf{Esforço total estimado do grupo} & \textbf{\totalGrupo\ h}\\
+\bottomrule
+\end{tabularx}
+\end{document}

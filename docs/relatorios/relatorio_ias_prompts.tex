@@ -1,0 +1,82 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\small TP2 -- Relatório de IAs e prompts utilizados}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% Um prompt: data, finalidade e texto original (sem tradução).
+\newcommand{\prompt}[3]{\item \textbf{#1 -- #2.}\\ \textit{``#3''}}
+\begin{document}
+\begin{center}
+{\large\textbf{Universidade de Brasília}}\\
+Departamento de Ciência da Computação\\
+Técnicas de Programação 2 (CIC0417) -- 2/2026\\[10pt]
+{\Large\textbf{Relatório de IAs e prompts utilizados}}\\[5pt]
+Sistema de Registro e Acompanhamento de Ocorrências
+\end{center}
+
+Este documento resume as ferramentas de inteligência artificial usadas pelo grupo durante o projeto, apresenta exemplos dos principais prompts e descreve as técnicas de prompt adotadas.
+
+\section*{1. IAs utilizadas}
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.8cm} Y@{}}
+\toprule
+\textbf{Integrante} & \textbf{IAs utilizadas}\\\midrule
+Rodrigo de Oliveira Rodrigues & Gemini (Google)\\
+Bianca Tavares da Silveira & Claude, versão gratuita (Anthropic), e Gemini (Google)\\
+Gabriel Targino da Silveira Chaves & Claude, pelo aplicativo, e Claude Code (Anthropic); Antigravity (Google)\\
+Vítor Souza Crisóstomo & Codex (OpenAI)\\
+\bottomrule
+\end{tabularx}
+
+Todos os integrantes usaram IA de forma parecida, como apoio ao desenvolvimento e não como substituta do trabalho do grupo. Os usos mais comuns foram:
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item escrever e revisar código do backend e do frontend;
+\item escrever testes a partir das tabelas de decisão, seguindo o TDD;
+\item tirar dúvidas sobre as bibliotecas e ferramentas do projeto (Flask, Next.js, pytest, Vitest, Ruff, mypy e ESLint);
+\item encontrar e corrigir erros de testes, de tipagem e de formatação;
+\item produzir e revisar a documentação: histórias de usuário, tarefas, diagramas e relatórios.
+\end{itemize}
+
+Todo resultado gerado por IA foi revisado antes de entrar no repositório, e as verificações automáticas (testes, lint, tipagem e cobertura mínima de 80\%) foram mantidas como proteção contra erros.
+
+\section*{2. Exemplos de prompts}
+
+A seguir estão alguns dos principais prompts usados com o Claude, copiados das conversas sem alteração (alguns foram escritos em inglês).
+
+\begin{enumerate}[leftmargin=*,itemsep=6pt]
+\prompt{29/11}{Histórias de usuário}{Use the PDFs in the Google Drive, including the user historietas, to make user stories that follow the standard person, action, benefit format. Cover all the historietas in the definition, with multiple user stories if need be. Write them in portuguese. Add them to the google drive folder. You can use .md files. Number them for easy reference}
+\prompt{30/11}{Handoff para implementação}{Faça um documento de handoff com as tarefas/histórias de usuário e o que falta no projeto, especialmente o frontend. Começarei a desenvolver o restante usando o claude code de terminal. Para mim, também passe uma lista do que falta mais objetiva e uma ordem sugerida de implementação}
+\prompt{30/11}{Implementação com TDD no Claude Code}{siga TDD estrito: primeiro os testes da Tabela N, um por coluna, rode e mostre que falham, commite, depois implemente}
+\prompt{01/12}{Revisão e refatoração do código}{Faça uma revisão completa do código, conferindo arquivo por arquivo e também em mais alto nível estruturalmente. Busque reduzir tamanho do código e complexidade, aumentar legibilidade, padronizar design patterns e nomeclaturas, e melhorar a legibilidade e coesão do código. Seja detalhista e agressivo, tudo é removível desde que se mantenha o que é solicitado nas histórias/historietas de usuário. Faça no cloud environment, e depois tente abrir um pull request ao repositório. Se não for possível, me envie o código. Após terminar as modificações, escreva um digest das mudanças feitas e da nova estrutura da codebase. 3 páginas no máximo, linguagem objetiva e simples.}
+\prompt{02/12}{Guia de estudo do repositório}{Vou apresentar esse projeto e preciso de um guia para entender bem o repositório, especialmente as partes que não fiz, e saber responder perguntas. Faça um relatório que destaque o stack do front-end e back-end, quais foram as ferramentas de teste, linting e type checking, como foram configuradas, quais foram os padrões de código, como foram escritos os testes, onde estão os arquivos de configuração das ferramentas e do repositório, como colocar o repositório para rodar e qualquer outra informação relevante que pode ser perguntada similar a essas.}
+\end{enumerate}
+
+\section*{3. Técnicas usadas nos prompts}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Contexto real em vez de resumo:} a IA lia diretamente os PDFs, os slides, o repositório e o histórico de commits.
+\item \textbf{Decomposição em etapas:} historietas, histórias de usuário, tarefas, handoff e implementação, cada etapa usando a anterior como entrada.
+\item \textbf{Restrições explícitas:} idioma, formato (Markdown, \texttt{.odt}, numeração), tamanho (``3 páginas no máximo''), escopo (``tudo é removível desde que se mantenha o que é solicitado nas histórias'') e processo (``TDD estrito'').
+\item \textbf{Testes como especificação:} cada coluna das tabelas de decisão virou um teste, escrito antes do código.
+\item \textbf{Regras escritas para os agentes:} o arquivo \texttt{AGENTS.md} do repositório registra a convenção de commits e a regra de escrever os testes antes da implementação, e é lido automaticamente por agentes como o Codex e o Claude Code.
+\item \textbf{Handoff como memória:} como cada sessão começa sem contexto, documentos de handoff levavam o estado do projeto e as regras de uma sessão para a outra.
+\item \textbf{Verificação contra a fonte e revisão humana:} os resultados foram conferidos com a especificação, as tabelas e o código antes de serem usados, e as mudanças de código entraram por commits pequenos e pull requests.
+\end{itemize}
+\end{document}

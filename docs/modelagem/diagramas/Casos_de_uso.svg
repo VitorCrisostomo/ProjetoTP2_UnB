@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 1240" width="1180" font-family="Helvetica, Arial, sans-serif" font-size="13" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="op" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#222"/></marker><marker id="tri" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="13" markerHeight="13" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#222"/></marker></defs>
+<rect x="0" y="0" width="1180" height="1240" fill="#fff"/>
+<rect x="215" y="20" width="945" height="1205" fill="none" stroke="#222" stroke-width="1.4"/>
+<text x="1148" y="40" text-anchor="end" font-weight="bold" font-size="14">Sistema de Registro e Acompanhamento de Ocorrências</text>
+<line x1="215" y1="358" x2="1160" y2="358" stroke="#999" stroke-dasharray="4 4"/>
+<text x="1148" y="374" text-anchor="end" fill="#666" font-size="11" font-style="italic">Funcionalidades do usuário autenticado</text>
+<line x1="215" y1="858" x2="1160" y2="858" stroke="#999" stroke-dasharray="4 4"/>
+<text x="1148" y="874" text-anchor="end" fill="#666" font-size="11" font-style="italic">Funcionalidades do moderador</text>
+<line x1="215" y1="1068" x2="1160" y2="1068" stroke="#999" stroke-dasharray="4 4"/>
+<text x="1148" y="1084" text-anchor="end" fill="#666" font-size="11" font-style="italic">Funcionalidades do administrador</text>
+<text x="1148" y="56" text-anchor="end" fill="#666" font-size="11" font-style="italic">Funcionalidades públicas</text>
+<line x1="115" y1="190" x2="290.0" y2="70.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="190" x2="290.0" y2="130.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="190" x2="290.0" y2="190.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="190" x2="290.0" y2="250.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="190" x2="290.0" y2="310.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="610" x2="290.0" y2="400.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="610" x2="290.0" y2="460.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="610" x2="290.0" y2="520.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="610" x2="290.0" y2="580.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="610" x2="290.0" y2="640.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="610" x2="290.0" y2="700.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="610" x2="290.0" y2="760.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="610" x2="290.0" y2="820.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="960" x2="290.0" y2="900.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="960" x2="290.0" y2="960.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="960" x2="290.0" y2="1020.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="1140" x2="290.0" y2="1110.0" stroke="#222" stroke-width="1.1"/>
+<line x1="115" y1="1140" x2="290.0" y2="1170.0" stroke="#222" stroke-width="1.1"/>
+<line x1="95" y1="572" x2="95" y2="240" stroke="#222" stroke-width="1.2" marker-end="url(#tri)"/>
+<line x1="95" y1="922" x2="95" y2="660" stroke="#222" stroke-width="1.2" marker-end="url(#tri)"/>
+<line x1="95" y1="1102" x2="95" y2="1010" stroke="#222" stroke-width="1.2" marker-end="url(#tri)"/>
+<g stroke="#222" stroke-width="1.6" fill="none"><circle cx="95" cy="162" r="9" fill="#fff"/><line x1="95" y1="171" x2="95" y2="196"/><line x1="80" y1="180" x2="110" y2="180"/><line x1="95" y1="196" x2="83" y2="214"/><line x1="95" y1="196" x2="107" y2="214"/></g><text x="95" y="232" text-anchor="middle" font-weight="bold">Visitante</text>
+<g stroke="#222" stroke-width="1.6" fill="none"><circle cx="95" cy="582" r="9" fill="#fff"/><line x1="95" y1="591" x2="95" y2="616"/><line x1="80" y1="600" x2="110" y2="600"/><line x1="95" y1="616" x2="83" y2="634"/><line x1="95" y1="616" x2="107" y2="634"/></g><text x="95" y="652" text-anchor="middle" font-weight="bold">Usuário</text>
+<g stroke="#222" stroke-width="1.6" fill="none"><circle cx="95" cy="932" r="9" fill="#fff"/><line x1="95" y1="941" x2="95" y2="966"/><line x1="80" y1="950" x2="110" y2="950"/><line x1="95" y1="966" x2="83" y2="984"/><line x1="95" y1="966" x2="107" y2="984"/></g><text x="95" y="1002" text-anchor="middle" font-weight="bold">Moderador</text>
+<g stroke="#222" stroke-width="1.6" fill="none"><circle cx="95" cy="1112" r="9" fill="#fff"/><line x1="95" y1="1121" x2="95" y2="1146"/><line x1="80" y1="1130" x2="110" y2="1130"/><line x1="95" y1="1146" x2="83" y2="1164"/><line x1="95" y1="1146" x2="107" y2="1164"/></g><text x="95" y="1182" text-anchor="middle" font-weight="bold">Administrador</text>
+<line x1="533.1" y1="502.0" x2="811.9" y2="448.0" stroke="#222" stroke-dasharray="6 4" marker-end="url(#op)"/>
+<text x="686" y="468" text-anchor="middle" font-size="11" fill="#333" paint-order="stroke" stroke="#fff" stroke-width="4">«include»</text>
+<line x1="586.8" y1="515.3" x2="758.2" y2="509.7" stroke="#222" stroke-dasharray="6 4" marker-end="url(#op)"/>
+<text x="681" y="508" text-anchor="middle" font-size="11" fill="#333" paint-order="stroke" stroke="#fff" stroke-width="4">«include»</text>
+<line x1="539.8" y1="537.2" x2="805.2" y2="582.8" stroke="#222" stroke-dasharray="6 4" marker-end="url(#op)"/>
+<text x="686" y="558" text-anchor="middle" font-size="11" fill="#333" paint-order="stroke" stroke="#fff" stroke-width="4">«include»</text>
+<line x1="584.4" y1="586.2" x2="760.6" y2="593.8" stroke="#222" stroke-dasharray="6 4" marker-end="url(#op)"/>
+<text x="681" y="586" text-anchor="middle" font-size="11" fill="#333" paint-order="stroke" stroke="#fff" stroke-width="4">«include»</text>
+<line x1="570.8" y1="628.7" x2="774.2" y2="611.3" stroke="#222" stroke-dasharray="6 4" marker-end="url(#op)"/>
+<text x="683" y="615" text-anchor="middle" font-size="11" fill="#333" paint-order="stroke" stroke="#fff" stroke-width="4">«include»</text>
+<line x1="590.0" y1="900.0" x2="881.2" y2="622.7" stroke="#222" stroke-dasharray="6 4" marker-end="url(#op)"/>
+<text x="750" y="743" text-anchor="middle" font-size="11" fill="#333" paint-order="stroke" stroke="#fff" stroke-width="4">«include»</text>
+<line x1="766.7" y1="211.1" x2="578.3" y2="198.9" stroke="#222" stroke-dasharray="6 4" marker-end="url(#op)"/>
+<text x="663" y="200" text-anchor="middle" font-size="11" fill="#333" paint-order="stroke" stroke="#fff" stroke-width="4">«extend»</text>
+<line x1="766.7" y1="228.9" x2="578.3" y2="241.1" stroke="#222" stroke-dasharray="6 4" marker-end="url(#op)"/>
+<text x="663" y="232" text-anchor="middle" font-size="11" fill="#333" paint-order="stroke" stroke="#fff" stroke-width="4">«extend»</text>
+<ellipse cx="440" cy="70" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="67" text-anchor="middle" font-size="10" fill="#666">UC01</text>
+<text x="440" y="82" text-anchor="middle">Fazer login</text>
+<ellipse cx="440" cy="130" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="127" text-anchor="middle" font-size="10" fill="#666">UC02</text>
+<text x="440" y="142" text-anchor="middle">Cadastrar conta</text>
+<ellipse cx="440" cy="190" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="187" text-anchor="middle" font-size="10" fill="#666">UC03</text>
+<text x="440" y="202" text-anchor="middle">Consultar ocorrências em lista</text>
+<ellipse cx="440" cy="250" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="247" text-anchor="middle" font-size="10" fill="#666">UC04</text>
+<text x="440" y="262" text-anchor="middle">Consultar ocorrências no mapa</text>
+<ellipse cx="440" cy="310" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="307" text-anchor="middle" font-size="10" fill="#666">UC06</text>
+<text x="440" y="322" text-anchor="middle">Consultar estatísticas por região</text>
+<ellipse cx="905" cy="220" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="905" y="217" text-anchor="middle" font-size="10" fill="#666">UC05</text>
+<text x="905" y="232" text-anchor="middle">Filtrar ocorrências por tipo</text>
+<ellipse cx="440" cy="400" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="397" text-anchor="middle" font-size="10" fill="#666">UC07</text>
+<text x="440" y="412" text-anchor="middle">Editar dados da conta</text>
+<ellipse cx="440" cy="460" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="457" text-anchor="middle" font-size="10" fill="#666">UC08</text>
+<text x="440" y="472" text-anchor="middle">Excluir conta</text>
+<ellipse cx="440" cy="520" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="517" text-anchor="middle" font-size="10" fill="#666">UC09</text>
+<text x="440" y="532" text-anchor="middle">Registrar ocorrência</text>
+<ellipse cx="440" cy="580" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="577" text-anchor="middle" font-size="10" fill="#666">UC13</text>
+<text x="440" y="592" text-anchor="middle">Editar ocorrência</text>
+<ellipse cx="440" cy="640" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="637" text-anchor="middle" font-size="10" fill="#666">UC14</text>
+<text x="440" y="652" text-anchor="middle">Excluir ocorrência própria</text>
+<ellipse cx="440" cy="700" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="697" text-anchor="middle" font-size="10" fill="#666">UC15</text>
+<text x="440" y="712" text-anchor="middle">Votar em ocorrência</text>
+<ellipse cx="440" cy="760" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="757" text-anchor="middle" font-size="10" fill="#666">UC16</text>
+<text x="440" y="772" text-anchor="middle">Acompanhar ocorrência</text>
+<ellipse cx="440" cy="820" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="817" text-anchor="middle" font-size="10" fill="#666">UC17</text>
+<text x="440" y="832" text-anchor="middle">Gerenciar preferências de notificação</text>
+<ellipse cx="905" cy="430" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="905" y="427" text-anchor="middle" font-size="10" fill="#666">UC10</text>
+<text x="905" y="442" text-anchor="middle">Obter localização GPS</text>
+<ellipse cx="905" cy="505" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="905" y="502" text-anchor="middle" font-size="10" fill="#666">UC11</text>
+<text x="905" y="517" text-anchor="middle">Validar região permitida</text>
+<ellipse cx="905" cy="600" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="905" y="597" text-anchor="middle" font-size="10" fill="#666">UC12</text>
+<text x="905" y="612" text-anchor="middle">Notificar interessados</text>
+<ellipse cx="440" cy="900" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="897" text-anchor="middle" font-size="10" fill="#666">UC18</text>
+<text x="440" y="912" text-anchor="middle">Excluir ocorrência de outro usuário</text>
+<ellipse cx="440" cy="960" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="957" text-anchor="middle" font-size="10" fill="#666">UC19</text>
+<text x="440" y="972" text-anchor="middle">Restringir conta</text>
+<ellipse cx="440" cy="1020" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="1017" text-anchor="middle" font-size="10" fill="#666">UC20</text>
+<text x="440" y="1032" text-anchor="middle">Gerenciar tipos de ocorrência</text>
+<ellipse cx="440" cy="1110" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="1107" text-anchor="middle" font-size="10" fill="#666">UC21</text>
+<text x="440" y="1122" text-anchor="middle">Gerar relatório administrativo</text>
+<ellipse cx="440" cy="1170" rx="150" ry="23" fill="#fff" stroke="#222" stroke-width="1.3"/>
+<text x="440" y="1167" text-anchor="middle" font-size="10" fill="#666">UC22</text>
+<text x="440" y="1182" text-anchor="middle">Gerenciar regiões permitidas</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo2NzA4YTNlYi0wZGY4LTQ3MGItODZkYS05OWJlMDcwMTJlNWMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaNHiQYbZWwWndc1o9el3BWsAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowNDg4MTM4MS1lNzc3LTQ2NDUtYWFmMi1iOGYwZDU5MDliN2JscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNosH6FNaQ2awCuw1Fviza37AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg15eUimuXyksqT9/KfIklv/fMeOkXn/VWJrfEe+70nACkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaNa0LBx9VHOCJRxbwaTvdgMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIHd+9ssfBiNnJpVhyAc1vJUXfncF4N16T0BuY9KyXhduZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GS+6Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjY3MDhhM2ViLTBkZjgtNDcwYi04NmRhLTk5YmUwNzAxMmU1Yy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmRlMGY1NzQ1LTdhMzQtNGJmYi04YWEzLTc3MGYwYzgxMjQyZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDXl5SKa5fKSypP38p8iSW/98x46Ref9VYmt8R77vScAKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggq1f5zIvszRce1u0H25sIxKwuBfncFrcSteeZ/2g0uVSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggJiioT8SeGgWWBwjJ6ETE8ZTITVxAtZPr3Pbw563ic2V0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQGeJY8VvzxLbAQ1PcW/HotpObNgCGT/9CgDBmZTAtJLB2idXaaTZrzOuzNZf9xQuJqIZHAC1p23S58XFGVyM2Y0=</c2pa:manifest></metadata></svg>
